@@ -20,9 +20,14 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   unlocks something specific. What they unlock, and which levels count (round numbers?
   per-skill milestones?), is undecided. Ties in with milestones already in the data
   (Cleave/Riposte at 200) and with "levels past a stat ceiling" above (idea (b)).
-- **Crit skills (user idea, D-051):** crit chance is a stat (1% base) that skills should
-  raise: maybe a trainable skill (a minigame?) plus a luck skill gained some other way.
-  Also open: crit damage as its own stat, and a ceiling for crit chance like dodge/parry.
+- **Crit skills (user idea, D-051, D-052):** crit chance (1% base) and crit damage (+100% base)
+  are stats that skills should raise: at least one skill for crit damage, and for crit
+  chance maybe a trainable skill (a minigame?) plus a luck skill gained some other way.
+  Also open: a ceiling for crit chance like dodge/parry.
+- **Physical vs magic (direction agreed, D-052):** separate damage and defense stats for
+  magic, introduced in a later area with skills to train. Open: stat names, whether
+  elements stay separate from magic (a physical fire sword?), what the sample's
+  MAGIC-type attacks become, and which skills and minigames train magic.
 - **Item tuning:** prices, drop rates, upgrade cost curve and gear numbers are placeholders.
 - **Combat tuning:** every number in `data/enemies/`, the damage formula, Focus gain and learning chances are placeholders. Revisit after playtesting.
 - **Skill numbers tuning (D-047):** XP curve (5 XP, +1% per level), per-level effects,

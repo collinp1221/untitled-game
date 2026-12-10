@@ -5,7 +5,7 @@ extends RefCounted
 
 const NAMES := {
 	&"hp": "HP", &"atk": "ATK", &"def": "DEF", &"spd": "SPD",
-	&"crit_chance": "Crit Chance", &"dodge_chance": "Dodge Chance", &"parry_chance": "Parry Chance", &"fire_resist": "Fire Resist",
+	&"crit_chance": "Crit Chance", &"crit_damage": "Crit Damage", &"dodge_chance": "Dodge Chance", &"parry_chance": "Parry Chance", &"fire_resist": "Fire Resist",
 	&"training_xp": "Training XP",
 }
 
@@ -16,7 +16,7 @@ static func stat_name(id: StringName) -> String:
 
 static func is_percent(id: StringName) -> bool:
 	var s := String(id)
-	return s.ends_with("_chance") or s.ends_with("_resist")
+	return s.ends_with("_chance") or s.ends_with("_resist") or id == &"crit_damage"
 
 
 ## A stat's value: "27.6", "12.04%".

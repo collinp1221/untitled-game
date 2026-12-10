@@ -49,15 +49,20 @@ Ties go to the hero.
 ### Damage (scales to huge numbers)
 ```
 damage = ATK × power × ATK / (ATK + DEF) × random(0.75, 1.25)
-critical hit (chance = attacker's crit_chance): damage × 2
+critical hit (chance = attacker's crit_chance): damage × (1 + crit_damage)   # base +100% = ×2
 ```
 Ratio-based, so it behaves the same at 10 ATK and at 10 million ATK. Disgaea-style
 escalation doesn't break the maths. Placeholder.
 
-**Luck (D-051):** damage rolls ±25% and every attack can crit (`crit_chance`, 1% base for
-the hero and the sample enemies, ×2 damage), so fights near the hero's limit can go either way
+**Luck (D-051, D-052):** damage rolls ±25% and every attack can crit (`crit_chance`, 1% base for
+the hero and the sample enemies; `crit_damage`, +100% base, so ×2), so fights near the hero's limit can go either way
 instead of being a hard pass/fail line. Crits show as "Critical!" in the log and a big gold
-number. Skills that raise crit chance are still to be designed.
+number. Skills that raise crit chance and crit damage are still to be designed.
+
+**Physical and magic (direction, D-052):** physical and magic damage will use separate
+attack and defense stats, and magic arrives in a later area with its own skills to train.
+Not built yet: today every attack, including the sample's MAGIC-type ones (Ember
+Breath, Quake), uses ATK and DEF. MAGIC type only means "can't be dodged".
 
 ### Traits (from skills, D-016)
 - **Dodge** (`dodge_chance`): avoid any non-magic attack completely.

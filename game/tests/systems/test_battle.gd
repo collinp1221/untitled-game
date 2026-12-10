@@ -83,12 +83,25 @@ func test_crits_double_damage() -> void:
 	var atk := b.hero_unit.stat(&"atk")
 	for e: Dictionary in hits:
 		assert_true(e["crit"], "every hero hit crits at 100%")
-		assert_true(float(e["damage"]) >= floorf(atk * (1.0 - Battle.DAMAGE_SPREAD) * Battle.CRIT_MULTIPLIER))
+		assert_true(float(e["damage"]) >= floorf(atk * (1.0 - Battle.DAMAGE_SPREAD) * 2.0), "base crit damage +100%")
 		assert_true(String(e["text"]).begins_with("Critical!"))
 
 
-func test_starting_crit_chance() -> void:
+func test_starting_crit_stats() -> void:
 	assert_almost_eq(_hero().stats.get_value(&"crit_chance"), 0.01)
+	assert_almost_eq(_hero().stats.get_value(&"crit_damage"), 1.0, 0.0001, "+100%: crits do x2")
+
+
+func test_crit_damage_stat_scales_crits() -> void:
+	var hero := _hero()
+	_give(hero, &"crit_chance", 1.0)
+	_give(hero, &"crit_damage", 2.0)  # +300%: x4
+	var b := Battle.new(hero, [_dummy({&"hp": 100000})] as Array[EnemyDef], 3)
+	var atk := b.hero_unit.stat(&"atk")
+	for i in 6:
+		for e: Dictionary in b.step():
+			if e["type"] == "hit" and e["target"] != Battle.HERO:
+				assert_true(float(e["damage"]) >= floorf(atk * (1.0 - Battle.DAMAGE_SPREAD) * 4.0))
 
 
 func test_enemy_hp_left() -> void:

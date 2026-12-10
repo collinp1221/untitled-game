@@ -16,8 +16,6 @@ const ORDINARY_HIT := 0.1  # TODO(tuning)
 const ITEM_FOCUS_COST := 1  # TODO(tuning)
 ## Damage rolls ±25%, so fights near a hero's limit go either way (D-051).
 const DAMAGE_SPREAD := 0.25  # TODO(tuning)
-## A critical hit's damage multiplier. Crit chance is the attacker's crit_chance stat.
-const CRIT_MULTIPLIER := 2.0  # TODO(tuning)
 
 var hero: Hero
 var hero_unit: Combatant
@@ -233,10 +231,11 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 					w.def.element if w else &"", "riposte"))
 		return events
 	var damage := _damage(attacker, target, power, element)
-	# A critical hit: chance from the attacker's crit_chance stat (D-051).
+	# A critical hit: chance from the attacker's crit_chance stat (D-051), extra damage
+	# from its crit_damage stat (1.0 = +100%, so x2) (D-052).
 	var crit := damage > 0.0 and _rng.randf() < attacker.stat(&"crit_chance")
 	if crit:
-		damage *= CRIT_MULTIPLIER
+		damage *= 1.0 + attacker.stat(&"crit_damage")
 	if damage < 0.0:
 		# Resistance above 100%: the element heals instead (D-038).
 		var healed := minf(-damage, target.max_hp() - target.hp)

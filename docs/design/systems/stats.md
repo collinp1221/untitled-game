@@ -60,7 +60,7 @@ exact only up to ~9e15. See decision D-006.
 
 ## Data
 
-Starter stats (D-017): HP, ATK, DEF, SPD, crit_chance (1%, D-051), plus trait stats parry_chance and
+Starter stats (D-017): HP, ATK, DEF, SPD, crit_chance (1%, D-051), crit_damage (+100%, D-052), plus trait stats parry_chance and
 dodge_chance. Trait chances and strengths are stats (D-016). Base values are in
 `game/data/hero/starting_hero.tres`. Every stat a skill references must exist there (enforced by a test).
 

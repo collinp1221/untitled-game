@@ -283,3 +283,11 @@ training didn't show until a gate opened. Chosen by the user:
   ("Closer than last time!").
 Measured: more luck alone only widens the ramp somewhat, so the HP-left feedback is what
 makes progress visible before a win (`design/balance.md`).
+
+### D-052: Crit damage is a stat; physical and magic will be separate (2026-12-10)
+User's direction.
+- `crit_damage` is its own stat: a crit does × (1 + crit_damage), +100% base (×2). At least
+  one skill should raise it (not designed yet).
+- Physical and magic damage will use separate stats to deal and to defend. Magic is not
+  in the game from the start: a later area introduces it, with skills to train for it.
+  Not built yet. Today all attacks use ATK/DEF.
