@@ -14,10 +14,11 @@ $ = chest gold 10
 h = chest gold 99 hidden
 S = shrine swordplay 5 hidden
 N = npc hello there
+L = elite wolf
 
 [grid]
 @.D....
-e......
+e.....L
 $.h....
 ^G^^^^^
 .S....N
@@ -65,7 +66,7 @@ func test_parse_map() -> void:
 	assert_eq(m.height, 5)
 	assert_eq(m.display_name, "A")
 	assert_true(m.fog)
-	assert_eq(m.markers.size(), 8)
+	assert_eq(m.markers.size(), 9)
 	assert_eq(m.terrain_at(Vector2i(0, 0)), ".", "marker tiles get the ground terrain")
 	assert_false(m.is_walkable(Vector2i(0, 3)))
 	var shrine := m.find_symbol("S")
@@ -230,4 +231,43 @@ func test_resume_fight_after_scene_change() -> void:
 	var fresh := _explorer()
 	fresh.resume_fight(fight)
 	fresh.resolve_fight(true)
-	assert_true(fresh.world.has_flag("defeated:" + String(fight["key"])))
+	assert_true(fresh.world.has_flag("cleared:" + String(fight["key"])))
+
+
+# --- respawning (D-040) ------------------------------------------------------------
+
+func _beat_enemy_at(ex: Explorer, from: Vector2i, dir: Vector2i) -> void:
+	ex.world.pos = from
+	ex.try_move(dir)
+	ex.resolve_fight(true)
+
+
+func test_normal_enemies_respawn_on_reentering_the_map() -> void:
+	var ex := _explorer()
+	_beat_enemy_at(ex, Vector2i(0, 0), Vector2i.DOWN)
+	assert_eq(ex.visible_marker_at(Vector2i(0, 1)), null)
+	ex.world.pos = Vector2i(1, 0)
+	ex.try_move(Vector2i.RIGHT)  # door to b
+	ex.try_move(Vector2i.RIGHT)  # door back to a
+	assert_eq(ex.map.id, "a")
+	assert_true(ex.visible_marker_at(Vector2i(0, 1)) != null, "the slimes are back")
+
+
+func test_returning_from_a_battle_does_not_respawn() -> void:
+	var ex := _explorer()
+	_beat_enemy_at(ex, Vector2i(0, 0), Vector2i.DOWN)
+	var again := Explorer.new(ex.world, ex.hero, func(id: String) -> MapData: return MapData.parse(id, {"a": MAP_A, "b": MAP_B}[id]), 1)
+	again.start()  # what the exploration scene does after a battle or a menu
+	assert_eq(again.visible_marker_at(Vector2i(0, 1)), null)
+
+
+func test_elites_and_guardians_never_respawn() -> void:
+	var ex := _explorer()
+	_beat_enemy_at(ex, Vector2i(5, 1), Vector2i.RIGHT)  # elite
+	assert_eq(_fights[-1]["kind"], "elite")
+	_beat_enemy_at(ex, Vector2i(1, 2), Vector2i.DOWN)  # guardian
+	ex.world.pos = Vector2i(1, 0)
+	ex.try_move(Vector2i.RIGHT)
+	ex.try_move(Vector2i.RIGHT)
+	assert_eq(ex.visible_marker_at(Vector2i(6, 1)), null, "elite stays beaten")
+	assert_eq(ex.visible_marker_at(Vector2i(1, 3)), null, "guardian stays beaten")

@@ -94,7 +94,7 @@ func test_map_markers_reference_real_things() -> void:
 					assert_true(hero.has_skill(StringName(mk.arg(0))), "%s: unknown skill" % where)
 				"trainer":
 					assert_true(mk.arg(0) in KNOWN_MINIGAMES, "%s: unknown minigame" % where)
-				"enemy":
+				"enemy", "elite":
 					for enemy_id: String in mk.args:
 						assert_true(EnemyDef.load_by_id(StringName(enemy_id)) != null, "%s: unknown enemy '%s'" % [where, enemy_id])
 				"guardian":

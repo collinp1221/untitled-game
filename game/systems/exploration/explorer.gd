@@ -8,7 +8,7 @@ extends RefCounted
 signal map_changed(map: MapData)
 signal moved(pos: Vector2i)
 signal message(text: String)
-## fight = {enemies: Array[String] (enemy ids), enemy: first id, kind: "enemy"|"guardian"|"random",
+## fight = {enemies: Array[String] (enemy ids), enemy: first id, kind: "enemy"|"elite"|"guardian"|"random",
 ## key: String, cap_bonus: int}
 signal fight_started(fight: Dictionary)
 signal minigame_requested(minigame_id: String)
@@ -104,13 +104,14 @@ func resolve_fight(won: bool, gold: int = 0) -> void:
 		var lost := int(world.gold * DEFEAT_GOLD_LOSS)
 		world.gold -= lost
 		hero.heal_full()
-		_enter_map(world.inn_map_id, world.inn_pos, "@")
+		_change_map(world.inn_map_id, world.inn_pos, "@")
 		message.emit("Beaten by the %s, you wake up somewhere safe. (Lost %d gold.)" % [enemy_name, lost])
 		return
 	world.gold += gold
 	var key: String = fight["key"]
 	if not key.is_empty():
-		world.set_flag("defeated:" + key)
+		# Normal enemies come back when their map is entered again (D-040). Elites and guardians don't.
+		world.set_flag(("cleared:" if fight["kind"] == "enemy" else "defeated:") + key)
 	if fight["kind"] == "guardian":
 		var bonus := int(fight.get("cap_bonus", 0))
 		for id: StringName in hero.skill_ids():
@@ -127,7 +128,9 @@ func visible_marker_at(p: Vector2i) -> MapMarker:
 	for m: MapMarker in map.markers_at(p):
 		if m.hidden and not _is_found(m):
 			continue
-		if m.kind in ["enemy", "guardian"] and world.has_flag("defeated:" + _key(m)):
+		if m.kind == "enemy" and world.has_flag("cleared:" + _key(m)):
+			continue
+		if m.kind in ["elite", "guardian"] and world.has_flag("defeated:" + _key(m)):
 			continue
 		return m
 	return null
@@ -147,10 +150,10 @@ func is_opened(m: MapMarker) -> bool:
 
 func _interact(m: MapMarker) -> void:
 	match m.kind:
-		"enemy":
+		"enemy", "elite":
 			var group: Array[String] = []
 			group.assign(m.args if not m.args.is_empty() else PackedStringArray(["slime"]))
-			_start_fight(group, "enemy", _key(m))
+			_start_fight(group, m.kind, _key(m))
 		"guardian":
 			_start_fight([m.arg(0, "guardian")] as Array[String], "guardian", _key(m), m.arg(1, "0").to_int())
 		"npc", "sign":
@@ -209,7 +212,17 @@ func _use_shrine(m: MapMarker) -> void:
 
 
 func _use_door(m: MapMarker) -> void:
-	_enter_map(m.arg(0), WorldState.NO_POS, m.arg(1, "@"))
+	_change_map(m.arg(0), WorldState.NO_POS, m.arg(1, "@"))
+
+
+## Travel to a map (door, waking at the inn). Its normal enemies respawn (D-040).
+## Returning from a battle or menu uses start() instead, which doesn't respawn anything.
+func _change_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:
+	var prefix := "cleared:%s:" % id
+	for flag: String in world.flags.keys():
+		if flag.begins_with(prefix):
+			world.flags.erase(flag)
+	_enter_map(id, pos, arrive_symbol)
 
 
 func _enter_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:

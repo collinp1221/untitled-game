@@ -100,7 +100,8 @@ S = shrine swordplay 5 hidden
 |---|---|---|
 | `spawn` | none | Arrival point (`@` by convention) |
 | `door` | `<map> [<symbol>]` | Step on it to go to that map, arriving on `<symbol>` |
-| `enemy` | `<enemy id> [<enemy id>...]` | Visible. Bump to fight that group. Gone once beaten |
+| `enemy` | `<enemy id> [<enemy id>...]` | Visible. Bump to fight that group. Gone once beaten, back when you next enter the map (D-040) |
+| `elite` | `<enemy id> [<enemy id>...]` | Like enemy, but never respawns. Guards treasure and paths |
 | `guardian` | `<id> <cap bonus>` | Like enemy. Beating it raises all skill caps by the bonus |
 | `chest` | `gold <n>` or `item <item id> [<count>]` | Bump to open once |
 | `shrine` | `<skill> <bonus>` | Bump once to raise that skill's cap |

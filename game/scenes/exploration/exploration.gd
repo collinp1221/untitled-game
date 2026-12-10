@@ -187,6 +187,11 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			color = Color(0.85, 0.2, 0.2)
 			draw_circle(c, TILE * 0.38, color)
 			label = m.arg(0, "?").left(1).to_upper()
+		"elite":
+			color = Color(0.6, 0.1, 0.45)
+			draw_circle(c, TILE * 0.42, Color(1, 0.8, 0.3))
+			draw_circle(c, TILE * 0.36, color)
+			label = m.arg(0, "?").left(1).to_upper()
 		"guardian":
 			color = Color(0.55, 0.05, 0.1)
 			draw_rect(rect.grow(-1), color)

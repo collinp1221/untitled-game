@@ -156,4 +156,3 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 - Items and equipment in combat (potions, weapons that change attack type)? Probably a later milestone.
 - Is fleeing allowed?
-- Do visible overworld enemies respawn?
