@@ -35,6 +35,7 @@ Run the tests after any change to game logic, and before saying the work is done
 CLAUDE.md            this file: always loaded, keep it short and current
 docs/                design and project docs (see docs/CLAUDE.md)
   design/vision.md     pitch, pillars, tone
+  design/core-loop.md  how Training / Exploration / Combat feed each other
   design/systems/      one doc per game system + index
   roadmap.md           milestones and current focus
   decisions.md         decision log (why things are the way they are)

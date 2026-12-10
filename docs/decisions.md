@@ -36,3 +36,10 @@ mantissa/exponent BigNumber type) or if exact huge integers matter.
 ### D-007: Repo lives at `C:\dev\untitled-game`, outside OneDrive (2026-12-09)
 OneDrive sync conflicts with `.git/` and Godot's `.godot/` cache. Backups should
 come from a git remote instead (not set up yet).
+
+### D-008: Three pillars: Training, Exploration, Combat (2026-12-09)
+Training is the heart and the "real" game: minigames whose scores become
+skill/stat XP (like Swords & Souls and Cauldron). Combat is the reason to train:
+turn-based, with auto-battle at least as an option and possibly some player
+input. Exploration happens on a world map with towns and dungeons, full of
+hidden rewards. Details are in `design/core-loop.md`.
