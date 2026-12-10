@@ -94,12 +94,13 @@ func resume_fight(fight: Dictionary) -> void:
 
 ## Call after a fight_started fight is over. `gold` = the battle's gold reward.
 ## Defeat: wake at the last inn with full HP, minus a share of carried gold.
-func resolve_fight(won: bool, gold: int = 0) -> void:
+func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0) -> void:
 	if not is_fighting():
 		return
 	var fight := _fight
 	_fight = {}
 	var enemy_name := String(fight["enemy"]).capitalize()
+	world.record_try(String(fight["key"]), 0.0 if won else enemy_hp_left)
 	if not won:
 		var lost := int(world.gold * DEFEAT_GOLD_LOSS)
 		world.gold -= lost

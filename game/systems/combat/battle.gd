@@ -14,6 +14,10 @@ const HERO := -1
 const ORDINARY_HIT := 0.1  # TODO(tuning)
 ## Focus spent to use a consumable in battle (D-037).
 const ITEM_FOCUS_COST := 1  # TODO(tuning)
+## Damage rolls ±25%, so fights near a hero's limit go either way (D-051).
+const DAMAGE_SPREAD := 0.25  # TODO(tuning)
+## A critical hit's damage multiplier. Crit chance is the attacker's crit_chance stat.
+const CRIT_MULTIPLIER := 2.0  # TODO(tuning)
 
 var hero: Hero
 var hero_unit: Combatant
@@ -151,6 +155,17 @@ func use_item(item_id: StringName) -> Array[Dictionary]:
 
 
 ## Steps until the fight ends (full auto). Returns all events.
+## Share of the enemies' total HP still standing (1.0 = untouched, 0.0 = all defeated).
+## The defeat screen shows it, and Explorer keeps the best try per fight (D-051).
+func enemy_hp_left() -> float:
+	var left := 0.0
+	var total := 0.0
+	for e: Combatant in enemies:
+		left += maxf(e.hp, 0.0)
+		total += e.max_hp()
+	return left / total if total > 0.0 else 0.0
+
+
 func run_to_end(max_turns: int = 2000) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
 	while not _over and max_turns > 0:
@@ -218,6 +233,10 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 					w.def.element if w else &"", "riposte"))
 		return events
 	var damage := _damage(attacker, target, power, element)
+	# A critical hit: chance from the attacker's crit_chance stat (D-051).
+	var crit := damage > 0.0 and _rng.randf() < attacker.stat(&"crit_chance")
+	if crit:
+		damage *= CRIT_MULTIPLIER
 	if damage < 0.0:
 		# Resistance above 100%: the element heals instead (D-038).
 		var healed := minf(-damage, target.max_hp() - target.hp)
@@ -231,8 +250,11 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 	var hit_text := "%s hits %s for %d." % [what, target.display_name, int(damage)]
 	if not element.is_empty():
 		hit_text = "%s hits %s for %d %s damage." % [what, target.display_name, int(damage), element]
+	if crit:
+		hit_text = "Critical! " + hit_text
 	var hit := _event("hit", hit_text, ti)
 	hit["damage"] = damage
+	hit["crit"] = crit
 	hit["element"] = element
 	events.append(hit)
 	if target.is_hero:
@@ -246,14 +268,14 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 	return events
 
 
-## Ratio damage: ATK × power × ATK/(ATK+DEF) × ±10%, then × (1 − resist) for elements.
+## Ratio damage: ATK × power × ATK/(ATK+DEF) × ±DAMAGE_SPREAD, then × (1 − resist) for elements.
 ## Works the same at any scale (Disgaea-style numbers). TODO(tuning)
 ## resist < 0 = weakness (more damage), 1 = immune, > 1 = absorbs: returns a negative
 ## number, the HP the target heals (D-038).
 func _damage(attacker: Combatant, target: Combatant, power: float, element: StringName) -> float:
 	var atk := attacker.stat(&"atk")
 	var def := target.stat(&"def")
-	var dmg := atk * power * atk / maxf(atk + def, 0.001) * _rng.randf_range(0.9, 1.1)
+	var dmg := atk * power * atk / maxf(atk + def, 0.001) * _rng.randf_range(1.0 - DAMAGE_SPREAD, 1.0 + DAMAGE_SPREAD)
 	var resist := 0.0
 	if not element.is_empty():
 		resist = target.stat(StringName("%s_resist" % element))

@@ -10,7 +10,7 @@ const PANEL := Rect2(450, 112, 782, 430)
 const PAD := 24.0
 const LINE := 26.0
 ## Stats in this order first, the rest after.
-const STAT_ORDER: Array[StringName] = [&"hp", &"atk", &"def", &"spd", &"dodge_chance", &"parry_chance", &"fire_resist"]
+const STAT_ORDER: Array[StringName] = [&"hp", &"atk", &"def", &"spd", &"crit_chance", &"dodge_chance", &"parry_chance", &"fire_resist"]
 const COLOR_BASE := Color(0.6, 0.6, 0.65)
 const COLOR_LEVEL := Color(1.0, 0.78, 0.3)
 const COLOR_SKILL := Color(0.35, 0.75, 1.0)

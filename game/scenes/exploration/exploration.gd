@@ -54,7 +54,8 @@ func _ready() -> void:
 	_explorer.start()
 	if not Game.fight_result.is_empty() and not Game.pending_fight.is_empty():
 		_explorer.resume_fight(Game.pending_fight)
-		_explorer.resolve_fight(Game.fight_result["won"], Game.fight_result["gold"])
+		_explorer.resolve_fight(Game.fight_result["won"], Game.fight_result["gold"],
+			float(Game.fight_result.get("enemy_hp_left", 0.0)))
 	Game.pending_fight = {}
 	Game.fight_result = {}
 

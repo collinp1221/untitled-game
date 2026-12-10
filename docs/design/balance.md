@@ -44,13 +44,26 @@ ember bats: Fire Resistance ~Lv 22 (+2.2%).
   two wolves and the Stone Warden.
 - After ~1–2 training runs (Swordplay 60, Footwork 40, hero Lv 2, ATK 20): beats the Warden
   every time, with about a third of HP left. Before D-047 the same took roughly 4–10 runs.
-- **Fights are cliffs:** win rate goes from 0% to 100% over a small change in build
-  (e.g. a 300-HP Warden: 0% at Swordplay 60, 85% at 90, 100% at 120). Damage varies
-  only ±10% and early dodge/parry chances are tiny, so an auto battle is close to a
-  pure stat check. Focus actions (not simulated) widen the window a little.
+- **Fights were cliffs** (before D-051): win rate went from 0% to 100% over a small change in
+  build (a 300-HP test Warden: 0% at Swordplay 60, 85% at 90, 100% at 120), because damage
+  varied only ±10%. Variants tried on that Warden (win % at Swordplay 40/60/80/100/120/140):
+
+  | Damage luck | 40 | 60 | 80 | 100 | 120 | 140 |
+  |---|---|---|---|---|---|---|
+  | ±10% (old) | 0 | 0 | 14 | 84 | 100 | 100 |
+  | ±30% | 0 | 1 | 23 | 69 | 98 | 100 |
+  | ±25%, 15% crit ×2 | 0 | 7 | 34 | 70 | 92 | 97 |
+  | ±40%, 20% crit ×2.5 | 5 | 17 | 44 | 62 | 80 | 91 |
+
+  Luck alone widens the ramp only so much: long fights average it out.
+- **Now (D-051: ±25%, 1% crit ×2) the gradual part is the HP left on a loss.** Against the
+  sample Warden, losses leave it at 48% HP (untrained), 41% (Swordplay 10), 32% (20),
+  25% (30), then hero Lv 2 starts winning (65% at Swordplay 30, 95% at 40). The balance
+  script prints this ("losses leave the enemy N% HP").
 
 ## Design notes for new areas
 - Set a gate by picking the build a player should have (from the training tables
   above) and checking the area's fights with the script.
-- Because fights are cliffs, a gate is sharp: a step of ~30 Swordplay levels can turn
-  a wall into an easy win. Whether fights should have more variance is an open question.
+- Win rates still ramp fairly quickly; the defeat screen's "HP left" and best try carry
+  the sense of progress before a gate opens. Crit chance from skills (to come) will
+  add more swing.

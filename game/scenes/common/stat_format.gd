@@ -5,7 +5,7 @@ extends RefCounted
 
 const NAMES := {
 	&"hp": "HP", &"atk": "ATK", &"def": "DEF", &"spd": "SPD",
-	&"dodge_chance": "Dodge Chance", &"parry_chance": "Parry Chance", &"fire_resist": "Fire Resist",
+	&"crit_chance": "Crit Chance", &"dodge_chance": "Dodge Chance", &"parry_chance": "Parry Chance", &"fire_resist": "Fire Resist",
 	&"training_xp": "Training XP",
 }
 

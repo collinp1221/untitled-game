@@ -29,6 +29,10 @@ var _auto_return := false
 var _before: Dictionary = {}
 var _result_view: XpGainView
 var _result_rect := Rect2()
+## Defeat screen (D-051): the best try at this fight before this one (1.0 = none), and
+## where the enemy-HP block starts.
+var _prev_best := 1.0
+var _fight_key := ""
 
 
 func _ready() -> void:
@@ -113,20 +117,63 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _finish() -> void:
-	Game.fight_result = {"won": _battle.won(), "gold": int(_battle.rewards.get("gold", 0))}
+	Game.fight_result = {"won": _battle.won(), "gold": int(_battle.rewards.get("gold", 0)),
+		"enemy_hp_left": _battle.enemy_hp_left()}
 	get_tree().change_scene_to_file(Game.return_scene)
 
 
 ## The combat result screen: victory or defeat, rewards, then every XP bar that moved.
 func _show_result() -> void:
 	var gains := XpGain.since(Game.hero, _before)
+	_fight_key = String(Game.pending_fight.get("key", ""))
+	_prev_best = Game.world.best_try(_fight_key)
 	_result_view = XpGainView.new()
-	var height := 150.0 + maxf(gains.size(), 1) * XpGainView.ROW_HEIGHT + 50.0
+	var extra := _progress_height()
+	var height := 150.0 + extra + maxf(gains.size(), 1) * XpGainView.ROW_HEIGHT + 50.0
 	_result_rect = Rect2((size.x - 760.0) / 2.0, maxf((size.y - height) / 2.0, 10.0), 760.0, height)
-	_result_view.position = _result_rect.position + Vector2(50, 140)
+	_result_view.position = _result_rect.position + Vector2(50, 140 + extra)
 	_result_view.size = Vector2(_result_rect.size.x - 100, maxf(gains.size(), 1) * XpGainView.ROW_HEIGHT)
 	add_child(_result_view)
 	_result_view.play(gains)
+
+
+## Height of the defeat screen's "how close you got" block (0 after a win).
+func _progress_height() -> float:
+	return 0.0 if _battle.won() else _battle.enemies.size() * 30.0 + 44.0
+
+
+## On a defeat: each enemy's HP left, then how this try compares with the best one.
+func _draw_progress(font: Font, at: Vector2) -> void:
+	var width := _result_rect.size.x - 100.0
+	var y := at.y
+	for e: Combatant in _battle.enemies:
+		var share := clampf(e.hp / e.max_hp(), 0.0, 1.0)
+		draw_string(font, Vector2(at.x, y + 15), e.display_name, HORIZONTAL_ALIGNMENT_LEFT, 200, 17)
+		var bar := Rect2(at.x + 210, y + 2, width - 290, 16)
+		draw_rect(bar, Color(0.25, 0.08, 0.08))
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * share, bar.size.y)), Color(0.85, 0.3, 0.3))
+		draw_string(font, Vector2(at.x, y + 15), _pct(share) + " left", HORIZONTAL_ALIGNMENT_RIGHT, width, 17)
+		y += 30.0
+	var left := _battle.enemy_hp_left()
+	var text := ""
+	var color := Color(1, 1, 1, 0.6)
+	if not _fight_key.is_empty():
+		if _prev_best >= 1.0:
+			text = "First try. Train and come back stronger."
+		elif left < _prev_best:
+			text = "Closer than last time! Best was %s HP left." % _pct(_prev_best)
+			color = Color(1.0, 0.86, 0.35)
+		else:
+			text = "Best try so far: %s HP left." % _pct(_prev_best)
+	if not text.is_empty():
+		draw_string(font, Vector2(at.x, y + 22), text, HORIZONTAL_ALIGNMENT_CENTER, width, 18, color)
+
+
+## "35%", or "<1%" for a sliver.
+static func _pct(share: float) -> String:
+	if share > 0.0 and share < 0.01:
+		return "<1%"
+	return "%d%%" % ceili(share * 100.0)
 
 
 func _show(events: Array[Dictionary]) -> void:
@@ -138,8 +185,12 @@ func _show(events: Array[Dictionary]) -> void:
 			"hit":
 				_flash[target] = 0.25
 				var element: StringName = e.get("element", &"")
-				_popups.append({"target": target, "text": str(int(e["damage"])), "age": 0.0,
-					"color": Color(1.0, 0.55, 0.2) if element == &"fire" else Color.WHITE})
+				if e.get("crit", false):
+					_popups.append({"target": target, "text": "%d!" % int(e["damage"]), "age": 0.0,
+						"color": Color(1.0, 0.85, 0.2), "size": 36})
+				else:
+					_popups.append({"target": target, "text": str(int(e["damage"])), "age": 0.0,
+						"color": Color(1.0, 0.55, 0.2) if element == &"fire" else Color.WHITE})
 			"absorb", "item":
 				_popups.append({"target": target, "text": "+%d" % int(e["heal"]), "age": 0.0, "color": Color(0.5, 1.0, 0.5)})
 			"dodge":
@@ -178,7 +229,7 @@ func _draw() -> void:
 		var pos := _unit_pos(p["target"]) + Vector2(-40, -50 - age * 40.0)
 		var c: Color = p["color"]
 		c.a = 1.0 - age
-		draw_string(font, pos, p["text"], HORIZONTAL_ALIGNMENT_CENTER, 80, 26, c)
+		draw_string(font, pos, p["text"], HORIZONTAL_ALIGNMENT_CENTER, 80, int(p.get("size", 26)), c)
 	_draw_hud(font)
 
 
@@ -264,6 +315,8 @@ func _draw_result(font: Font) -> void:
 			line += "    Found: %s" % ", ".join(parts)
 	draw_string(font, r.position + Vector2(20, 104), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 40, 20,
 		Color(1, 1, 1, 0.85))
+	if not won:
+		_draw_progress(font, r.position + Vector2(50, 140))
 	var hint := "Space: Skip" if not _result_view.is_done() else "Space / Enter: Continue"
 	draw_string(font, r.position + Vector2(0, r.size.y - 22), hint, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18,
 		Color(1, 1, 1, 0.7))

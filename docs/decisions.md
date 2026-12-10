@@ -272,3 +272,14 @@ multiplier. Rough presentation (D-021). Details: `design/systems/stats.md`.
 The user found the mixed capitalization funky. Title Case for titles, headers, buttons,
 key hints, labels and names; sentence case for full sentences; ALL CAPS only for big
 callouts; never a raw id on screen. The rule lives in `game/CLAUDE.md`.
+
+### D-051: Fights get luck and show progress on a loss (2026-12-10)
+The user's concern: fights were pass/fail cliffs (0% → 100% win over a few skill levels), so
+training didn't show until a gate opened. Chosen by the user:
+- Damage rolls ±25% (was ±10%).
+- Critical hits: a `crit_chance` stat, 1% base (hero and sample enemies), ×2 damage.
+  Skills should raise it later (a trainable skill, maybe a luck skill gained another way).
+- The defeat screen shows each enemy's HP left, and marker fights remember the best try
+  ("Closer than last time!").
+Measured: more luck alone only widens the ramp somewhat, so the HP-left feedback is what
+makes progress visible before a win (`design/balance.md`).

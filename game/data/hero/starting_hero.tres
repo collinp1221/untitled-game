@@ -19,6 +19,7 @@ stat_ceilings = Dictionary[StringName, float]({
 })
 base_stats = Dictionary[StringName, float]({
 &"atk": 10.0,
+&"crit_chance": 0.01,
 &"def": 5.0,
 &"dodge_chance": 0.0,
 &"fire_resist": 0.0,

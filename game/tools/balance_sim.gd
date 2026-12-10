@@ -64,7 +64,7 @@ func _training() -> void:
 # --- fights ---------------------------------------------------------------------
 
 func _fights(builds: String, groups: String, seeds: int) -> void:
-	print("== Fights: auto battle (no Focus, no items), %d seeds. win%% (HP left when won)" % seeds)
+	print("== Fights: auto battle (no Focus, no items), %d seeds. win%% (hero HP left when won)" % seeds)
 	for build: String in builds.split(",", false):
 		var b := build.split("/")
 		var cfg: Array[int] = []
@@ -85,6 +85,7 @@ func _fights(builds: String, groups: String, seeds: int) -> void:
 				defs.append(d)
 			var wins := 0
 			var hp_left := 0.0
+			var enemy_left := 0.0
 			for i in seeds:
 				var hero := _hero(cfg)
 				var battle := Battle.new(hero, defs, i + 1)
@@ -92,7 +93,11 @@ func _fights(builds: String, groups: String, seeds: int) -> void:
 				if battle.won():
 					wins += 1
 					hp_left += hero.hp / hero.max_hp()
-			print("    %-24s %3d%%  (%d%%)" % [group, 100 * wins / seeds, int(100 * hp_left / maxf(wins, 1))])
+				else:
+					enemy_left += battle.enemy_hp_left()
+			var losses := seeds - wins
+			print("    %-24s %3d%%  (%d%%)%s" % [group, 100 * wins / seeds, int(100 * hp_left / maxf(wins, 1)),
+				"   losses leave the enemy %d%% HP" % int(100 * enemy_left / losses) if losses > 0 else ""])
 
 
 func _hero(cfg: Array[int]) -> Hero:

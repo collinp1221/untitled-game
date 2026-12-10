@@ -39,6 +39,7 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 
 - 2026-12-09: Project set up (M0).
 - 2026-12-09: Core loop and pillars agreed (D-008 to D-014).
+- 2026-12-10: Fights: ±25% damage, 1% crits, defeat screen shows HP left and best try (D-051).
 - 2026-12-10: Balance check after D-047: pacing measured, balance script added (`design/balance.md`).
 - 2026-12-10: Status screen: per-source stat and skill breakdowns; M1 done (D-049).
 - 2026-12-10: Result screens: XP bars fill level by level after training and combat (D-048).

@@ -225,6 +225,29 @@ func test_defeat_wakes_at_last_inn_and_costs_gold() -> void:
 	assert_almost_eq(ex.hero.hp, ex.hero.max_hp())
 
 
+func test_best_try_is_kept_per_fight() -> void:
+	var ex := _explorer()
+	ex.world.inn_map_id = "a"  # a defeat wakes the hero here, next to the enemy again
+	ex.world.inn_pos = Vector2i(0, 0)
+	ex.try_move(Vector2i.DOWN)
+	var key: String = _fights[0]["key"]
+	assert_almost_eq(ex.world.best_try(key), 1.0, 0.0001, "never tried")
+	ex.resolve_fight(false, 0, 0.6)
+	assert_almost_eq(ex.world.best_try(key), 0.6)
+	ex.try_move(Vector2i.DOWN)
+	ex.resolve_fight(false, 0, 0.8)
+	assert_almost_eq(ex.world.best_try(key), 0.6, 0.0001, "a worse try doesn't replace the best")
+	assert_true(ex.world.record_try(key, 0.3), "closer than before")
+	assert_false(ex.world.record_try("", 0.1), "random encounters have no key")
+
+
+func test_best_tries_are_saved() -> void:
+	var w := WorldState.new()
+	w.record_try("overworld:5,3", 0.42)
+	var back := WorldState.from_save(JSON.parse_string(JSON.stringify(w.to_save())))
+	assert_almost_eq(back.best_try("overworld:5,3"), 0.42)
+
+
 func test_resume_fight_after_scene_change() -> void:
 	var ex := _explorer()
 	ex.try_move(Vector2i.DOWN)

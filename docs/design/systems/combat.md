@@ -48,10 +48,16 @@ Ties go to the hero.
 
 ### Damage (scales to huge numbers)
 ```
-damage = ATK × power × ATK / (ATK + DEF) × random(0.9, 1.1)
+damage = ATK × power × ATK / (ATK + DEF) × random(0.75, 1.25)
+critical hit (chance = attacker's crit_chance): damage × 2
 ```
 Ratio-based, so it behaves the same at 10 ATK and at 10 million ATK. Disgaea-style
 escalation doesn't break the maths. Placeholder.
+
+**Luck (D-051):** damage rolls ±25% and every attack can crit (`crit_chance`, 1% base for
+the hero and the sample enemies, ×2 damage), so fights near the hero's limit can go either way
+instead of being a hard pass/fail line. Crits show as "Critical!" in the log and a big gold
+number. Skills that raise crit chance are still to be designed.
 
 ### Traits (from skills, D-016)
 - **Dodge** (`dodge_chance`): avoid any non-magic attack completely.
@@ -119,6 +125,11 @@ for the hero and enemies alike, and must be very rare (D-038, see `items.md`).
 - **HP carries over between fights.** Inns restore it, which gives towns and inns a purpose.
 - **Defeat:** you wake at the last inn you visited with full HP and lose 10% of your
   carried gold. Nothing else is lost.
+- **Progress on a loss (D-051):** the defeat screen shows each enemy's HP left, so training
+  visibly pays off even before a fight is winnable. Fights from map markers (enemies,
+  elites, guardians) remember the best try (lowest share of enemy HP left, `WorldState.best_tries`,
+  saved): the screen says "Closer than last time!" when a try beats it, else the best so
+  far. Random encounters show HP left only.
 
 ### Enemies as data
 `EnemyDef` resources (`data/enemies/<id>.tres`): name, stats (`hp`, `atk`, `def`, `spd`

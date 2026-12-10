@@ -18,6 +18,8 @@ var inn_map_id: String = "overworld"
 var inn_pos: Vector2i = NO_POS
 ## Placeholder currency until items/economy exist.
 var gold: int = 0
+## Fight key → the lowest share of enemy HP left in any try (D-051). Shown on defeat.
+var best_tries: Dictionary[String, float] = {}
 
 
 func to_save() -> Dictionary:
@@ -27,6 +29,7 @@ func to_save() -> Dictionary:
 	return {
 		"map_id": map_id, "pos": [pos.x, pos.y], "flags": flags.keys(), "gold": gold,
 		"inn_map_id": inn_map_id, "inn_pos": [inn_pos.x, inn_pos.y], "explored": explored_b64,
+		"best_tries": best_tries.duplicate(),
 	}
 
 
@@ -39,6 +42,9 @@ static func from_save(data: Dictionary) -> WorldState:
 	w.gold = int(data.get("gold", 0))
 	w.inn_map_id = String(data.get("inn_map_id", w.inn_map_id))
 	w.inn_pos = _vec(data.get("inn_pos", []), NO_POS)
+	var tries: Dictionary = data.get("best_tries", {})
+	for key: String in tries:
+		w.best_tries[key] = float(tries[key])
 	var explored_b64: Dictionary = data.get("explored", {})
 	for id: String in explored_b64:
 		w.explored[id] = Marshalls.base64_to_raw(String(explored_b64[id]))
@@ -56,3 +62,18 @@ func has_flag(key: String) -> bool:
 
 func set_flag(key: String) -> void:
 	flags[key] = true
+
+
+## The lowest enemy HP share left in any try at this fight, or 1.0 if never tried.
+func best_try(key: String) -> float:
+	return best_tries.get(key, 1.0)
+
+
+## Records a try at a fight. Returns true if it got closer than every earlier try.
+func record_try(key: String, enemy_hp_left: float) -> bool:
+	if key.is_empty():
+		return false
+	var improved := enemy_hp_left < best_try(key)
+	if improved:
+		best_tries[key] = enemy_hp_left
+	return improved

@@ -53,9 +53,10 @@ func test_names_disambiguate_groups() -> void:
 func test_damage_formula() -> void:
 	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
 	for i in 20:
-		var atk := b.hero_unit.stat(&"atk")  # vs DEF 0 → ATK ±10%
+		var atk := b.hero_unit.stat(&"atk")  # vs DEF 0 → ATK ± DAMAGE_SPREAD
 		var d := b._damage(b.hero_unit, b.enemies[0], 1.0, &"")
-		assert_true(d >= floorf(atk * 0.9) and d <= ceilf(atk * 1.1), "got %s for ATK %s" % [d, atk])
+		assert_true(d >= floorf(atk * (1.0 - Battle.DAMAGE_SPREAD)) and d <= ceilf(atk * (1.0 + Battle.DAMAGE_SPREAD)),
+			"got %s for ATK %s" % [d, atk])
 
 
 func test_resistance_reduces_and_full_resist_blocks() -> void:
@@ -67,6 +68,36 @@ func test_resistance_reduces_and_full_resist_blocks() -> void:
 	assert_true(fire < plain * 0.6, "fire %s vs plain %s" % [fire, plain])
 	_give(hero, &"fire_resist", 0.5)
 	assert_eq(b._damage(b.enemies[0], b.hero_unit, 1.0, &"fire"), 0.0)
+
+
+func test_crits_double_damage() -> void:
+	var hero := _hero()
+	_give(hero, &"crit_chance", 1.0)  # always crit
+	var b := Battle.new(hero, [_dummy({&"hp": 100000})] as Array[EnemyDef], 3)
+	var hits: Array[Dictionary] = []
+	for i in 10:
+		for e: Dictionary in b.step():
+			if e["type"] == "hit" and e["target"] != Battle.HERO:
+				hits.append(e)
+	assert_true(hits.size() > 0)
+	var atk := b.hero_unit.stat(&"atk")
+	for e: Dictionary in hits:
+		assert_true(e["crit"], "every hero hit crits at 100%")
+		assert_true(float(e["damage"]) >= floorf(atk * (1.0 - Battle.DAMAGE_SPREAD) * Battle.CRIT_MULTIPLIER))
+		assert_true(String(e["text"]).begins_with("Critical!"))
+
+
+func test_starting_crit_chance() -> void:
+	assert_almost_eq(_hero().stats.get_value(&"crit_chance"), 0.01)
+
+
+func test_enemy_hp_left() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"hp": 100}), _dummy({&"hp": 300})] as Array[EnemyDef], 1)
+	assert_almost_eq(b.enemy_hp_left(), 1.0)
+	b.enemies[1].hp = 100.0
+	assert_almost_eq(b.enemy_hp_left(), 0.5, 0.0001, "200 of 400 HP left")
+	b.enemies[0].hp = -5.0
+	assert_almost_eq(b.enemy_hp_left(), 0.25, 0.0001, "overkill counts as 0")
 
 
 # --- fights ---------------------------------------------------------------------
