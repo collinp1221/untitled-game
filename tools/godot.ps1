@@ -20,5 +20,7 @@ function Find-Godot {
 }
 
 $godot = Find-Godot
+# Godot writes warnings to stderr. Don't let PowerShell treat them as fatal.
+$ErrorActionPreference = 'Continue'
 & $godot @args
 exit $LASTEXITCODE

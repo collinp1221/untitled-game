@@ -2,8 +2,9 @@
 
 ## Current focus
 
-**Milestone 1: Core loop prototype.** The core loop is agreed (D-009 to D-014).
-Next step: agree on M1's scope below, then design the first skill and minigame.
+**Milestone 1: Core loop prototype.** Scope agreed. The skill system and hero are built.
+Next step: the user approves the starter stats/skills (proposal in
+`design/systems/skills.md`), then we design the first training minigame.
 
 ## Milestones
 
@@ -13,12 +14,12 @@ Next step: agree on M1's scope below, then design the first skill and minigame.
 - [x] Headless test runner: 2026-12-09
 - [x] Stat + modifier core (prototype): 2026-12-09
 
-### M1: Core loop prototype (proposed, not agreed)
+### M1: Core loop prototype (scope agreed 2026-12-09)
 The smallest playable Train → Fight loop, with placeholder art. (Exploration comes in M2.)
 - [x] Decide the core loop: 2026-12-09
-- [ ] Decide the first few stats and skills
-- [ ] Skill system: XP, levels, cap, grants stat modifiers
-- [ ] Hero entity holding stats and skills
+- [ ] Decide the first few stats and skills (proposal in skills.md)
+- [x] Skill system: XP, levels, cap, grants stat modifiers: 2026-12-09
+- [x] Hero entity holding stats and skills: 2026-12-09
 - [ ] One training minigame: score → skill XP
 - [ ] One auto-battle fight that uses the hero's stats. Winning raises the skill cap
 - [ ] Save / load of progression

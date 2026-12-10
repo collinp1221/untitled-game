@@ -1,8 +1,8 @@
 # Stats & modifiers
 
 **Status:** Prototype
-**Code:** `game/systems/stats/` (`stat.gd`, `stat_modifier.gd`)
-**Tests:** `game/tests/systems/test_stat.gd`
+**Code:** `game/systems/stats/` (`stat.gd`, `stat_modifier.gd`, `stat_block.gd`)
+**Tests:** `game/tests/systems/test_stat.gd`, `test_stat_block.gd`
 
 ## Purpose
 
@@ -29,16 +29,19 @@ final = (base + Σ FLAT) × (1 + Σ PERCENT_ADD) × Π (1 + PERCENT_MULT)
 
 `remove_modifiers_from(source)` strips everything one source applied.
 
+A `StatBlock` is a named set of stats (e.g. the hero's), keyed by StringName id.
+It can strip a source's modifiers across all of its stats at once.
+
 Values are `float` (64-bit), which covers magnitudes up to ~1e308. Integers are
 exact only up to ~9e15. See decision D-006.
 
 ## Data
 
-None yet. Which stats exist (HP, ATK, …) is not decided.
+None yet. Which stats exist is not decided. Proposed for M1: HP, ATK, DEF, SPD (see skills.md).
 
 ## Interactions
 
-Every progression system will feed this one.
+Every progression system will feed this one. Skills already do (source `skill:<id>`).
 
 ## Open questions
 

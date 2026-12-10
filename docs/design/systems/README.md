@@ -8,7 +8,7 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 |---|---|---|---|---|
 | Stats & modifiers | All | Prototype | [stats.md](stats.md) | Core pipeline that every progression path feeds |
 | Training minigames | Training | Idea | none yet | Score → skill/stat XP. The heart of the game |
-| Skills | Training | Idea | none yet | Proposed unit of training (core-loop P1) |
+| Skills (+ Hero) | Training | Prototype | [skills.md](skills.md) | Unit of training. XP, levels, caps, stat grants (D-010, D-011) |
 | Combat | Combat | Idea | none yet | Turn-based, auto-battle with some player input |
 | World map & areas | Exploration | Idea | none yet | Towns, dungeons, hidden rewards |
 | Items & equipment | All | Idea | none yet | Permanent and temporary boosts |

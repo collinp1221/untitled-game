@@ -6,7 +6,6 @@ param(
     [string]$Filter = '',
     [switch]$Import
 )
-$ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $godot = Join-Path $PSScriptRoot 'godot.ps1'
 $game = Join-Path $root 'game'

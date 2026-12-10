@@ -23,6 +23,10 @@ tests/           test runner + tests, mirroring source paths (tests/systems/test
 - Private members start with `_`.
 - Doc comments with `##` on classes and public methods.
 - Use signals for "something changed" and don't poll. Logic classes emit signals; scenes connect to them.
+- **Avoid reference cycles** (RefCounted has no cycle collector). When connecting a
+  signal, connect a bound method and bind ids, not objects. Don't use a lambda that
+  captures `self` or the emitter. The test run prints `ObjectDB instances were leaked`
+  if a cycle slips in. Treat that as a bug.
 - StringName literals (`&"foo"`) for ids and sources.
 - Placeholder numbers get `# TODO(tuning)`.
 
