@@ -106,3 +106,17 @@ playtested. See "Revisit after playtesting" in `open-questions.md`.
 Get Training, Exploration and Combat into the game in a rough state first, then
 deepen once the game is more completely defined. Strike Calls stays a rough
 first pass (tiers 1-4, placeholder art and audio) until then.
+
+### D-022: World is an overworld plus enterable subareas (2026-12-09)
+Early-FF style: a big overworld, with towns, dungeons and caves entered as their
+own maps. Secrets can hide at both scales.
+
+### D-023: Tile-by-tile movement (2026-12-09)
+Grid steps on both the overworld and subareas.
+
+### D-024: Encounters use both visible enemies and random encounters (2026-12-09)
+Which areas use which is proposed in `design/systems/exploration.md` (not yet agreed).
+
+### D-025: Exploration rewards that feed training (2026-12-09)
+New minigames/trainers, cap-raising shrines, and gear/items. This settles
+core-loop P3. Region discovery records are not wanted for now.

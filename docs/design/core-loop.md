@@ -60,10 +60,12 @@ Turns resolve automatically. The player shapes the fight through:
 
 Details will be refined when combat is designed.
 
+### Exploration feeds training (D-025)
+New minigames/trainers, cap-raising shrines, and gear are found in the world.
+See `systems/exploration.md`.
+
 ## Proposed (not agreed)
 
-- **P3: Exploration unlocks training.** Most new minigames, trainers, higher-tier
-  minigame variants and training gear are found in the world. This is the main reward of exploring.
 - **P4: Combat rewards.** Gold and materials buy training upgrades. Abilities come from combat.
 - **P6: Escalation layers (later).** Disgaea/Cauldron-style rebirth/prestige,
   item worlds, etc. Noted so early systems don't rule them out.

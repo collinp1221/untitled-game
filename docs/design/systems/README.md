@@ -10,7 +10,7 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 | Training minigames | Training | Prototype | [training-minigames.md](training-minigames.md) | Shared core + Strike Calls (rough, D-021) |
 | Skills (+ Hero) | Training | Prototype | [skills.md](skills.md) | Unit of training. XP, levels, caps, effects: stats, traits, abilities (D-010, D-011, D-015, D-016) |
 | Combat | Combat | Idea | none yet | Turn-based, auto-battle with some player input |
-| World map & areas | Exploration | Idea | none yet | Towns, dungeons, hidden rewards |
+| Exploration (world map & areas) | Exploration | Designed | [exploration.md](exploration.md) | Overworld + subareas, tile movement, both encounter types (D-022 to D-025) |
 | Items & equipment | All | Idea | none yet | Permanent and temporary boosts |
 | Leveling / XP (grinding) | Combat | Idea | none yet | Traditional progression |
 | Save / load | n/a | Idea | none yet | Needed early. Everything progression-related must persist |

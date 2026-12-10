@@ -3,8 +3,8 @@
 ## Current focus
 
 **Breadth first (D-021):** get a rough version of every pillar into the game before
-polishing any. Training has one (Strike Calls). Next step: **design exploration**
-with the user, then combat.
+polishing any. Training has one (Strike Calls). Exploration structure is agreed
+(D-022 to D-025). Next step: the user approves the exploration details, then we build the rough slice.
 
 ## Milestones
 

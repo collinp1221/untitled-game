@@ -4,12 +4,12 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 ## Design
 
-- **Core loop leftovers:** P3, P4 and P6 in `design/core-loop.md` are waiting on the user.
+- **Core loop leftovers:** P4 and P6 in `design/core-loop.md` are waiting on the user.
 - **Skill caps:** raised per skill, by a global rank, or per region? What raises them exactly?
 - **XP at cap:** discard it (current placeholder), bank it, or convert it to something else?
 - **Abilities:** do they come from skill levels, combat, or both?
-- **World map form:** FF-style tiles, free-roam, or node-based?
-- **Perspective:** top-down, side-view, isometric?
+- **Perspective:** top-down is implied by the tile world map (D-022, D-023). Confirm, including for towns and dungeons?
+- **Exploration details:** encounter placement, fog of war, ASCII maps, M1 slice. See `design/systems/exploration.md`.
 - **Stats:** primary vs derived stats? (starter set agreed in D-017)
 - **Number ceiling:** how big should numbers get? (affects D-006)
 - **Setting / story / tone:** anything decided?
