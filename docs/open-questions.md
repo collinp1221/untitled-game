@@ -9,6 +9,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   unlock (tiny trigger chance, unusual conditions), but once discovered they level faster
   than their unlock rate suggests. Needs: a per-skill XP-gain multiplier or a split
   between "discovery chance" and "XP chance after discovery". See `systems/combat.md`.
+- **Item details:** effect model reuse, upgrade costs, shops/smith, potions as Focus actions, M1 slice. See `design/systems/items.md`.
 - **Combat tuning:** every number in `data/enemies/`, the damage formula, Focus gain and learning chances are placeholders. Revisit after playtesting.
 - **Skill caps:** raised per skill, by a global rank, or per region? What raises them exactly?
 - **XP at cap:** discard it (current placeholder), bank it, or convert it to something else?

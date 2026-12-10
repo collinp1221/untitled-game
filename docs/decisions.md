@@ -161,3 +161,14 @@ resistances as stats.
 Saving is allowed only on the world map, never in subareas. Three save slots,
 picked on a title screen. Saves are JSON and store progress only (not definitions),
 with a format version. Details in `design/systems/save-load.md`.
+
+### D-034: Equipment slots and what gear does (2026-12-09)
+Weapon, armor and 2 accessories. Gear gives stats, can grant traits and abilities
+(same effect model as skills), and the weapon sets the attack's type and element.
+
+### D-035: Item sources (2026-12-09)
+Chests and secrets, shops, enemy drops, and crafting from materials.
+
+### D-036: Gear escalates by upgrading (2026-12-09)
+Gear has an upgrade level with no cap, so favorite pieces stay relevant.
+Proposed details in `design/systems/items.md`, not yet agreed.

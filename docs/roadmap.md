@@ -5,7 +5,7 @@
 **Breadth first (D-021):** get a rough version of every pillar into the game before
 polishing any. All three pillars now exist in rough form: training (Strike Calls),
 exploration (overworld, town, cave) and combat (speed timeline, Focus, learn by doing).
-Save/load exists (3 slots, world map only). Next step: the user picks the next feature (items and gear, or a second minigame).
+Save/load exists (3 slots, world map only). Items structure agreed (D-034 to D-036). Next step: the user approves the item details, then we build the rough slice.
 
 ## Milestones
 
