@@ -60,21 +60,23 @@ grants it, so a trait from both a skill and an item survives losing one of them.
 
 ## Data
 
-`SkillDef` resources (id, name, effects, starting cap, XP curve). The skills will
-live in `game/data/skills/*.tres` once the starter set is agreed.
+`SkillDef` resources (id, name, effects, starting cap, XP curve) in
+`game/data/skills/*.tres`. `HeroDef` (base stats + starting skills) in `game/data/hero/`.
+`game/tests/data/test_game_data.gd` validates all of it.
 
-### Proposed starter set (not agreed)
+### Starter set (agreed, D-017)
 
 Stats: **HP, ATK, DEF, SPD**, plus trait stats **parry_chance, dodge_chance**.
+Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 
-| Skill | Effects (placeholder) | Training minigame idea |
-|---|---|---|
-| Swordplay | +ATK per level. Ability "Cleave" at a milestone | Slash targets as they appear |
-| Parry | +parry_chance per level. Parry trait at 1, Riposte at a milestone | Deflect incoming strikes with good timing |
-| Footwork | +SPD and +dodge_chance per level. Dodge trait at 1 | Dodge / rhythm |
+| Skill | File | Effects (placeholder numbers) | Training minigame idea |
+|---|---|---|---|
+| Swordplay | `data/skills/swordplay.tres` | +2 ATK/level. Cleave ability at 10 | Slash targets as they appear |
+| Parry | `data/skills/parry.tres` | +0.5% parry_chance/level. Parry trait at 1, Riposte at 10 | Deflect incoming strikes with good timing |
+| Footwork | `data/skills/footwork.tres` | +1 SPD and +0.4% dodge_chance/level. Dodge trait at 1 | Dodge / rhythm |
 
-These include both a stat skill and a behavior skill, so M1 can prove both.
-M1 needs only **one** minigame working end to end (proposed: Swordplay).
+All start with cap 10 and the default XP curve. M1 needs only **one** minigame
+working end to end (proposed: Swordplay).
 
 ## Interactions
 

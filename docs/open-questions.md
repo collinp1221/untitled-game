@@ -10,7 +10,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Abilities:** do they come from skill levels, combat, or both?
 - **World map form:** FF-style tiles, free-roam, or node-based?
 - **Perspective:** top-down, side-view, isometric?
-- **Stat & skill list:** which stats and skills exist? Primary vs derived? How do skills map to stats?
+- **Stats:** primary vs derived stats? (starter set agreed in D-017)
 - **Number ceiling:** how big should numbers get? (affects D-006)
 - **Setting / story / tone:** anything decided?
 - **Art style:** pixel art, hand-drawn, other? Who makes the art?

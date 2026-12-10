@@ -38,6 +38,16 @@ tests/           test runner + tests, mirroring source paths (tests/systems/test
 - Run with `./tools/test.ps1`. After adding a new `class_name`, run it with `-Import`
   so the global class cache picks it up (otherwise you get "Could not find type" errors).
 
+## Data (.tres)
+
+- Content lives in `data/`: skills in `data/skills/`, the starting hero in `data/hero/`.
+- To add or change content, edit the `.tres` (by hand for small value tweaks, or in
+  the editor). For new files with sub-resources, generate them with a throwaway
+  `extends SceneTree` script that builds the resources and calls `ResourceSaver.save`,
+  so the format is always valid.
+- `tests/data/test_game_data.gd` validates all data, e.g. unknown stat ids and
+  duplicate skill ids. Extend it when adding a new kind of content.
+
 ## Editing scenes (.tscn) by hand
 
 - Fine for simple scenes. Keep `[ext_resource]` ids consistent with their uses.

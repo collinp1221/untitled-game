@@ -2,9 +2,8 @@
 
 ## Current focus
 
-**Milestone 1: Core loop prototype.** Scope agreed. The skill system and hero are built.
-Next step: the user approves the starter stats/skills (proposal in
-`design/systems/skills.md`), then we design the first training minigame.
+**Milestone 1: Core loop prototype.** Skills, hero and starter data are done.
+Next step: design the first training minigame (Swordplay) with the user.
 
 ## Milestones
 
@@ -18,7 +17,7 @@ Next step: the user approves the starter stats/skills (proposal in
 The smallest playable Train → Fight loop, with placeholder art. (Exploration comes in M2.)
 - [x] Decide the core loop: 2026-12-09
 - [x] Skill effect model (stat bonuses, traits, abilities): 2026-12-09
-- [ ] Decide the first few stats and skills (proposal in skills.md)
+- [x] Starter stats and skills, as data: 2026-12-09
 - [x] Skill system: XP, levels, cap, grants stat modifiers: 2026-12-09
 - [x] Hero entity holding stats and skills: 2026-12-09
 - [ ] One training minigame: score → skill XP

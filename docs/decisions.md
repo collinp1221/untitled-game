@@ -78,3 +78,9 @@ A skill has a list of effects, each active from a `min_level`: stat bonuses
 Field use reads skill levels directly. Trait chances and strengths are stats, so
 they stack through the modifier pipeline. Combat owns the trait/ability rules.
 Details in `design/systems/skills.md`.
+
+### D-017: Starter stats and skills (2026-12-09)
+Stats: HP, ATK, DEF, SPD, plus trait stats parry_chance and dodge_chance.
+Skills: Swordplay (ATK, Cleave ability), Parry (parry_chance, Parry/Riposte
+traits), Footwork (SPD, dodge_chance, Dodge trait). Numbers are placeholders.
+Data: `game/data/skills/*.tres`, `game/data/hero/starting_hero.tres`.

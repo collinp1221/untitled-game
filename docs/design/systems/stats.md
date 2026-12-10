@@ -37,7 +37,9 @@ exact only up to ~9e15. See decision D-006.
 
 ## Data
 
-None yet. Which stats exist is not decided. Proposed for M1: HP, ATK, DEF, SPD, plus trait stats parry_chance and dodge_chance (see skills.md). Trait chances and strengths are stats (D-016).
+Starter stats (D-017): HP, ATK, DEF, SPD, plus trait stats parry_chance and
+dodge_chance. Trait chances and strengths are stats (D-016). Base values are in
+`game/data/hero/starting_hero.tres`. Every stat a skill references must exist there (enforced by a test).
 
 ## Interactions
 
@@ -45,7 +47,7 @@ Every progression system will feed this one. Skills already do (source `skill:<i
 
 ## Open questions
 
-- Which stats exist? Primary vs derived stats (e.g. ATK derived from STR)?
+- Primary vs derived stats (e.g. ATK derived from STR)? The starter set has no derived stats.
 - Is there a stat cap? How big should numbers get? (affects D-006)
 - Do we need more modifier types (e.g. overrides, caps, "per level" scaling)?
 - Should the formula order be data-configurable per stat?

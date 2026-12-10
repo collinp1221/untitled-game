@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_ml1n2"]
+[ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_0mqut"]
+[ext_resource type="Script" path="res://systems/skills/trait_unlock.gd" id="3_6pb5w"]
+[ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="4_6a1ic"]
+
+[sub_resource type="Resource" id="Resource_luq08"]
+script = ExtResource("2_0mqut")
+stat = &"parry_chance"
+per_level = 0.005
+
+[sub_resource type="Resource" id="Resource_roi5u"]
+script = ExtResource("3_6pb5w")
+trait_id = &"parry"
+
+[sub_resource type="Resource" id="Resource_uha00"]
+script = ExtResource("3_6pb5w")
+trait_id = &"riposte"
+min_level = 10
+
+[resource]
+script = ExtResource("4_6a1ic")
+id = &"parry"
+display_name = "Parry"
+effects = Array[ExtResource("1_ml1n2")]([SubResource("Resource_luq08"), SubResource("Resource_roi5u"), SubResource("Resource_uha00")])
