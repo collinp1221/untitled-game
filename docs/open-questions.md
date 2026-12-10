@@ -15,6 +15,11 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   behaviors instead (e.g. a perfect-dodge trait at Footwork 3000); (c) overflow reduces
   enemies' ways around it (e.g. a "true strike" attack that ignores dodge); (d) nothing,
   and the other effects of the skill (SPD) keep it worth training.
+- **Significant skill levels (user, 2026-12-10, for later):** some skill levels should be
+  *significant*: reaching one gets extra spectacle on the result screen (D-048), and
+  unlocks something specific. What they unlock, and which levels count (round numbers?
+  per-skill milestones?), is undecided. Ties in with milestones already in the data
+  (Cleave/Riposte at 200) and with "levels past a stat ceiling" above (idea (b)).
 - **Item tuning:** prices, drop rates, upgrade cost curve and gear numbers are placeholders.
 - **Combat tuning:** every number in `data/enemies/`, the damage formula, Focus gain and learning chances are placeholders. Revisit after playtesting.
 - **Skill numbers tuning (D-047):** XP curve (5 XP, +1% per level), per-level effects,
