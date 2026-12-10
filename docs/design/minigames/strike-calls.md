@@ -50,8 +50,8 @@ an alternative scheme later.
 Striking when nothing is called, or striking a feint, also counts as a Miss.
 
 ### Lives
-3 lives. The run ends when they're gone. Proposed: regain 1 life (up to 3) on each
-new difficulty tier, so a strong player can recover from early slips.
+3 lives. The run ends when they're gone. You regain 1 life (up to 3) on every 3rd
+tier reached (tiers 4, 7, 10, ...): shared rule, D-044. Every tier was too generous.
 
 ### Score & multiplier (two incentives)
 ```
@@ -102,5 +102,4 @@ Tiers 1–4 are enough for the first playable version. Doubles, holds and combos
 ## Open questions (revisit after playtesting, D-020)
 - Is the keyboard layout right? Should mouse be an option from the start?
 - Is "a miss drops the multiplier one step" the right amount of punishment?
-- Regain a life per tier?
 - Does Swordplay level affect the minigame (e.g. a slightly wider Good window)?

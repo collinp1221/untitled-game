@@ -55,7 +55,7 @@ func record_hit(base_points: float) -> float:
 		tier += 1
 		tier_hits = 0
 		tier_changed.emit(tier)
-		if rules.regain_life_per_tier and lives < rules.max_lives:
+		if rules.regains_life_at(tier) and lives < rules.max_lives:
 			lives += 1
 			life_gained.emit(lives)
 	return points

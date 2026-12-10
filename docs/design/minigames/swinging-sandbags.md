@@ -33,12 +33,15 @@ hitting, which fits Footwork.
   hits at the same moment.
 - Each wave **aims at the hero's lane** (where you stand when it's called, one interval
   before the hit), so every wave makes you move.
-- Each wave **always leaves at least one lane open**.
+- Each wave **always leaves at least one lane open, within 2 lanes of the hero**
+  (`max_gap_distance`, D-044), so the gap is reachable in time.
 - The tempo never drops below `min_interval` (0.7 s), so there's always time to read the
   next wave and move.
 
 ### Scoring: you have to dodge, not hide
 - A **dodge** = a bag passes through a lane you stood in within the last 1.0 s.
+  Passing through a lane counts: sweeping across three lanes just before a three-bag
+  wave scores three dodges. Kept on purpose (D-044): it feels good.
 - **Close call** (perfect) = you left that lane within the last 0.3 s. Worth double.
 - Points use the shared multiplier (streak of dodges, a hit drops it).
 - **Hit** = lose a life (3 lives, shared rules). Brief invulnerability after a hit.
@@ -63,8 +66,8 @@ A second **trainer** in the starting town: `trainer swinging_sandbags`.
 ### Implementation notes
 - A step first resolves every wave due by its timestamp, so a late frame can't turn a
   finished pass into a hit.
-- Tests check over 3 seeds × 5 minutes that every wave aims at the hero, leaves a gap,
-  and respects the tempo floor. A bot survives 400 simulated seconds to tier 7+ with no hits.
+- Tests check over 3 seeds × 5 minutes that every wave aims at the hero, leaves a gap
+  within reach, and respects the tempo floor. A bot survives 400 simulated seconds to tier 7+ with no hits.
 
 ## Playtest log
 
@@ -75,12 +78,12 @@ A second **trainer** in the starting town: `trainer swinging_sandbags`.
     chose "fixed lanes, more bags", tried it, and found more bags felt weird.
   - Settled on **waves** (D-043): speed-only ramp, then harder patterns (several bags at
     once), then more lanes, which now make it harder.
+- **Playtest 2 (2026-12-10):** sweep scoring feels good, keep it. Lives came back too fast
+  (both minigames): now every 3rd tier. A wave left its only gap 4 lanes away, too far to
+  reach in time: the gap is now always within 2 lanes (D-044).
 
 ## Open questions
 
-- **Sweeping across lanes scores several dodges.** Steps are instant, and passing through a
-  lane counts as having stood in it. So crossing three lanes just before a three-bag wave
-  scores three close calls. Keep it (skillful, risky), or count at most one dodge per wave?
 - Pacing: the bot clears tiers fast late on. Check in the playtest whether tiers should need more dodges.
 - Should Footwork's level make the minigame easier (e.g. a slightly longer warning)?
 - A dash (two lanes at once) as a later element, or a different minigame's thing?

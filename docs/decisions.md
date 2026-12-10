@@ -210,3 +210,13 @@ aims at the hero's lane, and at least one lane is always left open. Difficulty i
 speed first, then harder patterns (several bags at once), then more lanes, which with
 waves make it harder. Tried and rejected on the way: independent swing periods (felt
 loose and sometimes undodgeable) and "more bags than lanes" (felt weird).
+
+### D-044: Minigame tuning from playtest 2 (2026-12-10)
+- **Lives come back every 3rd tier**, not every tier, in all training minigames
+  (shared `MinigameRules.tiers_per_life`, placeholder 3). Every tier was too generous.
+- **Swinging Sandbags: the gap is always within reach.** Every wave leaves an open lane
+  within 2 lanes of the hero (`max_gap_distance`, placeholder). A gap 4 lanes away
+  couldn't be reached in time.
+- **Swinging Sandbags: sweeping across lanes scores.** Passing through a lane counts as
+  having stood in it, so crossing several lanes before a wide wave scores several dodges.
+  Kept on purpose: it feels good.

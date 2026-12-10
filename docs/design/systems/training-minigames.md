@@ -26,6 +26,8 @@ These apply to every training minigame unless its doc says otherwise:
 
 So every minigame plays and pays out consistently, and new ones are cheap to add:
 - A common logic core: lives, score, multiplier, difficulty level, and an `ended(score)` signal.
+- **Lives come back slowly:** 1 life (up to the max) on every 3rd tier reached
+  (`MinigameRules.tiers_per_life`, placeholder, D-044).
   Each minigame supplies only its own gameplay and difficulty curve.
 - **Multiplier** grows with a streak of clean hits, and a miss resets it
   (proposed). Alternative: it grows with time survived and a miss doesn't reset it.
@@ -79,5 +81,4 @@ Ideas not used for Swordplay can serve other skills.
 - Multiplier rule: streak-based (miss resets) or time-based?
 - Does the trained skill's level change the minigame (e.g. slightly wider timing
   windows), or is the minigame purely player skill?
-- Can lives be earned back during a run?
 - Per-minigame high scores / records, and a reward for beating them?

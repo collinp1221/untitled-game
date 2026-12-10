@@ -5,7 +5,13 @@ extends Resource
 
 @export var starting_lives: int = 3  # TODO(tuning)
 @export var max_lives: int = 3  # TODO(tuning)
-@export var regain_life_per_tier: bool = true
+## Regain a lost life on every Nth tier reached (tiers 1+N, 1+2N, ...). 0 = never.
+@export var tiers_per_life: int = 3  # TODO(tuning)
+
+
+## Does reaching `tier` give a life back?
+func regains_life_at(tier: int) -> bool:
+	return tiers_per_life > 0 and tier > 1 and (tier - 1) % tiers_per_life == 0
 ## Hits needed to clear each tier (index 0 = tier 1). The last value repeats for later tiers.
 @export var hits_per_tier: PackedInt32Array = PackedInt32Array([16])  # TODO(tuning)
 ## Points per hit are scaled by 1 + tier_value_step * (tier - 1).

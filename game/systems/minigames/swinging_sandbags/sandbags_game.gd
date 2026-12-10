@@ -120,12 +120,18 @@ func _resolve(bag: Sandbag, t: float) -> void:
 		pass_resolved.emit(bag, Result.NONE)
 
 
-## Plans the next wave: one bag aimed at the hero's lane, plus random others, never all lanes.
+## Plans the next wave: one bag aimed at the hero's lane, plus random others. It always
+## leaves an open lane within max_gap_distance of the hero, so the gap is reachable in time.
 func _plan_wave(t: float) -> void:
 	var count := clampi(_rng.randi_range(_tier.min_bags, _tier.max_bags), 1, lane_count() - 1)
+	var near: Array[int] = []
+	for l in lane_count():
+		if l != hero_lane and absi(l - hero_lane) <= tuning.max_gap_distance:
+			near.append(l)
+	var gap: int = near[_rng.randi_range(0, near.size() - 1)]
 	var others: Array[int] = []
 	for l in lane_count():
-		if l != hero_lane:
+		if l != hero_lane and l != gap:
 			others.append(l)
 	# Fisher-Yates with our own RNG, so runs are reproducible from the seed.
 	for i in range(others.size() - 1, 0, -1):

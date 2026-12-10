@@ -36,7 +36,9 @@ func test_hit_uses_current_multiplier_and_tier_value() -> void:
 
 
 func test_tier_advances_and_regains_life() -> void:
-	var run := MinigameRun.new(_rules())
+	var r := _rules()
+	r.tiers_per_life = 1
+	var run := MinigameRun.new(r)
 	run.record_miss()
 	assert_eq(run.lives, 2)
 	for i in 5:
@@ -44,6 +46,24 @@ func test_tier_advances_and_regains_life() -> void:
 	assert_eq(run.tier, 2)
 	assert_eq(run.lives, 3)
 	assert_almost_eq(run.get_tier_value(), 1.5)
+
+
+func test_lives_come_back_only_every_few_tiers() -> void:
+	var r := _rules()
+	r.tiers_per_life = 3
+	var run := MinigameRun.new(r)
+	run.record_miss()
+	var lives_at_tier: Dictionary[int, int] = {}
+	for i in 5 + 3 * 5:
+		run.record_hit(1.0)
+		lives_at_tier[run.tier] = run.lives
+	assert_eq(lives_at_tier[2], 2)
+	assert_eq(lives_at_tier[3], 2)
+	assert_eq(lives_at_tier[4], 3, "tier 4 gives the life back")
+	assert_false(r.regains_life_at(1))
+	assert_true(r.regains_life_at(7))
+	r.tiers_per_life = 0
+	assert_false(r.regains_life_at(4))
 
 
 func test_hits_per_tier_list_repeats_last() -> void:

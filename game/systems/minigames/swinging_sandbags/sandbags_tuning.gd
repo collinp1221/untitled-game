@@ -10,6 +10,8 @@ extends Resource
 @export var interval_scale_after_last: float = 0.95
 ## ...but never below this (time to read the next wave and move).
 @export var min_interval: float = 0.7
+## Every wave leaves an open lane at most this many lanes from the hero. TODO(tuning)
+@export var max_gap_distance: int = 2
 ## Seconds a bag takes to swing in. Capped at 90% of the wave interval.
 @export var swing_time: float = 1.0
 ## A pass through a lane you stood in within this many seconds counts as a dodge.

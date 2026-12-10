@@ -24,6 +24,16 @@ func _on_wave(time: float, lanes: Array[int], g: SandbagsGame) -> void:
 	_waves.append({"t": time, "lanes": lanes, "hero": g.hero_lane, "count": g.lane_count()})
 
 
+## Distance from the hero to the nearest lane the wave leaves open.
+func _gap_distance(w: Dictionary) -> int:
+	var lanes: Array[int] = w["lanes"]
+	var best := 99
+	for l in int(w["count"]):
+		if not lanes.has(l):
+			best = mini(best, absi(l - int(w["hero"])))
+	return best
+
+
 func test_starts_in_the_middle_with_one_bag_per_lane() -> void:
 	var g := SandbagsGame.new(_tuning(), 1)
 	assert_eq(g.lane_count(), 3)
@@ -128,6 +138,8 @@ func test_every_wave_aims_at_the_hero_and_leaves_a_gap() -> void:
 			var lanes: Array[int] = w["lanes"]
 			assert_true(lanes.has(int(w["hero"])), "seed %d wave %d aims at the hero" % [seed_value, i])
 			assert_true(lanes.size() < int(w["count"]), "seed %d wave %d leaves a gap" % [seed_value, i])
+			assert_true(_gap_distance(w) <= _tuning().max_gap_distance,
+				"seed %d wave %d: nearest gap %d lanes away" % [seed_value, i, _gap_distance(w)])
 			if i > 0:
 				var gap := float(w["t"]) - float(_waves[i - 1]["t"])
 				assert_true(gap >= _tuning().min_interval - 0.0001, "seed %d wave %d: %.2f s apart" % [seed_value, i, gap])
