@@ -8,7 +8,7 @@ fog = true
 [markers]
 @ = spawn
 D = door b @
-e = enemy slime
+e = enemy slime bat
 G = guardian boss 5
 $ = chest gold 10
 h = chest gold 99 hidden
@@ -32,9 +32,10 @@ encounters = bat
 [markers]
 @ = spawn
 X = door a D
+I = inn
 
 [grid]
-@X...
+@X..I
 .....
 """
 
@@ -108,6 +109,8 @@ func test_random_encounter_and_fight_blocks_movement() -> void:
 	ex.try_move(Vector2i.DOWN)  # encounter_rate 1.0
 	assert_eq(_fights.size(), 1)
 	assert_eq(_fights[0]["enemy"], "bat")
+	var size: int = (_fights[0]["enemies"] as Array).size()
+	assert_true(size >= 1 and size <= Explorer.MAX_RANDOM_GROUP)
 	assert_true(ex.is_fighting())
 	var pos := ex.world.pos
 	ex.try_move(Vector2i.RIGHT)
@@ -123,7 +126,9 @@ func test_enemy_bump_fight_then_gone() -> void:
 	ex.try_move(Vector2i.DOWN)  # bump enemy at 0,1
 	assert_eq(ex.world.pos, Vector2i(0, 0))
 	assert_eq(_fights.size(), 1)
-	ex.resolve_fight(true)
+	assert_eq(_fights[0]["enemies"], ["slime", "bat"] as Array[String], "markers can hold a group")
+	ex.resolve_fight(true, 7)
+	assert_eq(ex.world.gold, 7, "battle gold is added")
 	assert_eq(ex.visible_marker_at(Vector2i(0, 1)), null)
 	ex.try_move(Vector2i.DOWN)
 	assert_eq(ex.world.pos, Vector2i(0, 1))
@@ -190,3 +195,39 @@ func test_fog_reveals_around_hero() -> void:
 	var ex := _explorer()
 	assert_true(ex.is_explored(Vector2i(1, 1)))
 	assert_false(ex.is_explored(Vector2i(6, 4)))
+
+
+# --- inns & defeat ------------------------------------------------------------------
+
+func test_inn_heals_and_sets_respawn() -> void:
+	var ex := _explorer()
+	ex._enter_map("b", Vector2i(3, 0), "@")
+	ex.hero.hp = 1.0
+	ex.try_move(Vector2i.RIGHT)  # bump the inn
+	assert_almost_eq(ex.hero.hp, ex.hero.max_hp())
+	assert_eq(ex.world.inn_map_id, "b")
+	assert_eq(ex.world.inn_pos, Vector2i(3, 0))
+
+
+func test_defeat_wakes_at_last_inn_and_costs_gold() -> void:
+	var ex := _explorer()
+	ex.world.inn_map_id = "b"
+	ex.world.inn_pos = Vector2i(3, 0)
+	ex.world.gold = 100
+	ex.try_move(Vector2i.DOWN)  # bump the enemy
+	ex.hero.hp = 0.0
+	ex.resolve_fight(false)
+	assert_eq(ex.map.id, "b")
+	assert_eq(ex.world.pos, Vector2i(3, 0))
+	assert_eq(ex.world.gold, 90)
+	assert_almost_eq(ex.hero.hp, ex.hero.max_hp())
+
+
+func test_resume_fight_after_scene_change() -> void:
+	var ex := _explorer()
+	ex.try_move(Vector2i.DOWN)
+	var fight := _fights[0]
+	var fresh := _explorer()
+	fresh.resume_fight(fight)
+	fresh.resolve_fight(true)
+	assert_true(fresh.world.has_flag("defeated:" + String(fight["key"])))

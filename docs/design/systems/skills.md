@@ -61,7 +61,9 @@ grants it, so a trait from both a skill and an item survives losing one of them.
 ## Data
 
 `SkillDef` resources (id, name, effects, starting cap, XP curve) in
-`game/data/skills/*.tres`. `HeroDef` (base stats + starting skills) in `game/data/hero/`.
+`game/data/skills/*.tres`. Combat-only skills (D-030, D-031) set `source = COMBAT`,
+`starts_hidden`, a `discovery_text`, and `xp_triggers` (see `combat.md`). Training
+skills have no triggers. The data test enforces this. `HeroDef` (base stats + starting skills) in `game/data/hero/`.
 `game/tests/data/test_game_data.gd` validates all of it.
 
 ### Starter set (agreed, D-017)

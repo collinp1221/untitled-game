@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_ktx8r"]
+[ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_uajt5"]
+[ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="3_wiekk"]
+[ext_resource type="Script" path="res://systems/skills/xp_trigger.gd" id="4_cmi5u"]
+
+[sub_resource type="Resource" id="Resource_7omms"]
+script = ExtResource("2_uajt5")
+stat = &"hp"
+per_level = 5.0
+
+[sub_resource type="Resource" id="Resource_pjoen"]
+script = ExtResource("4_cmi5u")
+xp = 25.0
+
+[resource]
+script = ExtResource("3_wiekk")
+id = &"endurance"
+display_name = "Endurance"
+effects = Array[ExtResource("1_ktx8r")]([SubResource("Resource_7omms")])
+source = 1
+starts_hidden = true
+xp_triggers = Array[ExtResource("4_cmi5u")]([SubResource("Resource_pjoen")])
+discovery_text = "Every blow you take hardens you a little..."

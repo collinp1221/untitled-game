@@ -10,6 +10,19 @@ var traits := GrantedSet.new()
 ## Active combat abilities, e.g. &"cleave".
 var abilities := GrantedSet.new()
 
+## Current HP. Carries over between fights; inns restore it.
+var hp: float = 0.0
+## Hero level (the grinding path, D-030). Uncapped. Combat XP raises it.
+var level: int = 1
+## Combat XP toward the next hero level.
+var combat_xp: float = 0.0
+## Stat id → flat bonus per level above 1 (from HeroDef).
+var level_growth: Dictionary[StringName, float] = {}
+var level_xp_base: float = 50.0
+var level_xp_growth: float = 1.5
+
+const LEVEL_SOURCE := &"level"
+
 var _skills: Dictionary[StringName, Skill] = {}
 
 
@@ -49,6 +62,47 @@ func train(skill_id: StringName, xp: float) -> int:
 	var skill := get_skill(skill_id)
 	assert(skill != null, "Unknown skill: %s" % skill_id)
 	return skill.add_xp(xp) if skill else 0
+
+
+func max_hp() -> float:
+	return stats.get_value(&"hp")
+
+
+func heal_full() -> void:
+	hp = max_hp()
+
+
+func is_alive() -> bool:
+	return hp > 0.0
+
+
+## Combat XP needed to go from hero level L to L+1.
+func xp_to_next_level(p_level: int = level) -> float:
+	return level_xp_base * pow(float(p_level), level_xp_growth)
+
+
+## Adds combat XP. Returns hero levels gained. Max HP gains also heal by the same amount.
+func add_combat_xp(amount: float) -> int:
+	combat_xp += maxf(amount, 0.0)
+	var gained := 0
+	while combat_xp >= xp_to_next_level():
+		combat_xp -= xp_to_next_level()
+		level += 1
+		gained += 1
+	if gained > 0:
+		var old_max := max_hp()
+		apply_level()
+		hp += max_hp() - old_max
+	return gained
+
+
+## Re-applies the stat bonuses for the current hero level.
+func apply_level() -> void:
+	stats.remove_modifiers_from(LEVEL_SOURCE)
+	for id: StringName in level_growth:
+		var stat := stats.get_stat(id)
+		if stat and level > 1:
+			stat.add_modifier(StatModifier.new(StatModifier.Type.FLAT, level_growth[id] * (level - 1), LEVEL_SOURCE))
 
 
 ## Removes everything granted by `source`: stat modifiers, traits, abilities.

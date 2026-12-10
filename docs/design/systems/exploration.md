@@ -100,12 +100,12 @@ S = shrine swordplay 5 hidden
 |---|---|---|
 | `spawn` | none | Arrival point (`@` by convention) |
 | `door` | `<map> [<symbol>]` | Step on it to go to that map, arriving on `<symbol>` |
-| `enemy` | `<enemy id>` | Visible. Bump to fight. Gone once beaten |
+| `enemy` | `<enemy id> [<enemy id>...]` | Visible. Bump to fight that group. Gone once beaten |
 | `guardian` | `<id> <cap bonus>` | Like enemy. Beating it raises all skill caps by the bonus |
 | `chest` | `gold <n>` or an item name | Bump to open once |
 | `shrine` | `<skill> <bonus>` | Bump once to raise that skill's cap |
 | `trainer` | `<minigame id>` | Bump to open the minigame |
-| `inn` | none | Rest (saving is not built yet) |
+| `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `npc` / `sign` | free text | Bump to read |
 
 - Add `hidden` at the end of any marker to make it invisible until the hero searches (F) next to it.

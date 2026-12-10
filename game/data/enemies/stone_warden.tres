@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_v85ui"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_ffeb2"]
+
+[sub_resource type="Resource" id="Resource_xy03l"]
+script = ExtResource("1_v85ui")
+display_name = "Stone Sword"
+type = 0
+
+[sub_resource type="Resource" id="Resource_bo3a8"]
+script = ExtResource("1_v85ui")
+display_name = "Quake"
+type = 2
+power = 0.8
+
+[resource]
+script = ExtResource("2_ffeb2")
+id = &"stone_warden"
+display_name = "Stone Warden"
+stats = Dictionary[StringName, float]({
+&"atk": 14.0,
+&"def": 10.0,
+&"hp": 220.0,
+&"spd": 7.0
+})
+attacks = Array[ExtResource("1_v85ui")]([SubResource("Resource_xy03l"), SubResource("Resource_bo3a8")])
+xp = 120.0
+gold_min = 50
+gold_max = 80

@@ -6,6 +6,11 @@ extends Resource
 ## Stat id → base value. Every stat a skill or item references must be listed here.
 @export var base_stats: Dictionary[StringName, float] = {}
 @export var skills: Array[SkillDef] = []
+## Stat id → flat bonus per hero level above 1.
+@export var level_growth: Dictionary[StringName, float] = {}
+## Combat XP to go from hero level L to L+1 = level_xp_base * L ^ level_xp_growth.
+@export var level_xp_base: float = 50.0  # TODO(tuning)
+@export var level_xp_growth: float = 1.5  # TODO(tuning)
 
 
 func create_hero() -> Hero:
@@ -14,4 +19,8 @@ func create_hero() -> Hero:
 		hero.stats.add_stat(id, base_stats[id])
 	for def: SkillDef in skills:
 		hero.add_skill(def)
+	hero.level_growth = level_growth.duplicate()
+	hero.level_xp_base = level_xp_base
+	hero.level_xp_growth = level_xp_growth
+	hero.heal_full()
 	return hero

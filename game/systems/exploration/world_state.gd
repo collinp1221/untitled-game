@@ -12,6 +12,10 @@ var pos: Vector2i = NO_POS
 var flags: Dictionary[String, bool] = {}
 ## map id → one byte per tile (1 = explored).
 var explored: Dictionary[String, PackedByteArray] = {}
+## Where the hero wakes after a defeat: the last inn rested at (D-030 proposal).
+## Before any inn, the overworld spawn.
+var inn_map_id: String = "overworld"
+var inn_pos: Vector2i = NO_POS
 ## Placeholder currency until items/economy exist.
 var gold: int = 0
 

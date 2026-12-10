@@ -13,11 +13,14 @@ var level: int = 0
 ## XP toward the next level (not lifetime XP).
 var xp: float = 0.0
 var cap: int
+## False for a hidden skill the player hasn't found yet.
+var discovered: bool = true
 
 
 func _init(p_def: SkillDef) -> void:
 	def = p_def
 	cap = p_def.starting_cap
+	discovered = not p_def.starts_hidden
 
 
 func get_source() -> StringName:

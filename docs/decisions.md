@@ -148,3 +148,11 @@ Things that happen in combat have a chance to give XP to related combat-only
 skills, e.g. taking fire damage may raise Fire Resistance. The proposed mechanism
 (XP triggers on skills, significance scaling, discovering unknown skills,
 elements/resistances) is in `design/systems/combat.md`, not yet agreed.
+
+### D-032: Combat details approved, rough slice built (2026-12-09)
+Approved as proposed in `design/systems/combat.md`: ratio damage formula, attack
+types (weapon / natural / magic) for Dodge and Parry, default tactics, Focus
+(1 per turn and per hit taken, max 3), uncapped hero level, HP carries over, inns
+heal, defeat wakes you at the last inn minus 10% gold, XP triggers with
+significance scaling, hidden combat skills discovered on first XP, elements and
+resistances as stats.

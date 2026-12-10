@@ -5,6 +5,8 @@
 [ext_resource type="Resource" path="res://data/skills/swordplay.tres" id="3_dnwqs"]
 [ext_resource type="Resource" path="res://data/skills/parry.tres" id="4_ekhyq"]
 [ext_resource type="Resource" path="res://data/skills/footwork.tres" id="5_2v1mn"]
+[ext_resource type="Resource" path="res://data/skills/endurance.tres" id="6_dnwqs"]
+[ext_resource type="Resource" path="res://data/skills/fire_resistance.tres" id="7_ekhyq"]
 
 [resource]
 script = ExtResource("1_cwhsw")
@@ -12,8 +14,14 @@ base_stats = Dictionary[StringName, float]({
 &"atk": 10.0,
 &"def": 5.0,
 &"dodge_chance": 0.0,
+&"fire_resist": 0.0,
 &"hp": 100.0,
 &"parry_chance": 0.0,
 &"spd": 10.0
 })
-skills = Array[ExtResource("2_w3q10")]([ExtResource("3_dnwqs"), ExtResource("4_ekhyq"), ExtResource("5_2v1mn")])
+skills = Array[ExtResource("2_w3q10")]([ExtResource("3_dnwqs"), ExtResource("4_ekhyq"), ExtResource("5_2v1mn"), ExtResource("6_dnwqs"), ExtResource("7_ekhyq")])
+level_growth = Dictionary[StringName, float]({
+&"atk": 2.0,
+&"def": 1.0,
+&"hp": 10.0
+})

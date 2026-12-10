@@ -38,11 +38,15 @@ func _add_button(text: String, pos: Vector2) -> Button:
 func _describe_hero() -> String:
 	var hero: Hero = Game.hero
 	var lines: PackedStringArray = ["HERO  (placeholder status screen: progress isn't saved yet)", ""]
+	lines.append("Level %d   (%d / %d XP)    HP %d / %d" % [hero.level, int(hero.combat_xp), int(hero.xp_to_next_level()), ceili(hero.hp), ceili(hero.max_hp())])
+	lines.append("")
 	for id: StringName in hero.stats.ids():
 		lines.append("%-14s %s" % [id, _fmt(hero.stats.get_value(id))])
 	lines.append("")
 	for id: StringName in hero.skill_ids():
 		var s := hero.get_skill(id)
+		if not s.discovered:
+			continue
 		lines.append("%-10s Lv %d / %d   (%d / %d XP)" % [s.def.display_name, s.level, s.cap, int(s.xp), int(s.def.xp_to_next(s.level))])
 	lines.append("")
 	lines.append("Traits: %s" % ", ".join(hero.traits.ids()))

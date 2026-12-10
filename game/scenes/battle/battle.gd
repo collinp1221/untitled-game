@@ -1,0 +1,209 @@
+extends Control
+## Battle scene: rough placeholder presentation (D-021). All rules live in Battle.
+## Plays Game.pending_fight, then hands the result back via Game.fight_result.
+## Debug args (when run directly): --enemies=wolf+bat (or "wolf,bat")  --autoreturn
+
+const TURN_TIME := 0.7  # seconds per turn at x1
+const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
+const MAX_LOG := 7
+const TIMELINE_LEN := 8
+const ENEMY_COLORS := {
+	&"slime": Color(0.35, 0.8, 0.4), &"bat": Color(0.5, 0.4, 0.6), &"ember_bat": Color(0.95, 0.45, 0.15),
+	&"wolf": Color(0.6, 0.6, 0.65), &"stone_warden": Color(0.55, 0.5, 0.45),
+}
+const LOG_COLORS := {
+	"learn": Color(1.0, 0.85, 0.3), "level_up": Color(1.0, 0.85, 0.3), "victory": Color(0.5, 1.0, 0.5),
+	"defeat": Color(1.0, 0.4, 0.4), "focus": Color(0.5, 0.85, 1.0), "riposte": Color(0.5, 0.85, 1.0),
+	"dodge": Color(0.7, 0.9, 1.0), "parry": Color(0.7, 0.9, 1.0),
+}
+
+var _battle: Battle
+var _log: Array[Dictionary] = []  # {text, color}
+var _timer := 0.0
+var _speed_index := 0
+var _flash: Dictionary[int, float] = {}  # target index → seconds left
+var _popups: Array[Dictionary] = []  # {target, text, color, age}
+var _auto_return := false
+var _over_time := 0.0
+
+
+func _ready() -> void:
+	var ids: Array[String] = []
+	if Game.pending_fight.has("enemies"):
+		ids.assign(Game.pending_fight["enemies"])
+	for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+		if arg.begins_with("--enemies=") and ids.is_empty():
+			ids.assign(arg.trim_prefix("--enemies=").replace("+", ",").split(",", false))
+		elif arg == "--autoreturn":
+			_auto_return = true
+	if ids.is_empty():
+		ids = ["slime", "bat"]
+	var defs: Array[EnemyDef] = []
+	for id: String in ids:
+		var def := EnemyDef.load_by_id(StringName(id))
+		if def:
+			defs.append(def)
+		else:
+			push_error("Unknown enemy: %s" % id)
+	_battle = Battle.new(Game.hero, defs)
+	var names: PackedStringArray = []
+	for e: Combatant in _battle.enemies:
+		names.append(e.display_name)
+	_add_log("Battle! %s" % ", ".join(names), Color.WHITE)
+
+
+func _process(delta: float) -> void:
+	for k: int in _flash.keys():
+		_flash[k] -= delta
+		if _flash[k] <= 0.0:
+			_flash.erase(k)
+	for p: Dictionary in _popups:
+		p["age"] = float(p["age"]) + delta
+	_popups = _popups.filter(func(p: Dictionary) -> bool: return float(p["age"]) < 1.0)
+	if _battle.is_over():
+		_over_time += delta
+		if _auto_return and _over_time > 2.0:
+			_finish()
+	else:
+		_timer += delta * SPEEDS[_speed_index]
+		if _timer >= TURN_TIME:
+			_timer = 0.0
+			_show(_battle.step())
+	queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if _battle.is_over():
+		if key.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
+			_finish()
+		return
+	if key.keycode == KEY_SPACE:
+		_speed_index = (_speed_index + 1) % SPEEDS.size()
+	elif key.keycode == KEY_TAB:
+		_show(_battle.run_to_end())
+	elif key.keycode >= KEY_1 and key.keycode <= KEY_9:
+		var abilities := _battle.hero_abilities()
+		var i := key.keycode - KEY_1
+		if i < abilities.size():
+			if _battle.can_use_focus(abilities[i].id):
+				_show(_battle.use_focus(abilities[i].id))
+			else:
+				_add_log("Not enough Focus for %s." % abilities[i].display_name, Color(1, 1, 1, 0.6))
+
+
+func _finish() -> void:
+	Game.fight_result = {"won": _battle.won(), "gold": int(_battle.rewards.get("gold", 0))}
+	get_tree().change_scene_to_file(Game.return_scene)
+
+
+func _show(events: Array[Dictionary]) -> void:
+	for e: Dictionary in events:
+		var type: String = e["type"]
+		_add_log(e["text"], LOG_COLORS.get(type, Color.WHITE))
+		var target: int = e["target"]
+		match type:
+			"hit":
+				_flash[target] = 0.25
+				var element: StringName = e.get("element", &"")
+				_popups.append({"target": target, "text": str(int(e["damage"])), "age": 0.0,
+					"color": Color(1.0, 0.55, 0.2) if element == &"fire" else Color.WHITE})
+			"dodge":
+				_popups.append({"target": target, "text": "Dodge", "age": 0.0, "color": Color(0.7, 0.9, 1.0)})
+			"parry":
+				_popups.append({"target": target, "text": "Parry", "age": 0.0, "color": Color(0.7, 0.9, 1.0)})
+
+
+func _add_log(text: String, color: Color) -> void:
+	_log.append({"text": text, "color": color})
+	while _log.size() > MAX_LOG:
+		_log.remove_at(0)
+
+
+# --- drawing ------------------------------------------------------------------
+
+func _unit_pos(index: int) -> Vector2:
+	if index == Battle.HERO:
+		return Vector2(size.x * 0.25, size.y * 0.45)
+	var n := _battle.enemies.size()
+	var spacing := minf(130.0, 340.0 / maxf(n - 1, 1))
+	return Vector2(size.x * 0.7, size.y * 0.45 + (index - (n - 1) / 2.0) * spacing)
+
+
+func _draw() -> void:
+	var font := get_theme_default_font()
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.1, 0.09, 0.12))
+	draw_rect(Rect2(0, size.y * 0.6, size.x, size.y * 0.4), Color(0.14, 0.13, 0.16))
+	_draw_timeline(font)
+	_draw_unit(font, Battle.HERO, _battle.hero_unit, Color.WHITE, 34.0)
+	for i in _battle.enemies.size():
+		var e := _battle.enemies[i]
+		_draw_unit(font, i, e, ENEMY_COLORS.get(e.enemy_def.id, Color(0.8, 0.3, 0.3)), 28.0)
+	for p: Dictionary in _popups:
+		var age: float = p["age"]
+		var pos := _unit_pos(p["target"]) + Vector2(-40, -50 - age * 40.0)
+		var c: Color = p["color"]
+		c.a = 1.0 - age
+		draw_string(font, pos, p["text"], HORIZONTAL_ALIGNMENT_CENTER, 80, 26, c)
+	_draw_hud(font)
+
+
+func _draw_unit(font: Font, index: int, u: Combatant, color: Color, radius: float) -> void:
+	var pos := _unit_pos(index)
+	if not u.is_alive():
+		color = Color(0.3, 0.3, 0.3)
+	if _flash.has(index):
+		color = Color(1, 0.3, 0.3)
+	draw_circle(pos, radius, color)
+	draw_circle(pos, radius, Color.BLACK, false, 2.0)
+	var bar := Rect2(pos + Vector2(-60, radius + 10), Vector2(120, 10))
+	draw_rect(bar, Color(0.25, 0.08, 0.08))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(u.hp / u.max_hp(), 0.0, 1.0), bar.size.y)), Color(0.3, 0.85, 0.35))
+	draw_string(font, pos + Vector2(-90, radius + 40), "%s  %d/%d" % [u.display_name, ceili(u.hp), ceili(u.max_hp())],
+		HORIZONTAL_ALIGNMENT_CENTER, 180, 16)
+
+
+func _draw_timeline(font: Font) -> void:
+	draw_rect(Rect2(0, 0, size.x, 56), Color(0, 0, 0, 0.5))
+	if _battle.is_over():
+		return
+	draw_string(font, Vector2(16, 34), "NEXT", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.6))
+	var x := 70.0
+	for u: Combatant in _battle.preview(TIMELINE_LEN):
+		var c: Color = Color.WHITE if u.is_hero else ENEMY_COLORS.get(u.enemy_def.id, Color(0.8, 0.3, 0.3))
+		draw_rect(Rect2(x, 12, 110, 32), c.darkened(0.5))
+		draw_rect(Rect2(x, 12, 110, 32), c, false, 2.0)
+		draw_string(font, Vector2(x, 34), u.display_name, HORIZONTAL_ALIGNMENT_CENTER, 110, 15)
+		x += 118.0
+
+
+func _draw_hud(font: Font) -> void:
+	# Focus pips and Focus abilities under the hero.
+	var hero_pos := _unit_pos(Battle.HERO)
+	var pip_y := hero_pos.y + 100
+	draw_string(font, Vector2(hero_pos.x - 90, pip_y + 6), "Focus", HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
+	for i in Battle.MAX_FOCUS:
+		var filled := i < _battle.focus
+		draw_circle(Vector2(hero_pos.x - 20 + i * 24, pip_y), 8, Color(0.4, 0.8, 1.0) if filled else Color(0.25, 0.25, 0.3))
+	var abilities := _battle.hero_abilities()
+	for i in abilities.size():
+		var a := abilities[i]
+		var usable := _battle.can_use_focus(a.id)
+		draw_string(font, Vector2(hero_pos.x - 90, pip_y + 34 + i * 22), "%d: %s (%d Focus)" % [i + 1, a.display_name, a.focus_cost],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 1.0 if usable else 0.4))
+	# Log.
+	var log_top := size.y - 24 * MAX_LOG - 20
+	draw_rect(Rect2(0, log_top, size.x, size.y - log_top), Color(0, 0, 0, 0.55))
+	for i in _log.size():
+		draw_string(font, Vector2(16, log_top + 26 + i * 24), _log[i]["text"], HORIZONTAL_ALIGNMENT_LEFT,
+			size.x - 32, 17, _log[i]["color"])
+	# Controls / result.
+	var hint := "Space: speed x%d    Tab: skip to end    1-%d: Focus abilities" % [int(SPEEDS[_speed_index]), abilities.size()]
+	if _battle.is_over():
+		var text := "VICTORY" if _battle.won() else "DEFEAT"
+		draw_string(font, Vector2(0, size.y * 0.25), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 48,
+			Color(0.5, 1, 0.5) if _battle.won() else Color(1, 0.4, 0.4))
+		hint = "Space / Enter: continue"
+	draw_string(font, Vector2(size.x - 560, 84), hint, HORIZONTAL_ALIGNMENT_LEFT, 544, 15, Color(1, 1, 1, 0.7))

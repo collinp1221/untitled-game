@@ -1,0 +1,226 @@
+extends TestCase
+
+
+func _hero() -> Hero:
+	return (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+
+
+func _enemy(id: StringName, stats: Dictionary, attacks: Array[AttackDef] = []) -> EnemyDef:
+	var e := EnemyDef.new()
+	e.id = id
+	e.display_name = String(id).capitalize()
+	for k: StringName in stats:
+		e.stats[k] = float(stats[k])
+	e.attacks = attacks if not attacks.is_empty() else ([AttackDef.make("Bite", AttackDef.Type.NATURAL)] as Array[AttackDef])
+	e.xp = 10
+	e.gold_min = 5
+	e.gold_max = 5
+	return e
+
+
+func _dummy(stats: Dictionary = {}, attacks: Array[AttackDef] = []) -> EnemyDef:
+	var s := {&"hp": 40, &"atk": 5, &"def": 0, &"spd": 10}
+	s.merge(stats, true)
+	return _enemy(&"dummy", s, attacks)
+
+
+func _give(hero: Hero, stat: StringName, value: float) -> void:
+	hero.stats.get_stat(stat).add_modifier(StatModifier.new(StatModifier.Type.FLAT, value, &"test"))
+
+
+# --- timeline -----------------------------------------------------------------
+
+func test_faster_units_act_more_often() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"spd": 20})] as Array[EnemyDef], 1)
+	var order := b.preview(6)
+	var enemy_turns := order.filter(func(u: Combatant) -> bool: return not u.is_hero).size()
+	assert_eq(enemy_turns, 4, "SPD 20 vs 10: two enemy turns per hero turn")
+
+
+func test_ties_go_to_the_hero() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"spd": 10})] as Array[EnemyDef], 1)
+	assert_true(b.preview(1)[0].is_hero)
+
+
+func test_names_disambiguate_groups() -> void:
+	var b := Battle.new(_hero(), [_dummy(), _dummy()] as Array[EnemyDef], 1)
+	assert_eq(b.enemies[0].display_name, "Dummy A")
+	assert_eq(b.enemies[1].display_name, "Dummy B")
+
+
+# --- damage ---------------------------------------------------------------------
+
+func test_damage_formula() -> void:
+	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
+	for i in 20:
+		var d := b._damage(b.hero_unit, b.enemies[0], 1.0, &"")  # ATK 10 vs DEF 0 → 10 ±10%
+		assert_true(d >= 9.0 and d <= 11.0, "got %s" % d)
+
+
+func test_resistance_reduces_and_full_resist_blocks() -> void:
+	var hero := _hero()
+	_give(hero, &"fire_resist", 0.5)
+	var b := Battle.new(hero, [_dummy({&"atk": 100})] as Array[EnemyDef], 1)
+	var plain := b._damage(b.enemies[0], b.hero_unit, 1.0, &"")
+	var fire := b._damage(b.enemies[0], b.hero_unit, 1.0, &"fire")
+	assert_true(fire < plain * 0.6, "fire %s vs plain %s" % [fire, plain])
+	_give(hero, &"fire_resist", 0.5)
+	assert_eq(b._damage(b.enemies[0], b.hero_unit, 1.0, &"fire"), 0.0)
+
+
+# --- fights ---------------------------------------------------------------------
+
+func test_hero_wins_and_gets_rewards() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	var events := b.run_to_end()
+	assert_true(b.is_over())
+	assert_true(b.won())
+	assert_eq(b.rewards["gold"], 5)
+	assert_almost_eq(hero.combat_xp, 10.0)
+	assert_true(hero.hp < hero.max_hp(), "HP carries the damage taken")
+	assert_true(events.any(func(e: Dictionary) -> bool: return e["type"] == "victory"))
+
+
+func test_hero_can_lose() -> void:
+	var hero := _hero()
+	hero.hp = 1.0
+	var b := Battle.new(hero, [_dummy({&"atk": 50, &"spd": 50})] as Array[EnemyDef], 1)
+	b.run_to_end()
+	assert_true(b.is_over())
+	assert_false(b.won())
+	assert_eq(hero.hp, 0.0)
+
+
+func test_cleave_used_against_groups() -> void:
+	var hero := _hero()
+	hero.train(&"swordplay", 1_000_000)  # level 10 → Cleave
+	assert_true(hero.abilities.has(&"cleave"))
+	var b := Battle.new(hero, [_dummy(), _dummy()] as Array[EnemyDef], 1)
+	var events := b.step()
+	var hits := events.filter(func(e: Dictionary) -> bool: return e["type"] == "hit")
+	assert_eq(hits.size(), 2, "one turn hits both enemies")
+
+
+# --- traits -----------------------------------------------------------------------
+
+func test_dodge_avoids_physical_but_not_magic() -> void:
+	var hero := _hero()
+	hero.train(&"footwork", 100)  # level 1 → dodge trait
+	_give(hero, &"dodge_chance", 1.0)
+	var bite := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	var e := bite._hit(bite.enemies[0], bite.hero_unit, 1.0, AttackDef.Type.NATURAL, &"", "Bite")
+	assert_eq(e[0]["type"], "dodge")
+	var spell := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	e = spell._hit(spell.enemies[0], spell.hero_unit, 1.0, AttackDef.Type.MAGIC, &"", "Spell")
+	assert_eq(e[0]["type"], "hit")
+
+
+func test_no_dodge_without_the_trait() -> void:
+	var hero := _hero()
+	_give(hero, &"dodge_chance", 1.0)
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	var e := b._hit(b.enemies[0], b.hero_unit, 1.0, AttackDef.Type.NATURAL, &"", "Bite")
+	assert_eq(e[0]["type"], "hit")
+
+
+func test_parry_only_weapons_and_riposte() -> void:
+	var hero := _hero()
+	hero.train(&"parry", 1_000_000)  # level 10 → parry + riposte
+	_give(hero, &"parry_chance", 1.0)
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	var e := b._hit(b.enemies[0], b.hero_unit, 1.0, AttackDef.Type.WEAPON, &"", "Sword")
+	var types: Array = e.map(func(x: Dictionary) -> String: return x["type"])
+	assert_true("parry" in types)
+	assert_true("riposte" in types)
+	assert_true(b.enemies[0].hp < b.enemies[0].max_hp(), "riposte dealt damage")
+	e = b._hit(b.enemies[0], b.hero_unit, 1.0, AttackDef.Type.NATURAL, &"", "Bite")
+	assert_eq(e[0]["type"], "hit", "bites can't be parried")
+
+
+# --- focus ------------------------------------------------------------------------
+
+func test_focus_builds_and_triggers_abilities() -> void:
+	var hero := _hero()
+	hero.train(&"swordplay", 1_000_000)
+	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
+	assert_false(b.can_use_focus(&"cleave"), "no focus yet")
+	while b.focus < 2:
+		b.step()
+	var hp_before := b.enemies[0].hp
+	var turn := b.turn_count
+	var events := b.use_focus(&"cleave")
+	assert_eq(events[0]["type"], "focus")
+	assert_true(b.enemies[0].hp < hp_before)
+	assert_eq(b.turn_count, turn, "focus actions are outside the timeline")
+	assert_true(b.focus <= Battle.MAX_FOCUS)
+
+
+func test_focus_needs_the_ability() -> void:
+	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
+	b.focus = 3
+	assert_false(b.can_use_focus(&"cleave"))
+	assert_true(b.can_use_focus(&"attack"))
+
+
+# --- learning by doing ----------------------------------------------------------------
+
+func test_combat_skills_start_hidden() -> void:
+	var hero := _hero()
+	assert_false(hero.get_skill(&"endurance").discovered)
+	assert_false(hero.get_skill(&"fire_resistance").discovered)
+	assert_true(hero.get_skill(&"swordplay").discovered)
+
+
+func test_fire_damage_teaches_fire_resistance() -> void:
+	var hero := _hero()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var results: Array[Dictionary] = []
+	for i in 30:
+		results.append_array(CombatLearning.on_event(hero, "took_damage", &"fire", 1.0, rng))
+	var fire := results.filter(func(r: Dictionary) -> bool: return r["skill"] == &"fire_resistance")
+	assert_true(fire.size() > 0)
+	assert_true(fire[0]["discovered"], "first gain discovers the skill")
+	assert_true(String(fire[0]["text"]).contains("discovered"))
+	assert_true(hero.get_skill(&"fire_resistance").discovered)
+	assert_true(hero.get_skill(&"fire_resistance").level > 0)
+	assert_true(hero.stats.get_value(&"fire_resist") > 0.0)
+
+
+func test_plain_damage_never_teaches_fire_resistance() -> void:
+	var hero := _hero()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 50:
+		CombatLearning.on_event(hero, "took_damage", &"", 1.0, rng)
+	assert_false(hero.get_skill(&"fire_resistance").discovered)
+	assert_true(hero.get_skill(&"endurance").discovered, "but Endurance learns from any hit")
+
+
+func test_training_skills_get_no_combat_xp() -> void:
+	var hero := _hero()
+	var rng := RandomNumberGenerator.new()
+	for event: String in XpTrigger.EVENTS:
+		CombatLearning.on_event(hero, event, &"fire", 5.0, rng)
+	for id: StringName in [&"swordplay", &"parry", &"footwork"]:
+		assert_almost_eq(hero.get_skill(id).xp, 0.0, 0.0001, String(id))
+
+
+func test_bigger_hits_teach_more() -> void:
+	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
+	assert_true(b._significance(40.0, b.hero_unit) > b._significance(5.0, b.hero_unit))
+
+
+# --- hero level ---------------------------------------------------------------------
+
+func test_hero_levels_from_combat_xp() -> void:
+	var hero := _hero()
+	var atk := hero.stats.get_value(&"atk")
+	var max_hp := hero.max_hp()
+	hero.hp = 50.0
+	assert_eq(hero.add_combat_xp(hero.xp_to_next_level()), 1)
+	assert_eq(hero.level, 2)
+	assert_almost_eq(hero.stats.get_value(&"atk"), atk + 2.0)
+	assert_almost_eq(hero.max_hp(), max_hp + 10.0)
+	assert_almost_eq(hero.hp, 60.0, 0.0001, "level-up HP is added to current HP")

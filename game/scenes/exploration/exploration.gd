@@ -6,6 +6,7 @@ extends Control
 const TILE := 32
 const STEP_DELAY := 0.13
 const STATUS_SCENE := "res://scenes/main/main.tscn"
+const BATTLE_SCENE := "res://scenes/battle/battle.tscn"
 const MINIGAME_SCENES := {
 	"strike_calls": "res://scenes/minigames/strike_calls/strike_calls.tscn",
 }
@@ -30,7 +31,9 @@ const MAX_LOG := 5
 var _explorer: Explorer
 var _log: PackedStringArray = []
 var _step_timer := 0.0
-var _autowalk: String = ""
+## Remaining scripted steps. Static so the walk continues after a battle or minigame.
+static var _autowalk: String = ""
+static var _autowalk_read := false
 
 
 func _ready() -> void:
@@ -41,10 +44,17 @@ func _ready() -> void:
 	_explorer.minigame_requested.connect(_on_minigame_requested)
 	_explorer.map_changed.connect(_on_map_changed)
 	_log = Game.exploration_log
-	for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
-		if arg.begins_with("--autowalk="):
-			_autowalk = arg.trim_prefix("--autowalk=").to_upper()
+	if not _autowalk_read:
+		_autowalk_read = true
+		for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+			if arg.begins_with("--autowalk="):
+				_autowalk = arg.trim_prefix("--autowalk=").to_upper()
 	_explorer.start()
+	if not Game.fight_result.is_empty() and not Game.pending_fight.is_empty():
+		_explorer.resume_fight(Game.pending_fight)
+		_explorer.resolve_fight(Game.fight_result["won"], Game.fight_result["gold"])
+	Game.pending_fight = {}
+	Game.fight_result = {}
 
 
 func _process(delta: float) -> void:
@@ -58,7 +68,7 @@ func _process(delta: float) -> void:
 
 
 func _held_direction() -> Vector2i:
-	if not _autowalk.is_empty():
+	if not _autowalk.is_empty() and not _explorer.is_fighting():
 		var c := _autowalk[0]
 		_autowalk = _autowalk.substr(1)
 		match c:
@@ -97,15 +107,14 @@ func _on_message(text: String) -> void:
 
 
 func _on_map_changed(map: MapData) -> void:
-	_on_message("— %s —" % map.display_name)
+	if map.id != Game.last_announced_map:
+		Game.last_announced_map = map.id
+		_on_message("— %s —" % map.display_name)
 
 
 func _on_fight_started(fight: Dictionary) -> void:
-	# TODO(combat): combat isn't built yet, so every fight is an instant win.
-	var enemy_name := String(fight["enemy"]).capitalize()
-	var opener := "A wild %s appears!" % enemy_name if fight["kind"] == "random" else "You engage the %s!" % enemy_name
-	_on_message(opener + " (Combat isn't built yet: auto-win.)")
-	_explorer.resolve_fight(true)
+	Game.pending_fight = fight
+	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
 
 
 func _on_minigame_requested(minigame_id: String) -> void:
@@ -198,9 +207,9 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 
 func _draw_hud(font: Font, map: MapData) -> void:
 	draw_rect(Rect2(0, 0, size.x, 40), Color(0, 0, 0, 0.6))
-	var sword := Game.hero.get_skill(&"swordplay")
-	draw_string(font, Vector2(16, 27), "%s    Gold %d    Swordplay Lv %d/%d" % [
-		map.display_name, Game.world.gold, sword.level, sword.cap], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+	var hero := Game.hero
+	draw_string(font, Vector2(16, 27), "%s    Lv %d    HP %d/%d    Gold %d" % [
+		map.display_name, hero.level, ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
 	draw_string(font, Vector2(size.x - 470, 27), "Move: WASD/arrows   F: search   Tab: status",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.7))
 	var log_h := 24 * _log.size() + 16

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_hxben"]
+[ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_ify6t"]
+[ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="3_0i7y2"]
+[ext_resource type="Script" path="res://systems/skills/xp_trigger.gd" id="4_p2cjk"]
+
+[sub_resource type="Resource" id="Resource_sgrh6"]
+script = ExtResource("2_ify6t")
+stat = &"fire_resist"
+per_level = 0.02
+
+[sub_resource type="Resource" id="Resource_qnira"]
+script = ExtResource("4_p2cjk")
+element = &"fire"
+chance = 0.4
+xp = 30.0
+
+[resource]
+script = ExtResource("3_0i7y2")
+id = &"fire_resistance"
+display_name = "Fire Resistance"
+effects = Array[ExtResource("1_hxben")]([SubResource("Resource_sgrh6")])
+source = 1
+starts_hidden = true
+xp_triggers = Array[ExtResource("4_p2cjk")]([SubResource("Resource_qnira")])
+discovery_text = "Your skin hardens against the flames..."

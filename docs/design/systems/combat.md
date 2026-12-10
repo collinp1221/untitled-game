@@ -1,8 +1,12 @@
 # Combat
 
-**Status:** Designed (structure agreed). Details proposed.
-**Code:** none yet (fights are stubbed as instant wins in exploration)
-**Tests:** none yet
+**Status:** Prototype. Rough M1 slice built (D-021, D-032).
+**Code:** `game/systems/combat/` (`battle.gd`, `combatant.gd`, `combat_learning.gd`, `enemy_def.gd`,
+`attack_def.gd`, `ability_def.gd`), `game/systems/skills/xp_trigger.gd`, hero HP/levels in
+`game/systems/hero/hero.gd`; scene `game/scenes/battle/`
+**Data:** `game/data/enemies/`, `game/data/abilities/`, combat skills in `game/data/skills/`
+(`endurance`, `fire_resistance`), level growth in `game/data/hero/starting_hero.tres`
+**Tests:** `game/tests/systems/test_battle.gd`, combat data checks in `game/tests/data/test_game_data.gd`
 
 ## Purpose
 
@@ -26,7 +30,7 @@ gold, loot, hero levels, cap progress, and XP for combat-only skills.
   *chance* to give XP to a related combat-only skill. Example: taking fire damage
   may count toward Fire Resistance.
 
-## Proposed details (not agreed)
+## Details (approved, D-032)
 
 ### Turn timeline
 Each unit has a countdown `delay`. The unit with the lowest delay acts, then:
@@ -115,8 +119,17 @@ Over the top (later): resist above 100% **absorbs** the element and heals you (D
   carried gold. Nothing else is lost.
 
 ### Enemies as data
-`EnemyDef` resources: name, stats, attacks (with types), rewards (XP, gold range,
-drops). Encounter entries can say "bat ×1–3".
+`EnemyDef` resources (`data/enemies/<id>.tres`): name, stats (`hp`, `atk`, `def`, `spd`
+required; optional `dodge_chance`, `<element>_resist`, ...), attacks (`AttackDef`: name,
+type, element, power), XP and a gold range. Drops come with items.
+- Map `enemy` markers can list a group: `1 = enemy slime slime`.
+- Random encounters roll a group of 1–3 from the map's `encounters` list.
+
+### How the rough slice plays
+- Exploration hands the fight to the battle scene (`Game.pending_fight`), which
+  returns `Game.fight_result` ({won, gold}). Exploration then calls `Explorer.resolve_fight`.
+- Battle keys: **1–9** Focus abilities, **Space** speed x1/x2/x4, **Tab** skip to the end.
+- Rough balance: an untrained hero loses to the Stone Warden (seen in a recording). By the formula, Swordplay ~10 should make it winnable (not yet verified in play).
 
 ### Presentation (rough)
 Side view: hero on the left, enemies on the right, HP bars, the turn timeline

@@ -8,12 +8,16 @@ extends RefCounted
 signal map_changed(map: MapData)
 signal moved(pos: Vector2i)
 signal message(text: String)
-## fight = {enemy: String, kind: "enemy"|"guardian"|"random", key: String}
+## fight = {enemies: Array[String] (enemy ids), enemy: first id, kind: "enemy"|"guardian"|"random",
+## key: String, cap_bonus: int}
 signal fight_started(fight: Dictionary)
 signal minigame_requested(minigame_id: String)
 
 const MAPS_DIR := "res://data/maps"
 const REVEAL_RADIUS := 4.5  # TODO(tuning)
+const MAX_RANDOM_GROUP := 3  # TODO(tuning)
+## Share of carried gold lost on defeat.
+const DEFEAT_GOLD_LOSS := 0.1  # TODO(tuning)
 
 var world: WorldState
 var hero: Hero
@@ -81,16 +85,27 @@ func search() -> void:
 	message.emit("You found something hidden!" if found > 0 else "You search the area but find nothing.")
 
 
-## Call after a fight_started fight is over.
-func resolve_fight(won: bool) -> void:
+## Restores a fight that started before a scene change (the battle scene).
+func resume_fight(fight: Dictionary) -> void:
+	_fight = fight.duplicate()
+
+
+## Call after a fight_started fight is over. `gold` = the battle's gold reward.
+## Defeat: wake at the last inn with full HP, minus a share of carried gold.
+func resolve_fight(won: bool, gold: int = 0) -> void:
 	if not is_fighting():
 		return
 	var fight := _fight
 	_fight = {}
 	var enemy_name := String(fight["enemy"]).capitalize()
 	if not won:
-		message.emit("You were beaten by the %s and retreat." % enemy_name)
+		var lost := int(world.gold * DEFEAT_GOLD_LOSS)
+		world.gold -= lost
+		hero.heal_full()
+		_enter_map(world.inn_map_id, world.inn_pos, "@")
+		message.emit("Beaten by the %s, you wake up somewhere safe. (Lost %d gold.)" % [enemy_name, lost])
 		return
+	world.gold += gold
 	var key: String = fight["key"]
 	if not key.is_empty():
 		world.set_flag("defeated:" + key)
@@ -131,15 +146,20 @@ func is_opened(m: MapMarker) -> bool:
 func _interact(m: MapMarker) -> void:
 	match m.kind:
 		"enemy":
-			_start_fight(m.arg(0, "enemy"), "enemy", _key(m))
+			var group: Array[String] = []
+			group.assign(m.args if not m.args.is_empty() else PackedStringArray(["slime"]))
+			_start_fight(group, "enemy", _key(m))
 		"guardian":
-			_start_fight(m.arg(0, "guardian"), "guardian", _key(m), m.arg(1, "0").to_int())
+			_start_fight([m.arg(0, "guardian")] as Array[String], "guardian", _key(m), m.arg(1, "0").to_int())
 		"npc", "sign":
 			message.emit(m.text())
 		"trainer":
 			minigame_requested.emit(m.arg(0))
 		"inn":
-			message.emit("You rest at the inn. (Saving isn't built yet.)")
+			hero.heal_full()
+			world.inn_map_id = map.id
+			world.inn_pos = world.pos
+			message.emit("You rest at the inn. HP fully restored. (Saving isn't built yet.)")
 		"chest":
 			_open_chest(m)
 		"shrine":
@@ -197,8 +217,8 @@ func _enter_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:
 	moved.emit(pos)
 
 
-func _start_fight(enemy: String, kind: String, key: String, cap_bonus: int = 0) -> void:
-	_fight = {"enemy": enemy, "kind": kind, "key": key, "cap_bonus": cap_bonus}
+func _start_fight(enemies: Array[String], kind: String, key: String, cap_bonus: int = 0) -> void:
+	_fight = {"enemies": enemies, "enemy": enemies[0], "kind": kind, "key": key, "cap_bonus": cap_bonus}
 	fight_started.emit(_fight.duplicate())
 
 
@@ -206,8 +226,10 @@ func _roll_encounter() -> void:
 	if map.encounter_rate <= 0.0 or map.encounters.is_empty():
 		return
 	if _rng.randf() < map.encounter_rate:
-		var enemy := map.encounters[_rng.randi_range(0, map.encounters.size() - 1)]
-		_start_fight(enemy, "random", "")
+		var group: Array[String] = []
+		for i in _rng.randi_range(1, MAX_RANDOM_GROUP):
+			group.append(map.encounters[_rng.randi_range(0, map.encounters.size() - 1)])
+		_start_fight(group, "random", "")
 
 
 func _reveal() -> void:

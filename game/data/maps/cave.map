@@ -3,14 +3,14 @@ name = Greyfang Cave
 ground = :
 fog = true
 encounter_rate = 0.08
-encounters = bat, slime
+encounters = bat, slime, ember_bat
 
 [markers]
 @ = spawn
 E = door overworld C
 $ = chest gold 80
 S = shrine swordplay 5 hidden
-b = enemy bat
+b = enemy bat ember_bat
 
 [grid]
 ##############################

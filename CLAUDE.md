@@ -36,6 +36,8 @@ window briefly. The user's keystrokes can reach it, so mention it before recordi
 ```
 Scenes that support it take debug flags: Strike Calls has `--autostart`/`--autoplay`.
 Exploration has `--autowalk=<U/D/L/R/F letters>`, a scripted walk where F means search.
+Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat` and `--autoreturn`
+(leave the result screen after 2 s, so autowalk recordings continue through fights).
 Pass them as plain args: PowerShell strips a bare `--`, so scenes read both
 `OS.get_cmdline_args()` and `OS.get_cmdline_user_args()`.
 

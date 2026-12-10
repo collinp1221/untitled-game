@@ -94,10 +94,61 @@ func test_map_markers_reference_real_things() -> void:
 					assert_true(hero.has_skill(StringName(mk.arg(0))), "%s: unknown skill" % where)
 				"trainer":
 					assert_true(mk.arg(0) in KNOWN_MINIGAMES, "%s: unknown minigame" % where)
-				"spawn", "enemy", "guardian", "chest", "npc", "sign", "inn":
+				"enemy":
+					for enemy_id: String in mk.args:
+						assert_true(EnemyDef.load_by_id(StringName(enemy_id)) != null, "%s: unknown enemy '%s'" % [where, enemy_id])
+				"guardian":
+					assert_true(EnemyDef.load_by_id(StringName(mk.arg(0))) != null, "%s: unknown enemy" % where)
+				"spawn", "chest", "npc", "sign", "inn":
 					pass
 				_:
 					assert_true(false, "%s: unknown marker kind" % where)
+
+
+func test_map_encounters_exist() -> void:
+	var maps := _all_maps()
+	for id: String in maps:
+		for enemy_id: String in maps[id].encounters:
+			assert_true(EnemyDef.load_by_id(StringName(enemy_id)) != null, "%s: unknown encounter '%s'" % [id, enemy_id])
+
+
+func test_enemies_are_valid() -> void:
+	var files := DirAccess.get_files_at(EnemyDef.DIR)
+	assert_true(files.size() > 0, "no enemies")
+	for file: String in files:
+		if not file.ends_with(".tres"):
+			continue
+		var e := load(EnemyDef.DIR.path_join(file)) as EnemyDef
+		assert_true(e != null, "%s failed to load" % file)
+		if e == null:
+			continue
+		assert_eq(String(e.id), file.get_basename(), "%s: id must match the file name" % file)
+		for stat: StringName in EnemyDef.REQUIRED_STATS:
+			assert_true(e.stats.get(stat, 0.0) > 0.0, "%s: needs %s > 0" % [e.id, stat])
+		assert_true(e.attacks.size() > 0, "%s: no attacks" % e.id)
+		assert_true(e.gold_max >= e.gold_min, "%s: gold range" % e.id)
+
+
+func test_abilities_exist_for_every_unlock() -> void:
+	assert_true(AbilityDef.load_by_id(&"attack") != null, "data/abilities/attack.tres is required")
+	for def: SkillDef in _all_skill_defs():
+		for effect: SkillEffect in def.effects:
+			var unlock := effect as AbilityUnlock
+			if unlock:
+				var a := AbilityDef.load_by_id(unlock.ability_id)
+				assert_true(a != null, "%s unlocks missing ability %s" % [def.id, unlock.ability_id])
+				if a:
+					assert_eq(a.id, unlock.ability_id, "ability id must match its file name")
+
+
+func test_combat_skills_have_valid_triggers() -> void:
+	for def: SkillDef in _all_skill_defs():
+		if def.source == SkillDef.Source.COMBAT:
+			assert_true(def.xp_triggers.size() > 0, "%s: combat skill with no XP triggers" % def.id)
+		else:
+			assert_eq(def.xp_triggers.size(), 0, "%s: training skills get no combat XP (D-030)" % def.id)
+		for t: XpTrigger in def.xp_triggers:
+			assert_true(t.event in XpTrigger.EVENTS, "%s: unknown event %s" % [def.id, t.event])
 
 
 func test_starter_parry_unlocks_trait_at_level_one() -> void:

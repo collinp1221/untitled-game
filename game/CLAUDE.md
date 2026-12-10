@@ -49,7 +49,8 @@ Scenes use the wall clock, or frame time when Movie Maker is recording (`Engine.
 ## Data (.tres)
 
 - Content lives in `data/`: skills in `data/skills/`, the starting hero in `data/hero/`,
-  minigame tuning in `data/minigames/`, maps in `data/maps/`.
+  minigame tuning in `data/minigames/`, maps in `data/maps/`, enemies in `data/enemies/`,
+  combat abilities in `data/abilities/` (file name = id).
 - **Maps** are plain-text `.map` files (format in `docs/design/systems/exploration.md`).
   Edit them as text. Keep every row the same width.
 - To add or change content, edit the `.tres` (by hand for small value tweaks, or in
