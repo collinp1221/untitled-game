@@ -15,7 +15,5 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 ## Technical
 
-- **Project location:** the repo is inside OneDrive. OneDrive sync can fight with
-  `.git/` and Godot's `game/.godot/` cache (locked files, sync conflicts). Consider
-  moving it to a non-synced folder (e.g. `C:\dev\untitled-game`) and backing up via git remote instead.
+- **Backup:** no git remote yet (e.g. a private GitHub repo). Needed now that the repo isn't in OneDrive.
 - **Save format:** Godot `ConfigFile` / JSON / custom `Resource`? Versioning for save migrations?

@@ -32,3 +32,7 @@ tests. Revisit if we need scene, input or async testing (gdUnit4 would be the ca
 lose integer precision above ~9e15, which is fine for display but not for
 exact counts. Revisit if numbers need to go beyond 1e308 (that would need a
 mantissa/exponent BigNumber type) or if exact huge integers matter.
+
+### D-007: Repo lives at `C:\dev\untitled-game`, outside OneDrive (2026-12-09)
+OneDrive sync conflicts with `.git/` and Godot's `.godot/` cache. Backups should
+come from a git remote instead (not set up yet).
