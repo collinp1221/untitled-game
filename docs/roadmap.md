@@ -9,7 +9,8 @@ Save/load exists (3 slots, world map only). Items and gear exist in rough form (
 Two training minigames exist (Strike Calls, Swinging Sandbags), skills use big numbers with a
 soft cap (D-047), and result screens animate XP gains (D-048). The status screen breaks every
 stat down by source (D-049), which completes M1. The current maps (overworld, town, cave) are a
-sample to be replaced by newly designed areas (user, 2026-12-10). Next: the user picks the next step.
+sample to be replaced by newly designed areas (user, 2026-12-10). Next: M2, proposed in
+[design/m2-proposal.md](design/m2-proposal.md) (the real first region), waiting on the user's answers.
 
 ## Milestones
 

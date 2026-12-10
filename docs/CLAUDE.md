@@ -12,6 +12,7 @@ pick up work by reading the root CLAUDE.md, `roadmap.md` and the relevant system
 | `design/systems/README.md` | Index of every system + its status | Update whenever a system doc is added or its status changes |
 | `design/systems/<system>.md` | One system: intent, rules, formulas, data, code location | Use the template below |
 | `design/minigames/<name>.md` | One training minigame: concept, rules, tiers, scoring | Shared rules live in `systems/training-minigames.md`. Don't repeat them |
+| `design/m2-proposal.md` | The next milestone's proposal and open choices (Q1–Q8) | Becomes the M2 plan once the user answers; then fold it into `roadmap.md` |
 | `design/balance.md` | Measured pacing (XP per run, levels per XP, fight win rates) | Re-measure with the balance script after tuning changes |
 | `roadmap.md` | Milestones, current focus, done items | Move items to Done with the date |
 | `decisions.md` | Numbered decision log | Append only. Supersede old entries, never delete them |
