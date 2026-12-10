@@ -6,7 +6,7 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 
 | System | Pillar | Status | Doc | Notes |
 |---|---|---|---|---|
-| Stats & modifiers | All | Prototype | [stats.md](stats.md) | Core pipeline that every progression path feeds |
+| Stats & modifiers | All | Prototype | [stats.md](stats.md) | Core pipeline that every progression path feeds. Status screen breaks each stat down by source (D-049) |
 | Training minigames | Training | Prototype | [training-minigames.md](training-minigames.md) | Shared core + Strike Calls (rough, D-021) |
 | Skills (+ Hero) | Training | Prototype | [skills.md](skills.md) | Unit of training. XP, uncapped levels with a soft cap, XP multipliers, effects: stats, traits, abilities (D-010, D-015, D-016, D-047) |
 | Combat | Combat | Prototype | [combat.md](combat.md) | Speed timeline, groups, Focus, rewards, learn-by-doing skills (D-027 to D-031) |

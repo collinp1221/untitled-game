@@ -1,8 +1,9 @@
 # Stats & modifiers
 
 **Status:** Prototype
-**Code:** `game/systems/stats/` (`stat.gd`, `stat_modifier.gd`, `stat_block.gd`)
-**Tests:** `game/tests/systems/test_stat.gd`, `test_stat_block.gd`
+**Code:** `game/systems/stats/` (`stat.gd`, `stat_modifier.gd`, `stat_block.gd`, `stat_breakdown.gd`);
+breakdown screen in `game/scenes/main/main.gd`, names and number formats in `game/scenes/common/stat_format.gd`
+**Tests:** `game/tests/systems/test_stat.gd`, `test_stat_block.gd`, `test_stat_breakdown.gd`, `game/tests/scenes/test_stat_format.gd`
 
 ## Purpose
 
@@ -35,6 +36,24 @@ final = (base + Σ FLAT) × (1 + Σ PERCENT_ADD) × Π (1 + PERCENT_MULT)
 
 A `StatBlock` is a named set of stats (e.g. the hero's), keyed by StringName id.
 It can strip a source's modifiers across all of its stats at once.
+
+**Breakdowns (D-049):** `StatBreakdown.of(stat)` lists base, then each source's
+contribution per modifier type (same source and type merged: FLAT and PERCENT_ADD sum,
+PERCENT_MULT compounds), the ceiling, and the total (same math as `Stat`, kept in step by
+tests). `Hero.describe_source(source)` turns sources into names the player reads:
+
+| Source | Shown as |
+|---|---|
+| `level` | Hero Lv 5 |
+| `skill:<id>` | Swordplay Lv 46 |
+| `equip:<slot>` | Wooden Sword (Weapon) |
+| `guardian:<map>:x,y` / `shrine:<map>:x,y` | Guardian (Overworld) / Shrine (Cave) |
+
+The status screen (Tab from exploration) lists every stat, Training XP and each found
+skill. Selecting one shows its breakdown: a bar of each source's share of the flat part,
+one line per source (colour by kind: level, skill, gear, other), the ceiling (and the value
+before it, when reached) and the total. A skill shows its XP progress, what it grants now
+(and per level), unlocks to come, and every factor in its XP multiplier.
 
 Values are `float` (64-bit), which covers magnitudes up to ~1e308. Integers are
 exact only up to ~9e15. See decision D-006.

@@ -75,3 +75,14 @@ func test_skill_lookup() -> void:
 	assert_true(hero.has_skill(&"swordplay"))
 	assert_eq(hero.get_skill(&"nope"), null)
 	assert_eq(hero.skill_ids(), [&"swordplay"] as Array[StringName])
+
+
+func test_describe_source() -> void:
+	var hero := _hero()
+	hero.train(&"swordplay", 200.0)
+	assert_eq(hero.describe_source(Hero.LEVEL_SOURCE), "Hero Lv 1")
+	assert_eq(hero.describe_source(&"skill:swordplay"), "%s Lv 2" % hero.get_skill(&"swordplay").def.display_name)
+	assert_eq(hero.describe_source(&"guardian:overworld:5,3"), "Guardian (Overworld)")
+	assert_eq(hero.describe_source(&"shrine:cave:1,2"), "Shrine (Cave)")
+	assert_eq(hero.describe_source(&"equip:accessory1"), "Accessory", "empty slot")
+	assert_eq(hero.describe_source(&"mystery"), "mystery")

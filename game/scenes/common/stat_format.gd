@@ -1,0 +1,46 @@
+class_name StatFormat
+extends RefCounted
+## Player-facing stat names and numbers, shared by the status screen and result screens.
+## Chances and resistances are fractions (0.6 = 60%) and show as percentages.
+
+const NAMES := {
+	&"hp": "HP", &"atk": "ATK", &"def": "DEF", &"spd": "SPD",
+	&"dodge_chance": "Dodge chance", &"parry_chance": "Parry chance", &"fire_resist": "Fire resist",
+	&"training_xp": "Training XP",
+}
+
+
+static func stat_name(id: StringName) -> String:
+	return NAMES.get(id, String(id).replace("_", " ").capitalize())
+
+
+static func is_percent(id: StringName) -> bool:
+	var s := String(id)
+	return s.ends_with("_chance") or s.ends_with("_resist")
+
+
+## A stat's value: "27.6", "12.04%".
+static func value(id: StringName, v: float) -> String:
+	if is_percent(id):
+		return "%s%%" % num(v * 100.0)
+	return num(v)
+
+
+## A FLAT contribution: "+4.6", "-1", "+0.40%".
+static func delta(id: StringName, v: float) -> String:
+	return ("+" if v >= 0.0 else "") + value(id, v)
+
+
+## A multiplier: "x1.5".
+static func factor(f: float) -> String:
+	return "x%s" % num(f)
+
+
+## Up to two decimals (more for tiny numbers, so 0.025 stays 0.025), no trailing zeros.
+static func num(v: float) -> String:
+	var a := absf(v)
+	var decimals := 2 if a >= 0.1 or a == 0.0 else (3 if a >= 0.01 else 4)
+	var s := ("%." + str(decimals) + "f") % v
+	if s.contains("."):
+		s = s.rstrip("0").rstrip(".")
+	return "0" if s == "-0" else s

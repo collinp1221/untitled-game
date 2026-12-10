@@ -260,3 +260,10 @@ accelerate so big gains become a rush, capped at a few seconds per bar; each lev
 flashes, pops the level, throws sparks and rings a rising note; milestones and the end
 of a bar play a fanfare. Space skips to the end. Timings and sounds are placeholders.
 Details: `design/systems/xp-gain-screen.md`.
+
+### D-049: Status screen breaks every number down by source (2026-12-10)
+The last M1 item, picked by the user. The status screen lists stats, Training XP and
+skills; selecting one shows where its value comes from (base, hero level, each skill,
+each piece of gear, guardians and shrines, the ceiling), using the `source` every
+modifier already carries. Skills show their grants and every factor of their XP
+multiplier. Rough presentation (D-021). Details: `design/systems/stats.md`.

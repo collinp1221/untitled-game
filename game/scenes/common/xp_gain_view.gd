@@ -258,9 +258,8 @@ func _draw_scaled(font: Font, text: String, pos: Vector2, font_size: int, scale:
 
 
 static func _fmt_gain(s: Dictionary) -> String:
-	var stat := String(s["stat"])
+	var stat: StringName = s["stat"]
 	var d: float = s["delta"]
-	var name := stat.to_upper() if stat.length() <= 3 else stat.replace("_", " ")
-	if bool(s["percent"]) or stat.ends_with("_chance") or stat.ends_with("_resist"):
-		return "%+.2f%% %s" % [d * 100.0, name]
-	return "%s%s %s" % ["+" if d >= 0.0 else "", str(snappedf(d, 0.01)), name]
+	if bool(s["percent"]):  # a PERCENT_ADD / PERCENT_MULT grant: a fraction of the stat
+		return "%s%% %s" % [("+" if d >= 0.0 else "") + StatFormat.num(d * 100.0), StatFormat.stat_name(stat)]
+	return "%s %s" % [StatFormat.delta(stat, d), StatFormat.stat_name(stat)]

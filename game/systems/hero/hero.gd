@@ -103,6 +103,28 @@ func grant_xp_bonus(source: StringName, stat_id: StringName, factor: float) -> b
 	return true
 
 
+## A player-facing name for a modifier source, for stat breakdowns: "Hero Lv 5",
+## "Swordplay Lv 46", "Wooden Sword (weapon)", "Guardian (overworld)", ...
+func describe_source(source: StringName) -> String:
+	var text := String(source)
+	if source == LEVEL_SOURCE:
+		return "Hero Lv %d" % level
+	var parts := text.split(":")
+	match parts[0]:
+		"skill":
+			var skill := get_skill(StringName(text.trim_prefix("skill:")))
+			return "%s Lv %d" % [skill.def.display_name, skill.level] if skill else text
+		"equip":
+			var slot := StringName(parts[1]) if parts.size() > 1 else &""
+			var piece: GearPiece = inventory.equipped.get(slot, null)
+			var slot_name := String(slot).rstrip("0123456789").capitalize()
+			return "%s (%s)" % [piece.display_name(), slot_name] if piece else slot_name
+		"guardian", "shrine":
+			var where := " (%s)" % parts[1].capitalize() if parts.size() > 2 else ""
+			return parts[0].capitalize() + where
+	return text
+
+
 func max_hp() -> float:
 	return stats.get_value(&"hp")
 

@@ -7,8 +7,8 @@ polishing any. All three pillars now exist in rough form: training (Strike Calls
 exploration (overworld, town, cave) and combat (speed timeline, Focus, learn by doing).
 Save/load exists (3 slots, world map only). Items and gear exist in rough form (shop, smith, drops, upgrades).
 Two training minigames exist (Strike Calls, Swinging Sandbags), skills use big numbers with a
-soft cap (D-047), and result screens animate XP gains (D-048). Last M1 item: the stat screen
-showing where numbers come from. Then the user picks the next step.
+soft cap (D-047), and result screens animate XP gains (D-048). The status screen breaks every
+stat down by source (D-049), which completes M1. Next: the user picks the next step.
 
 ## Milestones
 
@@ -18,7 +18,7 @@ showing where numbers come from. Then the user picks the next step.
 - [x] Headless test runner: 2026-12-09
 - [x] Stat + modifier core (prototype): 2026-12-09
 
-### M1: Rough slice of all three pillars (rescoped 2026-12-09, D-021)
+### M1: Rough slice of all three pillars (rescoped 2026-12-09, D-021) ✅
 Everything rough and placeholder. Goal: the whole Train → Fight → Explore loop exists.
 - [x] Core loop, skill effect model, starter stats/skills: 2026-12-09
 - [x] Skill system + hero (stats, skills, traits, abilities): 2026-12-09
@@ -27,7 +27,7 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 - [x] **Combat:** speed timeline, groups, traits, Focus, hero levels, learn by doing: 2026-12-09
 - [x] **Loop hookups:** shrines and guardians raise caps; training makes the warden beatable: 2026-12-09
 - [x] Save / load of progression (3 slots, world map only): 2026-12-09
-- [ ] Hub / stat screen showing where numbers come from (a rough placeholder hub exists)
+- [x] Stat screen showing where numbers come from (per-source breakdown, D-049): 2026-12-10
 
 ### Later (unordered)
 - Strike Calls: playtest pass (see "Revisit after playtesting"), then doubles, holds, combos, real art/audio.
@@ -38,6 +38,7 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 
 - 2026-12-09: Project set up (M0).
 - 2026-12-09: Core loop and pillars agreed (D-008 to D-014).
+- 2026-12-10: Status screen: per-source stat and skill breakdowns; M1 done (D-049).
 - 2026-12-10: Result screens: XP bars fill level by level after training and combat (D-048).
 - 2026-12-10: Skills: big numbers, no caps, soft cap with XP multipliers from guardians and shrines, 60% dodge/parry ceiling (D-047).
 - 2026-12-09: Swinging Sandbags (Footwork) rough prototype playable, trainer in town (D-042).
