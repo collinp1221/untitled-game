@@ -71,3 +71,10 @@ for manual actions, and a full-auto toggle. Details are TBD in the combat design
 Amends D-010. A skill can grant stat bonuses, and also behaviors, e.g. Parry
 (chance to deflect certain weapon attacks), or chances to dodge, block or counter.
 The exact effect model is proposed in `design/systems/skills.md` (not yet agreed).
+
+### D-016: Skill effect model (2026-12-09)
+A skill has a list of effects, each active from a `min_level`: stat bonuses
+(`StatGrant`), passive traits (`TraitUnlock`), active abilities (`AbilityUnlock`).
+Field use reads skill levels directly. Trait chances and strengths are stats, so
+they stack through the modifier pipeline. Combat owns the trait/ability rules.
+Details in `design/systems/skills.md`.

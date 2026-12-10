@@ -1,8 +1,10 @@
 # Skills
 
 **Status:** Prototype
-**Code:** `game/systems/skills/` (`skill_def.gd`, `skill.gd`, `stat_grant.gd`), `game/systems/hero/hero.gd`
-**Tests:** `game/tests/systems/test_skill.gd`, `test_hero.gd`
+**Code:** `game/systems/skills/` (`skill_def.gd`, `skill.gd`, `skill_effect.gd`,
+`stat_grant.gd`, `trait_unlock.gd`, `ability_unlock.gd`); `game/systems/hero/`
+(`hero.gd`, `granted_set.gd`)
+**Tests:** `game/tests/systems/test_skill.gd`, `test_skill_effects.gd`, `test_hero.gd`, `test_granted_set.gd`
 
 ## Purpose
 
@@ -14,31 +16,33 @@ give stat bonuses, while others give behaviors: a Parry skill that can deflect
 certain weapon attacks, or chances to dodge, block or counterattack. Each skill
 should feel distinct.
 
-### Proposed effect model (not agreed)
+## Effect model (agreed, D-016)
 
-A skill has a list of **effects**. Each effect either scales with level or
-unlocks at a level threshold (a milestone). Kinds of effect:
+A skill has a list of **effects** (`SkillEffect` resources). Each effect becomes
+active at `min_level` (default 1), and it can scale with level from there. Kinds:
 
-| Kind | What it does | Example |
-|---|---|---|
-| **Stat bonus** | Adds a `StatModifier` (built today as `StatGrant`) | Swordplay: +2 ATK per level |
-| **Trait** (passive) | Unlocks a conditional combat behavior. Its chance or strength is itself a stat | Parry: may deflect melee weapon attacks, with odds from `parry_chance` |
-| **Ability** (active) | Unlocks a combat action, used through tactics or Focus (D-014) | Swordplay 20: "Cleave" |
-| **Field use** | Exploration checks read the skill level directly (D-012) | Climbing 10 scales a cliff |
+| Kind | Class | What it does | Example |
+|---|---|---|---|
+| **Stat bonus** | `StatGrant` | Adds a `StatModifier`: `flat + per_level × level` | Swordplay: +2 ATK per level |
+| **Trait** (passive) | `TraitUnlock` | Adds a trait id to `hero.traits`. Its chance or strength is a stat | Parry: may deflect melee weapon attacks, with odds from `parry_chance` |
+| **Ability** (active) | `AbilityUnlock` | Adds an ability id to `hero.abilities`, used through tactics or Focus (D-014) | Swordplay 20: "Cleave" |
+| **Field use** | (none needed) | Exploration checks read `hero.get_skill_level()` directly (D-012) | Climbing 10 scales a cliff |
 
-Making trait chances and strengths into **stats** (parry_chance, counter_chance,
-dodge_chance, …) means items, buffs and other skills can boost them through the
-same modifier pipeline, so Disgaea-style stacking works for behaviors too.
-Combat owns the trait *rules*. Skills only unlock them and feed their numbers.
+- **Trait chances and strengths are stats** (`parry_chance`, `counter_chance`,
+  `dodge_chance`, …). Items, buffs and other skills boost them through the same
+  modifier pipeline, so Disgaea-style stacking works for behaviors too.
+- **Combat owns trait and ability rules.** Skills only unlock them and feed their numbers.
+- **Milestones:** a `StatGrant` with `per_level = 0`, `flat = X` and `min_level = N`
+  is a one-off bonus at level N.
 
-Example, a **Parry** skill:
-- Level 1 unlocks the Parry trait.
-- Each level adds +0.5% `parry_chance` (placeholder numbers).
-- Level 25 unlocks Riposte (counterattack after a successful parry).
+Example, a **Parry** skill (placeholder numbers):
+- `StatGrant(parry_chance, +0.005 per level)`
+- `TraitUnlock(parry, min_level 1)`
+- `TraitUnlock(riposte, min_level 25)`: counterattack after a successful parry.
 
 ## Rules
 
-- A skill starts at **level 0** with a cap of `starting_cap`.
+- A skill starts at **level 0** with a cap of `starting_cap`. Nothing is active at level 0.
 - XP to go from level L to L+1:
   ```
   xp_to_next(L) = xp_base × (L + 1) ^ xp_growth      # placeholder: 100 × (L+1)^1.5
@@ -46,40 +50,42 @@ Example, a **Parry** skill:
 - XP carries over between levels, and one big XP gain can give several levels.
 - At the cap, leveling stops and **extra XP is discarded** (placeholder rule, see open questions).
 - `raise_cap(n)` only ever raises the cap.
-- **Stat grants** (the only effect kind built so far): each `StatGrant` (stat,
-  modifier type, per_level) applies one modifier with value `per_level × level`
-  and source `skill:<id>`. When a skill levels up, its modifiers are replaced, never stacked.
+- Everything a skill grants is tagged with source `skill:<id>`. On level-up the Hero
+  clears that source (stat modifiers, traits, abilities) and re-applies every
+  active effect, so grants are replaced, never stacked.
 
-The **Hero** (solo, D-013) owns a `StatBlock` plus its skills, and re-applies a
-skill's grants automatically when it levels up.
+The **Hero** (solo, D-013) owns a `StatBlock`, its skills, and two `GrantedSet`s
+(`traits`, `abilities`). An id in a `GrantedSet` stays present while *any* source
+grants it, so a trait from both a skill and an item survives losing one of them.
 
 ## Data
 
-`SkillDef` resources (id, name, grants, starting cap, XP curve). The skills will
+`SkillDef` resources (id, name, effects, starting cap, XP curve). The skills will
 live in `game/data/skills/*.tres` once the starter set is agreed.
 
 ### Proposed starter set (not agreed)
 
-Stats: **HP, ATK, DEF, SPD.**
+Stats: **HP, ATK, DEF, SPD**, plus trait stats **parry_chance, dodge_chance**.
 
-| Skill | Kind | Grants (placeholder) | Training minigame idea |
-|---|---|---|---|
-| Swordplay | Combat | ATK | Slash targets as they appear |
-| Guard | Combat | DEF, HP | Block incoming projectiles |
-| Footwork | Combat | SPD | Dodge / rhythm |
+| Skill | Effects (placeholder) | Training minigame idea |
+|---|---|---|
+| Swordplay | +ATK per level. Ability "Cleave" at a milestone | Slash targets as they appear |
+| Parry | +parry_chance per level. Parry trait at 1, Riposte at a milestone | Deflect incoming strikes with good timing |
+| Footwork | +SPD and +dodge_chance per level. Dodge trait at 1 | Dodge / rhythm |
 
-M1 needs only **one** of these working end to end (proposed: Swordplay).
+These include both a stat skill and a behavior skill, so M1 can prove both.
+M1 needs only **one** minigame working end to end (proposed: Swordplay).
 
 ## Interactions
 
-- **Stats:** every skill level feeds `StatModifier`s.
+- **Stats:** stat grants and trait chances both go through `StatModifier`s.
+- **Combat:** reads `hero.traits`, `hero.abilities` and trait stats (not built).
+- **Exploration:** reads skill levels for field checks (not built).
 - **Training minigames:** a score becomes XP for one or more skills (not built).
-- **Combat / exploration:** progress raises caps (not built). How caps get raised is an open question.
+- **Combat / exploration progress** raises caps (not built). How exactly is an open question.
 
 ## Open questions
 
 - XP earned while at the cap: discard it, bank it for later, or convert it to something else?
 - Are caps raised per skill, through a global rank, or per region?
-- The effect model above: stat bonuses, traits, abilities, field use.
-- Are trait chances stats (proposed), or fixed values per skill level?
 - Does a skill's XP curve differ per skill, or is there one shared curve?

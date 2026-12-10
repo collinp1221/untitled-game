@@ -7,7 +7,7 @@ func _def(cap: int = 10) -> SkillDef:
 	d.starting_cap = cap
 	d.xp_base = 100.0
 	d.xp_growth = 1.5
-	d.grants = [StatGrant.make(&"atk", 2.0)] as Array[StatGrant]
+	d.effects = [StatGrant.make(&"atk", 2.0)] as Array[SkillEffect]
 	return d
 
 
@@ -58,12 +58,12 @@ func test_raise_cap_never_lowers() -> void:
 	assert_eq(s.cap, 5)
 
 
-func test_apply_to_grants_per_level_modifiers() -> void:
-	var stats := StatBlock.new()
-	stats.add_stat(&"atk", 10.0)
+func test_apply_to_replaces_instead_of_stacking() -> void:
+	var hero := Hero.new()
+	hero.stats.add_stat(&"atk", 10.0)
 	var s := Skill.new(_def())
 	s.add_xp(100.0 + 282.8428)  # level 2
-	s.apply_to(stats)
-	assert_almost_eq(stats.get_value(&"atk"), 14.0)
-	s.apply_to(stats)  # re-applying replaces, doesn't stack
-	assert_almost_eq(stats.get_value(&"atk"), 14.0)
+	s.apply_to(hero)
+	assert_almost_eq(hero.stats.get_value(&"atk"), 14.0)
+	s.apply_to(hero)
+	assert_almost_eq(hero.stats.get_value(&"atk"), 14.0)

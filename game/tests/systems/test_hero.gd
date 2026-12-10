@@ -8,7 +8,7 @@ func _hero() -> Hero:
 	d.id = &"swordplay"
 	d.xp_base = 100.0
 	d.xp_growth = 1.0
-	d.grants = [StatGrant.make(&"atk", 3.0)] as Array[StatGrant]
+	d.effects = [StatGrant.make(&"atk", 3.0)] as Array[SkillEffect]
 	hero.add_skill(d)
 	return hero
 

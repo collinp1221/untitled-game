@@ -1,7 +1,7 @@
 class_name Skill
 extends RefCounted
 ## Runtime state of one skill: level, XP toward the next level, and cap (D-011).
-## Skill levels feed stats through StatModifiers with source "skill:<id>".
+## What the skill grants comes from its def's effects, tagged with source "skill:<id>".
 ## See docs/design/systems/skills.md.
 
 signal leveled_up(new_level: int)
@@ -56,14 +56,10 @@ func raise_cap(new_cap: int) -> void:
 	cap_changed.emit(cap)
 
 
-## Replaces this skill's modifiers on `stats` with ones matching the current level.
-func apply_to(stats: StatBlock) -> void:
-	stats.remove_modifiers_from(get_source())
-	if level == 0:
-		return
-	for grant: StatGrant in def.grants:
-		var stat := stats.get_stat(grant.stat)
-		if stat == null:
-			push_warning("Skill %s grants unknown stat %s" % [def.id, grant.stat])
-			continue
-		stat.add_modifier(StatModifier.new(grant.type, grant.per_level * level, get_source()))
+## Replaces everything this skill grants on `hero` with what matches the current level.
+func apply_to(hero: Hero) -> void:
+	var source := get_source()
+	hero.clear_source(source)
+	for effect: SkillEffect in def.effects:
+		if effect.is_active(level):
+			effect.apply(hero, level, source)

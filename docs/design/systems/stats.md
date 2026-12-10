@@ -37,7 +37,7 @@ exact only up to ~9e15. See decision D-006.
 
 ## Data
 
-None yet. Which stats exist is not decided. Proposed for M1: HP, ATK, DEF, SPD (see skills.md).
+None yet. Which stats exist is not decided. Proposed for M1: HP, ATK, DEF, SPD, plus trait stats parry_chance and dodge_chance (see skills.md). Trait chances and strengths are stats (D-016).
 
 ## Interactions
 
