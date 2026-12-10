@@ -35,9 +35,10 @@ Each pillar must produce something the other two need:
 | **Exploration** | Progress that raises skill caps. New minigames, trainers, gear | Equipment, consumables, optional tough fights | — |
 
 ### Skills are the unit of training (D-010)
-Minigames train **Skills** (levelled, with XP). Skill levels grant `StatModifier`s
-(source `skill:<id>`), so they feed the stats pipeline. There are combat skills
-(e.g. Swordplay, Guard, Magic) and field skills (e.g. Climbing, Perception, Lockpicking).
+Minigames train **Skills** (levelled, with XP). There are combat skills
+(e.g. Swordplay, Parry, Magic) and field skills (e.g. Climbing, Perception, Lockpicking).
+Skills are diverse (D-015): besides stat bonuses they can grant behaviors such
+as chances to parry, dodge or counter, and abilities. See `systems/skills.md`.
 
 ### Training pacing: skill caps raised by progress (D-011)
 Training is never rationed (no energy or timers), but each skill has a **cap**.

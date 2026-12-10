@@ -50,10 +50,11 @@ tools/               dev scripts (godot.ps1, test.ps1)
    progression) are plain `RefCounted` classes under `game/systems/`, with no
    dependency on nodes or scenes, so they can be tested headless. Scenes under
    `game/scenes/` only display state and forward input.
-2. **Every way of getting stronger feeds the same pipeline.** Levels, items,
-   training, buffs and everything else apply `StatModifier`s to `Stat`s, each
-   tagged with a `source`. Don't add one-off stat math in a new system. Extend
-   the modifier model (and its doc) instead.
+2. **Numeric power goes through one pipeline.** Any numeric bonus (from levels,
+   items, training, buffs, …) is a `StatModifier` on a `Stat`, tagged with a
+   `source`. Don't add one-off stat math in a new system. Extend the modifier
+   model (and its doc) instead. Power isn't *only* numbers, though: skills and
+   items can also grant behaviors (D-015, see `docs/design/systems/skills.md`).
 3. **Data-driven content.** Items, enemies, minigame tuning and so on are data
    (Godot `Resource`s / `.tres` under `game/data/`), not hardcoded values in scripts.
 4. **Small, testable steps.** Each new system lands with tests and a design doc.

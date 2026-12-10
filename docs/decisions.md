@@ -47,7 +47,7 @@ hidden rewards. Details are in `design/core-loop.md`.
 ### D-009: Core loop is Train → Fight → Explore → Train (2026-12-09)
 Each pillar must feed the other two. See `design/core-loop.md`.
 
-### D-010: Skills are the unit of training (2026-12-09)
+### D-010: Skills are the unit of training (2026-12-09) (amended by D-015)
 Minigames give skill XP. Skill levels grant `StatModifier`s (source `skill:<id>`).
 There are combat skills and field skills. (Implied by D-011. The user can still revise it.)
 
@@ -66,3 +66,8 @@ One protagonist, no party/roster.
 ### D-014: Combat is auto-resolving turns with tactics and limited manual input (2026-12-09)
 Roughly agreed: pre-fight tactics (priority rules), a limited in-fight resource
 for manual actions, and a full-auto toggle. Details are TBD in the combat design.
+
+### D-015: Skills are diverse, not just stat boosters (2026-12-09)
+Amends D-010. A skill can grant stat bonuses, and also behaviors, e.g. Parry
+(chance to deflect certain weapon attacks), or chances to dodge, block or counter.
+The exact effect model is proposed in `design/systems/skills.md` (not yet agreed).
