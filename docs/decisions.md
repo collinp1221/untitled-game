@@ -142,3 +142,9 @@ Fights give gold and loot, hero levels (the grinding path), and cap progress fro
 bosses and guardians. Some skills gain XP **only** from combat and are not
 available through training. Training skills get no XP from combat.
 Settles core-loop P4.
+
+### D-031: Learn by doing in combat (FF2-style) (2026-12-09)
+Things that happen in combat have a chance to give XP to related combat-only
+skills, e.g. taking fire damage may raise Fire Resistance. The proposed mechanism
+(XP triggers on skills, significance scaling, discovering unknown skills,
+elements/resistances) is in `design/systems/combat.md`, not yet agreed.

@@ -22,6 +22,9 @@ gold, loot, hero levels, cap progress, and XP for combat-only skills.
   progress** from bosses and guardians.
 - **Combat-only skills (D-030):** some skills gain XP *only* from combat and
   can't be trained with minigames. Training skills get **no** XP from combat.
+- **Learn by doing (D-031):** FF2-style. Things that happen in a fight have a
+  *chance* to give XP to a related combat-only skill. Example: taking fire damage
+  may count toward Fire Resistance.
 
 ## Proposed details (not agreed)
 
@@ -73,12 +76,38 @@ Enemies give combat XP. Hero level grants stat modifiers (source `level`, e.g.
 +HP/+ATK/+DEF per level). There is **no level cap**: this is the open-ended grinding
 path, separate from capped skills.
 
-### Combat-only skills
-Same skill system (levels, caps, effects), but XP comes from things that happen in fights. Examples:
-- **Endurance:** XP from taking hits. Grants HP and later damage reduction.
-- **Battle Sense:** XP from fights won. Grants Focus gain and later starting Focus.
+### Combat-only skills and learning by doing (D-030, D-031)
+Same skill system (levels, caps, effects), but XP comes from **combat events**.
+Each combat-only skill lists **XP triggers**:
+```
+trigger = <event> [filter] → chance, xp
+```
+| Skill | Trigger (placeholder numbers) | Grants |
+|---|---|---|
+| **Endurance** | `took_damage` → 30%, XP scales with damage as % of max HP | +HP, later damage reduction |
+| **Fire Resistance** | `took_damage element=fire` → 40%, scaled the same way | +`fire_resist` |
+| **Evasion Instinct** | `dodged` → 50% | +`dodge_chance` |
+| **Battle Sense** | `won_fight` → 100%, more XP for harder fights | Focus gain, later starting Focus |
 
-A `source` field on `SkillDef` (training / combat) keeps the two kinds apart.
+- **Events** the combat system emits: `took_damage` (with element and attack type),
+  `dealt_damage`, `dodged`, `parried`, `survived_low_hp`, `won_fight`, `used_ability`.
+- **Bigger moments teach more:** XP scales with significance (a hit that takes
+  40% of your HP teaches more than a scratch). That makes risky fights worthwhile.
+- **Discovery:** combat-only skills start **unknown** and don't appear on the status
+  screen. The first time one gains XP it's revealed ("Your skin hardens against
+  the flames... *Fire Resistance* discovered!"). This adds to the mystery: there
+  are always skills you haven't found yet.
+- Caps (D-011) apply to these skills too.
+- A `source` field on `SkillDef` (training / combat) keeps the two kinds apart, and
+  `xp_triggers` is just more data on the skill.
+
+### Elements and resistances
+Attacks can carry an **element** (none, fire, ice, ... added as needed).
+Resistances are stats (`fire_resist`, …) fed by skills and gear through the modifier pipeline:
+```
+damage × (1 − resist)        # resist 0.3 = 30% less fire damage
+```
+Over the top (later): resist above 100% **absorbs** the element and heals you (Disgaea spirit).
 
 ### HP and defeat
 - **HP carries over between fights.** Inns restore it, which gives towns and inns a purpose.
@@ -99,7 +128,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 3. Fixed default tactics, plus Focus via number keys.
 4. Gold and hero XP/levels as rewards. Guardians keep raising caps.
 5. HP persists, inns heal, defeat sends you to the inn.
-6. One combat-only skill (Endurance) to prove the idea.
+6. Learning by doing: Endurance and Fire Resistance, discovered in combat. Add a
+   fire-breathing enemy to the cave (e.g. an ember bat) so fire damage exists.
 
 ## Open questions
 
