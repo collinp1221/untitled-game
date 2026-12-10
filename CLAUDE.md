@@ -1,0 +1,73 @@
+# Untitled Game
+
+A 2D RPG / RPG-adjacent game about **getting stronger in absurd, stacking ways**
+(Disgaea-level escalation). Exploration, combat and many minigames, with many
+parallel progression systems: grinding, items, training minigames and more.
+Full pitch: [docs/design/vision.md](docs/design/vision.md).
+
+**Status:** early foundation. The current focus is at the top of [docs/roadmap.md](docs/roadmap.md).
+
+## Tech stack
+
+- **Godot 4.7** with **GDScript**, statically typed. 2D.
+- The Godot project lives in `game/`. Everything else (docs, tooling) sits outside it.
+- No third-party addons yet. Tests use a small built-in runner (`game/tests/`).
+
+## Commands (PowerShell, run from repo root)
+
+Godot isn't on PATH. `tools/godot.ps1` finds it (`$env:GODOT`, then PATH, then
+the winget install folder) and forwards all arguments.
+
+```powershell
+./tools/test.ps1                                 # run all tests headless (exit code 1 on failure)
+./tools/test.ps1 -Filter stat                    # tests whose path contains "stat"
+./tools/test.ps1 -Import                         # rebuild import/class cache first (after adding a class_name or assets)
+./tools/godot.ps1 --path game                    # run the game
+./tools/godot.ps1 --path game -e                 # open the editor
+./tools/godot.ps1 --headless --path game --quit-after 30   # smoke-test the main scene for script errors
+```
+
+Run the tests after any change to game logic, and before saying the work is done.
+
+## Repo layout
+
+```
+CLAUDE.md            this file: always loaded, keep it short and current
+docs/                design and project docs (see docs/CLAUDE.md)
+  design/vision.md     pitch, pillars, tone
+  design/systems/      one doc per game system + index
+  roadmap.md           milestones and current focus
+  decisions.md         decision log (why things are the way they are)
+  open-questions.md    undecided design/tech questions
+game/                Godot project (see game/CLAUDE.md for code conventions)
+tools/               dev scripts (godot.ps1, test.ps1)
+```
+
+## Architecture rules
+
+1. **Logic separate from presentation.** Game rules (stats, formulas, combat math,
+   progression) are plain `RefCounted` classes under `game/systems/`, with no
+   dependency on nodes or scenes, so they can be tested headless. Scenes under
+   `game/scenes/` only display state and forward input.
+2. **Every way of getting stronger feeds the same pipeline.** Levels, items,
+   training, buffs and everything else apply `StatModifier`s to `Stat`s, each
+   tagged with a `source`. Don't add one-off stat math in a new system. Extend
+   the modifier model (and its doc) instead.
+3. **Data-driven content.** Items, enemies, minigame tuning and so on are data
+   (Godot `Resource`s / `.tres` under `game/data/`), not hardcoded values in scripts.
+4. **Small, testable steps.** Each new system lands with tests and a design doc.
+
+## Working agreements (for Claude)
+
+- **The user owns the design.** Don't invent major mechanics, story or numbers
+  silently. Propose them, or add them to `docs/open-questions.md`. Placeholder
+  values are fine if they are marked `# TODO(tuning)`.
+- **Keep the docs in sync, in the same change as the code:**
+  - New or changed system → update its doc in `docs/design/systems/` and the index there.
+  - A decision made (by the user, or agreed in conversation) → append it to `docs/decisions.md`.
+  - A question raised and not settled → `docs/open-questions.md`.
+  - Milestone progress → `docs/roadmap.md`.
+  - New convention or command → the relevant `CLAUDE.md`.
+- CLAUDE.md files hold **instructions and conventions**, not design content.
+  Design lives in `docs/`. Keep each CLAUDE.md short. Prune anything stale.
+- The user is an experienced programmer: be concise, skip basics.

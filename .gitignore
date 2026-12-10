@@ -1,0 +1,13 @@
+# Godot
+game/.godot/
+game/android/
+builds/
+
+# Claude Code local (per-machine) settings
+.claude/settings.local.json
+
+# OS / editor
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/

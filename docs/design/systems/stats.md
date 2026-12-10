@@ -1,0 +1,48 @@
+# Stats & modifiers
+
+**Status:** Prototype
+**Code:** `game/systems/stats/` (`stat.gd`, `stat_modifier.gd`)
+**Tests:** `game/tests/systems/test_stat.gd`
+
+## Purpose
+
+The single pipeline through which a character gets stronger. Every progression
+system (levels, items, training, buffs, …) contributes `StatModifier`s rather
+than writing to stats directly. That keeps stacking rules in one place, makes
+"where did this number come from?" answerable, and lets a source's effects be
+removed cleanly.
+
+## Rules
+
+A `Stat` has a `base` value and a list of modifiers. Each modifier has a `type`,
+a `value` and a `source` (a StringName such as `&"item:iron_sword"`).
+
+```
+final = (base + Σ FLAT) × (1 + Σ PERCENT_ADD) × Π (1 + PERCENT_MULT)
+```
+
+- `FLAT`: added to base. `value = 10` → +10.
+- `PERCENT_ADD`: summed together, then applied once. `value = 0.5` → +50%.
+  Two +50% give +100%, not +125%.
+- `PERCENT_MULT`: each one multiplies separately (compounds). `value = 0.5` → ×1.5.
+  This is the "over the top" lever. Use it deliberately.
+
+`remove_modifiers_from(source)` strips everything one source applied.
+
+Values are `float` (64-bit), which covers magnitudes up to ~1e308. Integers are
+exact only up to ~9e15. See decision D-006.
+
+## Data
+
+None yet. Which stats exist (HP, ATK, …) is not decided.
+
+## Interactions
+
+Every progression system will feed this one.
+
+## Open questions
+
+- Which stats exist? Primary vs derived stats (e.g. ATK derived from STR)?
+- Is there a stat cap? How big should numbers get? (affects D-006)
+- Do we need more modifier types (e.g. overrides, caps, "per level" scaling)?
+- Should the formula order be data-configurable per stat?
