@@ -3,19 +3,64 @@ name = Overworld
 ground = .
 fog = true
 save = true
+encounter_rate = 0.05  ; TODO(tuning)
 
 [markers]
 @ = spawn
 T = door start_town @
 C = door cave @
 G = guardian stone_warden 2
-1 = enemy slime slime
-2 = enemy wolf
 w = elite wolf wolf
 $ = chest gold 50
 h = chest item duelists_ring hidden
 L = sign An old stone tower. Its door is sealed by a strange sigil you can't read... yet.
 s = sign "East: the Greyfang mountains. Beware the warden at the pass."
+
+[encounters]
+; Random encounters (D-054): <zone> <terrain> [rate] = groups. Roads (=) have none.
+; a: meadows around town (easy)   b: north wood   c: south wood
+; d: east fields past the river   e: the pass beyond the Stone Warden
+a . = slime | slime | bat | slime+bat
+a " 0.08 = bat | wolf | slime+bat
+b . = slime+bat | wolf
+b " 0.08 = wolf | bat+bat | wolf+bat
+c . = slime | wolf | slime+slime
+c " 0.08 = wolf | wolf+slime | bat+bat
+d . = wolf | wolf+bat | slime+slime+bat
+d " 0.08 = wolf+bat | wolf+wolf
+e * 0.08 = wolf+wolf | ember_bat+bat | wolf+bat+bat
+
+[zones]
+----------------------------------------
+----------------------------------------
+----bbbbbbbbbaaaaaaa-ddddd--------------
+---bbbbbbbbbbaaaaaaa-ddddd--------------
+--bbbbbbbbbbbaaaaaaa-ddddd-----e--------
+--bbbbbbbbbbbaaaaaaa-ddddd---eeeee------
+--bbbbbbbbbbbaaaaaaa-ddddd---eeeee------
+--bbbbbbbbbbbaaaaaaa-ddddd---eeeee------
+--bbbbbbbbbbbaaaaaaa-ddddd---eeeee------
+--aaaaaaaaaaaaaaaaaa--dddd----e---------
+--aaaaaaaaaaaaaaaaaa--dddddddddddddddd--
+--aaaaaaaaaaaaaaaaaa--dddddddddddddddd--
+--aaaaaaaaaaaaaaaaaadddddddddddddddddd--
+--aaaaaaaaaaaaaaaaaa--dddddddddddddddd--
+--aaaaaaaaaaaaaaaaaa--dddddddddddddddd--
+--aaaaaaaaaaaaaaaaaa--dddddddddddddddd--
+--aaaaaaaaaaaccccccc--dddddddddddddddd--
+--aaaaaaaaaaaccccccc--dddddddddddddddd--
+--ccccccccaaaccccccc--dddddddddddddddd--
+--ccccccccaaaccccccc--dddddddd---d---d--
+--cccccccc-a--cccccc-ddddddddd---d---d--
+--cccccccc-a--cccccc-ddddddddd--ddd--d--
+--cccccccc-aa-cccccc-ddddddddd--ddd--d--
+--cccccccc-aa-cccccc-ddddddddd--ddd--d--
+--cccccccc-aa-cccccc-ddddddddd--ddd--d--
+--cccccccc----cccccc-ddddddddd-------d--
+---ccccccc----cccccc-ddddddddd----------
+----ccccccaaaccccccc-ddddddddddddddd----
+----------------------------------------
+----------------------------------------
 
 [grid]
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -26,14 +71,14 @@ s = sign "East: the Greyfang mountains. Beware the warden at the pass."
 ~~."""""""""".......~.....^^^"""""^^^^~~
 ~~."""""""""".......~.....^^^"""""^^^^~~
 ~~..................~.....^^^"""""^^^^~~
-~~..............1...~.....^^^"""""^^^^~~
+~~..................~.....^^^"""""^^^^~~
 ~~..................~~....^^^^.^^^^^^^~~
 ~~..................~~........G.......~~
 ~~..................~~........=.......~~
 ~~.......T=====================.......~~
 ~~.........@........~~.............s..~~
 ~~..................~~................~~
-~~....1.............~~..2.............~~
+~~..................~~................~~
 ~~............""""".~~................~~
 ~~............""""".~~................~~
 ~~."""""""....""""".~~................~~
@@ -41,7 +86,7 @@ s = sign "East: the Greyfang mountains. Beware the warden at the pass."
 ~~."""""""^.^^""""".~.........^^^.^^^.~~
 ~~."""""""^.^^""""".~.........^^...^^.~~
 ~~."""""""^w.^""""".~.........^^.L.^^.~~
-~~."""""""^..^""""".~......2..^^...^^.~~
+~~."""""""^..^""""".~.........^^...^^.~~
 ~~."""""""^.$^""""".~.........^^...^^.~~
 ~~."""""""^^^^......~.........^^^^^^^.~~
 ~~~.......^^^^......~.........^^^^^^^~~~

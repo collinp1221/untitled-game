@@ -17,7 +17,8 @@ signal service_requested(kind: String, arg: String)
 
 const MAPS_DIR := "res://data/maps"
 const REVEAL_RADIUS := 4.5  # TODO(tuning)
-const MAX_RANDOM_GROUP := 3  # TODO(tuning)
+## Steps with no random encounter after a fight or entering a map, so fights never chain (D-054).
+const ENCOUNTER_GRACE_STEPS := 6  # TODO(tuning)
 ## Share of carried gold lost on defeat.
 const DEFEAT_GOLD_LOSS := 0.1  # TODO(tuning)
 
@@ -27,6 +28,9 @@ var map: MapData
 
 var _load_map: Callable
 var _rng := RandomNumberGenerator.new()
+## Steps since the last random encounter (or since this Explorer was made: a fresh map
+## or a return from battle starts with grace steps).
+var _steps_since_encounter := 0
 var _fight: Dictionary = {}
 
 
@@ -237,6 +241,7 @@ func _change_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:
 
 func _enter_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:
 	map = _load_map.call(id)
+	_steps_since_encounter = 0
 	for e: String in map.errors:
 		push_error("Map %s: %s" % [id, e])
 	world.map_id = id
@@ -258,13 +263,18 @@ func _start_fight(enemies: Array[String], kind: String, key: String, xp_bonus: f
 	fight_started.emit(_fight.duplicate())
 
 
+## Random encounters (D-054): the tile's zone and terrain pick a table; after a few
+## grace steps each step rolls its rate, and a hit picks one of its groups.
 func _roll_encounter() -> void:
-	if map.encounter_rate <= 0.0 or map.encounters.is_empty():
+	_steps_since_encounter += 1
+	var table := map.encounter_at(world.pos)
+	if table.is_empty() or _steps_since_encounter <= ENCOUNTER_GRACE_STEPS:
 		return
-	if _rng.randf() < map.encounter_rate:
+	if _rng.randf() < float(table["rate"]):
+		var groups: Array[PackedStringArray] = table["groups"]
 		var group: Array[String] = []
-		for i in _rng.randi_range(1, MAX_RANDOM_GROUP):
-			group.append(map.encounters[_rng.randi_range(0, map.encounters.size() - 1)])
+		group.assign(groups[_rng.randi_range(0, groups.size() - 1)])
+		_steps_since_encounter = 0
 		_start_fight(group, "random", "")
 
 

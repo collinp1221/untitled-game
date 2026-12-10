@@ -39,6 +39,7 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 
 - 2026-12-09: Project set up (M0).
 - 2026-12-09: Core loop and pillars agreed (D-008 to D-014).
+- 2026-12-10: Overworld random encounters by zone and terrain, roads safe (D-054).
 - 2026-12-10: Physical/magic split: MATK and MDEF, magic attacks use them (D-053).
 - 2026-12-10: Crit Damage stat (+100% base, D-052); physical/magic split agreed as direction.
 - 2026-12-10: Fights: ±25% damage, 1% crits, defeat screen shows HP left and best try (D-051).

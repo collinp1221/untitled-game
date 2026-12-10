@@ -2,8 +2,10 @@
 name = Greyfang Cave
 ground = :
 fog = true
-encounter_rate = 0.08
-encounters = bat, slime, ember_bat
+
+[encounters]
+; Random encounters everywhere in the cave (D-054).
+* * 0.08 = bat | slime | ember_bat | bat+bat | bat+slime | ember_bat+bat | bat+slime+ember_bat
 
 [markers]
 @ = spawn

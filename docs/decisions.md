@@ -297,3 +297,13 @@ The user chose to build D-052's split now rather than with the magic area. New s
 and MDEF (placeholder names); MAGIC attacks use them instead of ATK/DEF, and still can't be
 dodged. Elements stay independent of physical/magic. The hero starts with MATK 0 and
 MDEF 5. The sample's Ember Breath and Quake became NATURAL attacks, so no enemy casts yet.
+
+### D-054: Overworld random encounters, per zone and terrain (2026-12-10)
+User's call; replaces D-026's "overworld: visible enemies". The overworld has random
+encounters: somewhat infrequent so they aren't annoying, frequent enough to farm. Areas
+have separate encounter tables per tile type: two forests can differ, and a forest and
+the plains next to it can differ while sharing enemies.
+Built as: an optional `[zones]` grid on a map plus `[encounters]` lines
+(`<zone> <terrain> [rate] = groups`); roads have none; 6 grace steps after a fight or map
+change (placeholder). The sample overworld lost its plain visible enemies; the elite
+wolves and the Stone Warden stay fixed. The cave uses the same format.

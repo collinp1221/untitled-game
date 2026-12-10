@@ -27,10 +27,16 @@ fights. See [../core-loop.md](../core-loop.md).
 ## Details (approved, D-026)
 
 ### Where each encounter type is used
-- **Overworld:** visible enemies. You can see danger and choose to fight it. Strong
-  ones guard treasure and paths.
-- **Dungeons and wild zones** (deep forest, caves): random encounters, which
+- **Overworld: random encounters (D-054, replaces visible enemies here).** Somewhat
+  infrequent so walking isn't annoying, but frequent enough to farm. Each area of the map
+  (a zone) has its own encounter table per terrain type, so two forests can differ and a
+  forest can differ from the plains next to it (they can share enemies). Roads are safe.
+  Strong visible enemies (elites) still guard treasure and paths.
+- **Dungeons and wild zones** (deep forest, caves): random encounters too, which
   bring the classic "push deeper" tension. Each area has a danger level that sets enemy strength.
+- **Pacing (placeholder):** after a fight or on entering a map, 6 grace steps with no
+  encounters; then each step rolls the table's rate (5% grass, 8% forest on the sample
+  overworld). Measured: about one fight per 24 steps on grass, per 20 in woods.
 - **Bosses and guardians:** always visible, fixed fights. Beating them opens paths
   and gives a training XP multiplier (guardians, D-047).
 
@@ -78,8 +84,17 @@ Maps are `game/data/maps/<id>.map`. The overworld is `overworld`, and the hero s
 name = Greyfang Cave
 ground = :              ; terrain under marker tiles
 fog = true              ; unexplored tiles stay dark
-encounter_rate = 0.08   ; random-encounter chance per step
-encounters = bat, slime
+encounter_rate = 0.05   ; default chance per step for encounter lines without a rate
+
+[encounters]            ; <zone> <terrain> [rate] = <group> | <group> | ...
+a . = slime | slime+bat ; a group is enemy ids joined by +
+a " 0.08 = wolf         ; forest tiles in zone a, 8% per step
+* * = bat               ; * = any zone / any terrain
+
+[zones]                 ; optional, same size as [grid]: zone letter per tile, - = none
+-aaaaa-
+-aaabb-
+---b---
 
 [markers]
 @ = spawn
@@ -111,6 +126,11 @@ S = shrine swordplay 5 hidden
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `npc` / `sign` | free text | Bump to read |
 
+- **Random encounters (D-054):** a tile's zone (from `[zones]`, `-` if none or no section)
+  and terrain pick the most specific `[encounters]` line: zone+terrain, then zone+`*`,
+  then `*`+terrain, then `*`+`*`. No matching line means no encounters (e.g. roads). A hit
+  picks one group from the line at random (repeat a group to make it more likely). A road
+  (`=`) can't be named in a line because `=` separates the groups; leave roads safe or use `*`.
 - Add `hidden` at the end of any marker to make it invisible until the hero searches (F) next to it.
 - Comments outside `[grid]` start with `;`. `tests/data/test_game_data.gd` checks
   that every map parses, every door target exists, and every shrine or trainer
@@ -118,6 +138,5 @@ S = shrine swordplay 5 hidden
 
 ## Open questions
 
-- Does the overworld have its own random encounters at all, or none?
 - What happens on defeat (back to the last inn, lose something)?
 - Day/night, weather, or other world state? (Probably later.)

@@ -27,8 +27,9 @@ $.h....
 const MAP_B := """[map]
 name = B
 ground = .
-encounter_rate = 1.0
-encounters = bat
+
+[encounters]
+* * 1.0 = bat | bat+slime
 
 [markers]
 @ = spawn
@@ -106,18 +107,70 @@ func test_doors_move_between_maps() -> void:
 
 func test_random_encounter_and_fight_blocks_movement() -> void:
 	var ex := _explorer()
-	ex._enter_map("b", Vector2i(2, 0), "@")
-	ex.try_move(Vector2i.DOWN)  # encounter_rate 1.0
+	ex._enter_map("b", Vector2i(2, 1), "@")
+	# Rate 1.0, but the first steps on a map are grace steps.
+	for i in Explorer.ENCOUNTER_GRACE_STEPS:
+		ex.try_move(Vector2i.RIGHT if i % 2 == 0 else Vector2i.LEFT)
+	assert_eq(_fights.size(), 0, "no encounters during the grace steps")
+	ex.try_move(Vector2i.LEFT)
 	assert_eq(_fights.size(), 1)
 	assert_eq(_fights[0]["enemy"], "bat")
-	var size: int = (_fights[0]["enemies"] as Array).size()
-	assert_true(size >= 1 and size <= Explorer.MAX_RANDOM_GROUP)
+	assert_eq(_fights[0]["kind"], "random")
+	assert_true((_fights[0]["enemies"] as Array) in [["bat"], ["bat", "slime"]], "a group from the table")
 	assert_true(ex.is_fighting())
 	var pos := ex.world.pos
 	ex.try_move(Vector2i.RIGHT)
 	assert_eq(ex.world.pos, pos, "no moving mid-fight")
 	ex.resolve_fight(true)
 	assert_false(ex.is_fighting())
+
+
+const ZONED := """[map]
+ground = .
+encounter_rate = 0.05
+
+[encounters]
+a . = slime
+a \" 0.1 = wolf | bat+bat
+b * = bat
+* * 0.2 = ember_bat
+
+[zones]
+aab-
+aab-
+
+[grid]
+.\".=
+.\"..
+"""
+
+
+func test_encounter_tables_by_zone_and_terrain() -> void:
+	var m := MapData.parse("z", ZONED)
+	assert_eq(m.errors.size(), 0, ", ".join(m.errors))
+	var grass := m.encounter_at(Vector2i(0, 0))
+	assert_almost_eq(float(grass["rate"]), 0.05, 0.0001, "default rate")
+	assert_eq((grass["groups"] as Array).size(), 1)
+	var forest := m.encounter_at(Vector2i(1, 0))
+	assert_almost_eq(float(forest["rate"]), 0.1)
+	assert_eq(forest["groups"][1], PackedStringArray(["bat", "bat"]))
+	assert_eq(m.encounter_at(Vector2i(2, 1))["groups"][0], PackedStringArray(["bat"]), "zone b, any terrain")
+	assert_almost_eq(float(m.encounter_at(Vector2i(3, 1))["rate"]), 0.2, 0.0001, "no zone: the * * line")
+	assert_eq(m.zone_at(Vector2i(3, 0)), "-")
+	assert_true("ember_bat" in m.encounter_enemy_ids())
+
+
+func test_no_table_means_no_encounters() -> void:
+	var m := MapData.parse("z", ZONED.replace("\r", "").replace("* * 0.2 = ember_bat\n", ""))
+	assert_true(m.encounter_at(Vector2i(3, 0)).is_empty(), "the road in no zone is safe")
+
+
+func test_bad_encounter_lines_are_errors() -> void:
+	for bad: String in ["q . = slime", "a x = slime", "a . zz = slime", "a . ="]:
+		var m := MapData.parse("z", ZONED.replace("\r", "").replace("b * = bat", bad))
+		assert_true(m.errors.size() > 0, "should reject '%s'" % bad)
+	var short := MapData.parse("z", ZONED.replace("\r", "").replace("aab-\naab-", "aab-"))
+	assert_true(short.errors.size() > 0, "zones must match the grid")
 
 
 # --- interactions --------------------------------------------------------------

@@ -124,7 +124,7 @@ func test_map_markers_reference_real_things() -> void:
 func test_map_encounters_exist() -> void:
 	var maps := _all_maps()
 	for id: String in maps:
-		for enemy_id: String in maps[id].encounters:
+		for enemy_id: String in maps[id].encounter_enemy_ids():
 			assert_true(EnemyDef.load_by_id(StringName(enemy_id)) != null, "%s: unknown encounter '%s'" % [id, enemy_id])
 
 
