@@ -8,7 +8,8 @@ exploration (overworld, town, cave) and combat (speed timeline, Focus, learn by 
 Save/load exists (3 slots, world map only). Items and gear exist in rough form (shop, smith, drops, upgrades).
 Two training minigames exist (Strike Calls, Swinging Sandbags), skills use big numbers with a
 soft cap (D-047), and result screens animate XP gains (D-048). The status screen breaks every
-stat down by source (D-049), which completes M1. Next: the user picks the next step.
+stat down by source (D-049), which completes M1. The current maps (overworld, town, cave) are a
+sample to be replaced by newly designed areas (user, 2026-12-10). Next: the user picks the next step.
 
 ## Milestones
 
@@ -38,6 +39,7 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 
 - 2026-12-09: Project set up (M0).
 - 2026-12-09: Core loop and pillars agreed (D-008 to D-014).
+- 2026-12-10: Balance check after D-047: pacing measured, balance script added (`design/balance.md`).
 - 2026-12-10: Status screen: per-source stat and skill breakdowns; M1 done (D-049).
 - 2026-12-10: Result screens: XP bars fill level by level after training and combat (D-048).
 - 2026-12-10: Skills: big numbers, no caps, soft cap with XP multipliers from guardians and shrines, 60% dodge/parry ceiling (D-047).

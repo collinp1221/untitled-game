@@ -26,6 +26,7 @@ the winget install folder) and forwards all arguments.
 ./tools/godot.ps1 --path game -e                 # open the editor
 ./tools/godot.ps1 --headless --path game --quit-after 30   # smoke-test the main scene for script errors
 ./tools/godot.ps1 --path game res://scenes/minigames/strike_calls/strike_calls.tscn   # run one scene directly
+./tools/godot.ps1 --headless --path game --script res://tools/balance_sim.gd   # balance report (args in the script)
 ```
 
 **Seeing what a scene looks like (for Claude):** record frames with Movie Maker and
@@ -52,6 +53,7 @@ docs/                design and project docs (see docs/CLAUDE.md)
   design/vision.md     pitch, pillars, tone
   design/core-loop.md  how Training / Exploration / Combat feed each other
   design/systems/      one doc per game system + index
+  design/balance.md    measured pacing to design areas against
   roadmap.md           milestones and current focus
   decisions.md         decision log (why things are the way they are)
   open-questions.md    undecided design/tech questions

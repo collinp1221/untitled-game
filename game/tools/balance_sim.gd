@@ -1,0 +1,109 @@
+extends SceneTree
+## Balance report, run headless (see CLAUDE.md): XP per training run, skill levels per
+## amount of XP, and fight win rates of hero builds against enemy groups. Use it when
+## designing an area: pick the builds a player should have there and check the fights.
+##
+## Args (all optional):
+##   --builds=1/0/0/0,3/120/60/0     hero level / Swordplay / Footwork / Parry, comma-separated
+##   --groups=wolf+wolf,stone_warden enemy ids joined by +, comma-separated
+##   --seeds=200                     fights per build and group (seeded, so repeatable)
+##   --no-training                   skip the training part
+
+const HERO := "res://data/hero/starting_hero.tres"
+const DEFAULT_BUILDS := "1/0/0/0,2/60/40/0,3/120/60/0,4/200/100/0,5/300/200/0"
+const DEFAULT_GROUPS := "slime,wolf,wolf+wolf,bat+slime,ember_bat+bat,stone_warden"
+
+
+func _init() -> void:
+	var args := {}
+	for a: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+		if a.begins_with("--") and a.contains("="):
+			args[a.get_slice("=", 0).trim_prefix("--")] = a.get_slice("=", 1)
+		elif a.begins_with("--"):
+			args[a.trim_prefix("--")] = ""
+	if not args.has("no-training"):
+		_training()
+	_fights(String(args.get("builds", DEFAULT_BUILDS)), String(args.get("groups", DEFAULT_GROUPS)),
+		int(args.get("seeds", "200")))
+	quit()
+
+
+# --- training -------------------------------------------------------------------
+
+func _training() -> void:
+	print("== Training: a perfect bot, run ended when it reaches tier T (real players score less)")
+	for t in [3, 5, 7, 9]:
+		var sc := StrikeCallsGame.new(load("res://data/minigames/strike_calls.tres") as StrikeCallsTuning, 7)
+		var a := 0.0
+		while sc.run.tier < t and a < 3600.0:
+			for c: StrikeCall in sc.pending_calls():
+				if not c.is_feint and a >= c.time:
+					sc.press(c.zone, c.time)
+			sc.update(a)
+			a += 0.01
+		var sb := SandbagsGame.new(load("res://data/minigames/swinging_sandbags.tres") as SandbagsTuning, 7)
+		var b := 0.0
+		while sb.run.tier < t and b < 3600.0:
+			sb.autoplay_step(b)
+			sb.update(b)
+			b += 0.01
+		print("  tier %d   Strike Calls %3ds  %4d XP    Swinging Sandbags %3ds  %4d XP" % [
+			t, int(a), int(sc.run.get_xp()), int(b), int(sb.run.get_xp())])
+	print("== Skill levels from XP (Swordplay's curve, no multipliers)")
+	var def := load("res://data/skills/swordplay.tres") as SkillDef
+	for start in [0, 50, 100, 200, 300, 400, 600]:
+		var row := "  from Lv %3d:" % start
+		for xp in [100.0, 300.0, 1000.0]:
+			var s := Skill.new(def)
+			s.level = start
+			s.add_xp(xp)
+			row += "   +%4d XP -> Lv %3d" % [int(xp), s.level]
+		print(row)
+
+
+# --- fights ---------------------------------------------------------------------
+
+func _fights(builds: String, groups: String, seeds: int) -> void:
+	print("== Fights: auto battle (no Focus, no items), %d seeds. win%% (HP left when won)" % seeds)
+	for build: String in builds.split(",", false):
+		var b := build.split("/")
+		var cfg: Array[int] = []
+		for i in 4:
+			cfg.append(int(b[i]) if i < b.size() else 0)
+		var h := _hero(cfg)
+		print("Hero Lv %d, Swordplay %d, Footwork %d, Parry %d:  ATK %s  DEF %s  SPD %s  HP %d  Dodge %s" % [
+			cfg[0], cfg[1], cfg[2], cfg[3], StatFormat.num(h.stats.get_value(&"atk")),
+			StatFormat.num(h.stats.get_value(&"def")), StatFormat.num(h.stats.get_value(&"spd")),
+			int(h.max_hp()), StatFormat.value(&"dodge_chance", h.stats.get_value(&"dodge_chance"))])
+		for group: String in groups.split(",", false):
+			var defs: Array[EnemyDef] = []
+			for id: String in group.split("+", false):
+				var d := EnemyDef.load_by_id(StringName(id))
+				if d == null:
+					push_error("Unknown enemy: %s" % id)
+					continue
+				defs.append(d)
+			var wins := 0
+			var hp_left := 0.0
+			for i in seeds:
+				var hero := _hero(cfg)
+				var battle := Battle.new(hero, defs, i + 1)
+				battle.run_to_end()
+				if battle.won():
+					wins += 1
+					hp_left += hero.hp / hero.max_hp()
+			print("    %-24s %3d%%  (%d%%)" % [group, 100 * wins / seeds, int(100 * hp_left / maxf(wins, 1))])
+
+
+func _hero(cfg: Array[int]) -> Hero:
+	var h: Hero = (load(HERO) as HeroDef).create_hero()
+	var skills: Array[StringName] = [&"swordplay", &"footwork", &"parry"]
+	for i in skills.size():
+		var s := h.get_skill(skills[i])
+		if s:
+			s.restore(cfg[i + 1], 0.0, true)
+			s.apply_to(h)
+	h.level = maxi(cfg[0], 1)
+	h.apply_level()
+	h.heal_full()
+	return h

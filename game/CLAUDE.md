@@ -13,6 +13,7 @@ systems/<name>/  pure game logic: RefCounted classes, no Nodes, no scene access
 scenes/<name>/   scenes + their scripts (presentation and input only)
 data/            content as .tres Resources (items, enemies, tuning)
 assets/          art/audio (imported by Godot)
+tools/           dev-only scripts run headless (balance_sim.gd), not part of the game
 tests/           test runner + tests, mirroring source paths (tests/systems/test_stat.gd)
 ```
 

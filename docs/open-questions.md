@@ -20,6 +20,10 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   unlocks something specific. What they unlock, and which levels count (round numbers?
   per-skill milestones?), is undecided. Ties in with milestones already in the data
   (Cleave/Riposte at 200) and with "levels past a stat ceiling" above (idea (b)).
+- **Fight variance:** auto battles are close to pure stat checks: win rates jump from 0%
+  to 100% over a small change in build (`design/balance.md`). Keep it (clear gates), or
+  add variance (wider damage rolls, crits, bigger early dodge) so near-ready fights are
+  sometimes winnable?
 - **Item tuning:** prices, drop rates, upgrade cost curve and gear numbers are placeholders.
 - **Combat tuning:** every number in `data/enemies/`, the damage formula, Focus gain and learning chances are placeholders. Revisit after playtesting.
 - **Skill numbers tuning (D-047):** XP curve (5 XP, +1% per level), per-level effects,
