@@ -24,7 +24,8 @@ One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
 
 ```
 { version, saved_at, summary: {level, map_id, gold},
-  hero:  {hp, level, combat_xp, skills: {<id>: {level, xp, cap, discovered}}},
+  hero:  {hp, level, combat_xp, skills: {<id>: {level, xp, cap, discovered}},
+         inventory: {stacks: {<id>: n}, gear: [{id, upgrade, slot}]}},
   world: {map_id, pos, flags[], gold, inn_map_id, inn_pos, explored: {<map>: base64}} }
 ```
 
@@ -34,6 +35,7 @@ One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
 - Skills in a save that no longer exist are skipped. New skills keep their defaults.
 - Writes go to a `.tmp` file first, which is then renamed over the slot, so a crash mid-save can't destroy the old save.
 - `version` is checked. Newer versions are refused. `SaveStore._migrate` is where format upgrades go.
+  Version history: 1 = hero + world. 2 = adds `hero.inventory`. Version 1 saves load with the starting gear.
 
 ## Interactions
 

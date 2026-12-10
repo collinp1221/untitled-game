@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_k7d6p"]
 [ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_jsau6"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_t0g2o"]
 
 [sub_resource type="Resource" id="Resource_t0g2o"]
 script = ExtResource("1_k7d6p")
@@ -14,6 +15,16 @@ type = 2
 element = &"fire"
 power = 1.2
 
+[sub_resource type="Resource" id="Resource_ywnxt"]
+script = ExtResource("2_t0g2o")
+item_id = &"ember_scale"
+chance = 0.4
+
+[sub_resource type="Resource" id="Resource_8snvf"]
+script = ExtResource("2_t0g2o")
+item_id = &"bat_wing"
+chance = 0.3
+
 [resource]
 script = ExtResource("2_jsau6")
 id = &"ember_bat"
@@ -21,9 +32,11 @@ display_name = "Ember Bat"
 stats = Dictionary[StringName, float]({
 &"atk": 7.0,
 &"def": 2.0,
+&"fire_resist": 1.0,
 &"hp": 22.0,
 &"spd": 12.0
 })
 attacks = Array[ExtResource("1_k7d6p")]([SubResource("Resource_t0g2o"), SubResource("Resource_i6m58")])
 gold_min = 2
 gold_max = 6
+drops = Array[ExtResource("2_t0g2o")]([SubResource("Resource_ywnxt"), SubResource("Resource_8snvf")])

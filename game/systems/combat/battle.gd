@@ -12,13 +12,15 @@ const MAX_FOCUS := 3  # TODO(tuning)
 const HERO := -1
 ## A hit taking this share of max HP counts as an ordinary (1.0) learning moment.
 const ORDINARY_HIT := 0.1  # TODO(tuning)
+## Focus spent to use a consumable in battle (D-037).
+const ITEM_FOCUS_COST := 1  # TODO(tuning)
 
 var hero: Hero
 var hero_unit: Combatant
 var enemies: Array[Combatant] = []
 var focus: int = 0
 var turn_count: int = 0
-## Filled in when the battle is won: {xp: float, gold: int, levels: int}
+## Filled in when the battle is won: {xp: float, gold: int, levels: int, items: {name: count}}
 var rewards: Dictionary = {}
 
 var _rng := RandomNumberGenerator.new()
@@ -126,6 +128,28 @@ func use_focus(ability_id: StringName) -> Array[Dictionary]:
 	return events
 
 
+func can_use_item(item_id: StringName) -> bool:
+	return not _over and focus >= ITEM_FOCUS_COST and hero.inventory.count(item_id) > 0
+
+
+## Spends Focus to use a consumable right now, outside the timeline (D-037).
+func use_item(item_id: StringName) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	if not can_use_item(item_id):
+		return events
+	hero.hp = hero_unit.hp
+	var healed := hero.inventory.use(item_id, hero)
+	if healed < 0.0:
+		return events
+	focus -= ITEM_FOCUS_COST
+	hero_unit.hp = hero.hp
+	var def := ItemDef.load_by_id(item_id)
+	var e := _event("item", "Focus! Hero uses a %s and recovers %d HP." % [def.display_name, int(healed)], HERO)
+	e["heal"] = healed
+	events.append(e)
+	return events
+
+
 ## Steps until the fight ends (full auto). Returns all events.
 func run_to_end(max_turns: int = 2000) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
@@ -155,8 +179,11 @@ func _hero_act(ability: AbilityDef) -> Array[Dictionary]:
 			targets.append(weakest)
 	if ability.id != &"attack":
 		events.append(_event("ability", "Hero uses %s!" % ability.display_name, HERO))
+	var weapon := hero.inventory.weapon()
+	var type := weapon.def.attack_type if weapon else AttackDef.Type.NATURAL
+	var element := weapon.def.element if weapon else &""
 	for t: Combatant in targets:
-		events.append_array(_hit(hero_unit, t, ability.power, ability.attack_type, &"", ability.display_name))
+		events.append_array(_hit(hero_unit, t, ability.power, type, element, ability.display_name))
 	return events
 
 
@@ -186,9 +213,20 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 			events.append_array(_learn("parried", element, 1.0))
 			if hero.traits.has(&"riposte") and attacker.is_alive():
 				events.append(_event("riposte", "Riposte!", HERO))
-				events.append_array(_hit(hero_unit, attacker, 1.0, AttackDef.Type.WEAPON, &"", "riposte"))
+				var w := hero.inventory.weapon()
+				events.append_array(_hit(hero_unit, attacker, 1.0, AttackDef.Type.WEAPON,
+					w.def.element if w else &"", "riposte"))
 		return events
 	var damage := _damage(attacker, target, power, element)
+	if damage < 0.0:
+		# Resistance above 100%: the element heals instead (D-038).
+		var healed := minf(-damage, target.max_hp() - target.hp)
+		target.hp += healed
+		var absorb := _event("absorb", "%s absorbs %s's %s and recovers %d HP!" % [
+			target.display_name, attacker.display_name, element, int(healed)], ti)
+		absorb["heal"] = healed
+		events.append(absorb)
+		return events
 	target.hp = maxf(target.hp - damage, 0.0)
 	var hit_text := "%s hits %s for %d." % [what, target.display_name, int(damage)]
 	if not element.is_empty():
@@ -210,15 +248,19 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 
 ## Ratio damage: ATK × power × ATK/(ATK+DEF) × ±10%, then × (1 − resist) for elements.
 ## Works the same at any scale (Disgaea-style numbers). TODO(tuning)
+## resist < 0 = weakness (more damage), 1 = immune, > 1 = absorbs: returns a negative
+## number, the HP the target heals (D-038).
 func _damage(attacker: Combatant, target: Combatant, power: float, element: StringName) -> float:
 	var atk := attacker.stat(&"atk")
 	var def := target.stat(&"def")
 	var dmg := atk * power * atk / maxf(atk + def, 0.001) * _rng.randf_range(0.9, 1.1)
 	var resist := 0.0
 	if not element.is_empty():
-		resist = minf(target.stat(StringName("%s_resist" % element)), 1.0)
+		resist = target.stat(StringName("%s_resist" % element))
 		dmg *= 1.0 - resist
-	if resist >= 1.0:
+	if resist > 1.0:
+		return -maxf(roundf(-dmg), 1.0)
+	if resist == 1.0:
 		return 0.0
 	return maxf(roundf(dmg), 1.0)
 
@@ -249,8 +291,20 @@ func _give_rewards() -> Array[Dictionary]:
 		enemy_hp += e.max_hp()
 	var levels := hero.add_combat_xp(xp)
 	hero_unit.hp = hero.hp  # leveling up raises current HP too
-	rewards = {"xp": xp, "gold": gold, "levels": levels}
+	var items: Dictionary[String, int] = {}
+	for e: Combatant in enemies:
+		for drop: DropDef in e.enemy_def.drops:
+			var def := ItemDef.load_by_id(drop.item_id)
+			if def and _rng.randf() < drop.chance:
+				hero.inventory.add(def, drop.count)
+				items[def.display_name] = items.get(def.display_name, 0) + drop.count
+	rewards = {"xp": xp, "gold": gold, "levels": levels, "items": items}
 	events.append(_event("victory", "Victory! +%d XP, +%d gold." % [int(xp), gold], HERO))
+	if not items.is_empty():
+		var parts: PackedStringArray = []
+		for item_name: String in items:
+			parts.append("%s ×%d" % [item_name, items[item_name]] if items[item_name] > 1 else item_name)
+		events.append(_event("loot", "Found: %s." % ", ".join(parts), HERO))
 	if levels > 0:
 		events.append(_event("level_up", "Hero reached level %d!" % hero.level, HERO))
 	var fight_size := clampf(enemy_hp / maxf(hero.max_hp(), 1.0), 0.5, 3.0)  # TODO(tuning)

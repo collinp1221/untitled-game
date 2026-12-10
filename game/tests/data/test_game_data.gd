@@ -99,7 +99,14 @@ func test_map_markers_reference_real_things() -> void:
 						assert_true(EnemyDef.load_by_id(StringName(enemy_id)) != null, "%s: unknown enemy '%s'" % [where, enemy_id])
 				"guardian":
 					assert_true(EnemyDef.load_by_id(StringName(mk.arg(0))) != null, "%s: unknown enemy" % where)
-				"spawn", "chest", "npc", "sign", "inn":
+				"chest":
+					if mk.arg(0) == "item":
+						assert_true(ItemDef.load_by_id(StringName(mk.arg(1))) != null, "%s: unknown item '%s'" % [where, mk.arg(1)])
+					else:
+						assert_eq(mk.arg(0), "gold", "%s: chest is 'gold <n>' or 'item <id> [n]'" % where)
+				"shop":
+					assert_true(ShopDef.load_by_id(StringName(mk.arg(0))) != null, "%s: unknown shop" % where)
+				"spawn", "npc", "sign", "inn", "smith":
 					pass
 				_:
 					assert_true(false, "%s: unknown marker kind" % where)
@@ -149,6 +156,50 @@ func test_combat_skills_have_valid_triggers() -> void:
 			assert_eq(def.xp_triggers.size(), 0, "%s: training skills get no combat XP (D-030)" % def.id)
 		for t: XpTrigger in def.xp_triggers:
 			assert_true(t.event in XpTrigger.EVENTS, "%s: unknown event %s" % [def.id, t.event])
+
+
+func test_items_are_valid() -> void:
+	var files := DirAccess.get_files_at(ItemDef.DIR)
+	assert_true(files.size() > 0, "no items")
+	var stats := _hero_def().base_stats
+	for file: String in files:
+		if not file.ends_with(".tres"):
+			continue
+		var it := load(ItemDef.DIR.path_join(file)) as ItemDef
+		assert_true(it != null, "%s failed to load" % file)
+		if it == null:
+			continue
+		assert_eq(String(it.id), file.get_basename(), "%s: id must match the file name" % file)
+		assert_true(it.value >= 0, "%s: negative value" % it.id)
+		if it.is_gear():
+			assert_true(it.effects.size() > 0, "%s: gear with no effects" % it.id)
+			if it.upgrade_material != &"":
+				assert_true(ItemDef.load_by_id(it.upgrade_material) != null, "%s: unknown upgrade material" % it.id)
+		else:
+			assert_eq(it.effects.size(), 0, "%s: only gear has effects" % it.id)
+		if it.kind == ItemDef.Kind.CONSUMABLE:
+			assert_true(it.heal > 0.0, "%s: consumable does nothing" % it.id)
+		for effect: SkillEffect in it.effects:
+			assert_eq(effect.min_level, 0, "%s: gear effects need min_level 0 to work at +0" % it.id)
+			var grant := effect as StatGrant
+			if grant:
+				assert_true(stats.has(grant.stat), "%s: unknown stat %s" % [it.id, grant.stat])
+
+
+func test_drops_shops_recipes_reference_items() -> void:
+	for file: String in DirAccess.get_files_at(EnemyDef.DIR):
+		if file.ends_with(".tres"):
+			var e := load(EnemyDef.DIR.path_join(file)) as EnemyDef
+			for d: DropDef in e.drops:
+				assert_true(ItemDef.load_by_id(d.item_id) != null, "%s drops unknown %s" % [e.id, d.item_id])
+	for file: String in DirAccess.get_files_at(ShopDef.DIR):
+		if file.ends_with(".tres"):
+			var shop := load(ShopDef.DIR.path_join(file)) as ShopDef
+			assert_true(shop.stock.size() > 0, "%s: empty shop" % shop.id)
+	for r: RecipeDef in RecipeDef.load_all():
+		assert_true(r.output != null, "%s: no output" % r.id)
+		for id: StringName in r.inputs:
+			assert_true(ItemDef.load_by_id(id) != null, "%s: unknown input %s" % [r.id, id])
 
 
 func test_starter_parry_unlocks_trait_at_level_one() -> void:

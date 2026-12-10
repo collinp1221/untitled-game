@@ -12,6 +12,8 @@ signal message(text: String)
 ## key: String, cap_bonus: int}
 signal fight_started(fight: Dictionary)
 signal minigame_requested(minigame_id: String)
+## A town service: kind "shop" (arg = shop id) or "smith" (arg unused).
+signal service_requested(kind: String, arg: String)
 
 const MAPS_DIR := "res://data/maps"
 const REVEAL_RADIUS := 4.5  # TODO(tuning)
@@ -155,6 +157,10 @@ func _interact(m: MapMarker) -> void:
 			message.emit(m.text())
 		"trainer":
 			minigame_requested.emit(m.arg(0))
+		"shop":
+			service_requested.emit("shop", m.arg(0))
+		"smith":
+			service_requested.emit("smith", "")
 		"inn":
 			hero.heal_full()
 			world.inn_map_id = map.id
@@ -176,9 +182,16 @@ func _open_chest(m: MapMarker) -> void:
 			var amount := m.arg(1, "0").to_int()
 			world.gold += amount
 			message.emit("You open the chest: %d gold!" % amount)
+		"item":
+			var def := ItemDef.load_by_id(StringName(m.arg(1)))
+			var amount := maxi(m.arg(2, "1").to_int(), 1)
+			if def == null:
+				message.emit("The chest holds something strange (%s)." % m.arg(1))
+				return
+			hero.inventory.add(def, amount)
+			message.emit("You open the chest: %s%s!" % [def.display_name, " ×%d" % amount if amount > 1 else ""])
 		_:
-			# Items don't exist yet. Name the reward so the map can be authored now.
-			message.emit("You open the chest: %s! (Items aren't built yet.)" % " ".join(m.args).capitalize())
+			message.emit("The chest is empty (unknown contents: %s)." % " ".join(m.args))
 
 
 func _use_shrine(m: MapMarker) -> void:

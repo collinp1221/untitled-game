@@ -102,9 +102,11 @@ S = shrine swordplay 5 hidden
 | `door` | `<map> [<symbol>]` | Step on it to go to that map, arriving on `<symbol>` |
 | `enemy` | `<enemy id> [<enemy id>...]` | Visible. Bump to fight that group. Gone once beaten |
 | `guardian` | `<id> <cap bonus>` | Like enemy. Beating it raises all skill caps by the bonus |
-| `chest` | `gold <n>` or an item name | Bump to open once |
+| `chest` | `gold <n>` or `item <item id> [<count>]` | Bump to open once |
 | `shrine` | `<skill> <bonus>` | Bump once to raise that skill's cap |
 | `trainer` | `<minigame id>` | Bump to open the minigame |
+| `shop` | `<shop id>` | Bump to open that shop (`data/shops/`) |
+| `smith` | none | Bump to craft and upgrade |
 | `inn` | none | Rest: full HP, and the hero wakes here after a defeat |
 | `npc` / `sign` | free text | Bump to read |
 

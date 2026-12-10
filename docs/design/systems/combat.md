@@ -111,7 +111,8 @@ Resistances are stats (`fire_resist`, …) fed by skills and gear through the mo
 ```
 damage × (1 − resist)        # resist 0.3 = 30% less fire damage
 ```
-Over the top (later): resist above 100% **absorbs** the element and heals you (Disgaea spirit).
+Resist below 0 is a weakness (more damage). Resist above 100% **absorbs** the element and heals,
+for the hero and enemies alike, and must be very rare (D-038, see `items.md`).
 
 ### HP and defeat
 - **HP carries over between fights.** Inns restore it, which gives towns and inns a purpose.

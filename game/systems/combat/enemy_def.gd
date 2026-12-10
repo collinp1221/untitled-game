@@ -14,6 +14,8 @@ const REQUIRED_STATS: Array[StringName] = [&"hp", &"atk", &"def", &"spd"]
 @export var xp: float = 10.0
 @export var gold_min: int = 0
 @export var gold_max: int = 0
+## Rolled on victory, each independently (D-035).
+@export var drops: Array[DropDef] = []
 
 
 static func load_by_id(p_id: StringName) -> EnemyDef:

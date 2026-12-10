@@ -2,10 +2,21 @@
 
 [ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_rgm1u"]
 [ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_c2i3q"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_hbrlh"]
 
 [sub_resource type="Resource" id="Resource_hbrlh"]
 script = ExtResource("1_rgm1u")
 display_name = "Bite"
+
+[sub_resource type="Resource" id="Resource_iaieg"]
+script = ExtResource("2_hbrlh")
+item_id = &"wolf_pelt"
+chance = 0.6
+
+[sub_resource type="Resource" id="Resource_eksmc"]
+script = ExtResource("2_hbrlh")
+item_id = &"potion"
+chance = 0.1
 
 [resource]
 script = ExtResource("2_c2i3q")
@@ -21,3 +32,4 @@ attacks = Array[ExtResource("1_rgm1u")]([SubResource("Resource_hbrlh")])
 xp = 14.0
 gold_min = 3
 gold_max = 8
+drops = Array[ExtResource("2_hbrlh")]([SubResource("Resource_iaieg"), SubResource("Resource_eksmc")])

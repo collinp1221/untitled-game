@@ -42,6 +42,7 @@ func _ready() -> void:
 	_explorer.message.connect(_on_message)
 	_explorer.fight_started.connect(_on_fight_started)
 	_explorer.minigame_requested.connect(_on_minigame_requested)
+	_explorer.service_requested.connect(_on_service_requested)
 	_explorer.map_changed.connect(_on_map_changed)
 	_log = Game.exploration_log
 	if not _autowalk_read:
@@ -93,6 +94,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_step_timer = 0.0  # respond immediately to a fresh press
 	elif key.keycode == KEY_F:
 		_explorer.search()
+	elif key.keycode == KEY_I:
+		get_tree().change_scene_to_file(Game.INVENTORY_SCENE)
 	elif key.keycode == KEY_TAB or key.keycode == KEY_ESCAPE:
 		get_tree().change_scene_to_file(STATUS_SCENE)
 
@@ -115,6 +118,11 @@ func _on_map_changed(map: MapData) -> void:
 func _on_fight_started(fight: Dictionary) -> void:
 	Game.pending_fight = fight
 	get_tree().change_scene_to_file.call_deferred(BATTLE_SCENE)
+
+
+func _on_service_requested(kind: String, arg: String) -> void:
+	Game.trade = {"kind": kind, "arg": arg}
+	get_tree().change_scene_to_file.call_deferred(Game.TRADE_SCENE)
 
 
 func _on_minigame_requested(minigame_id: String) -> void:
@@ -183,10 +191,11 @@ func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
 			color = Color(0.55, 0.05, 0.1)
 			draw_rect(rect.grow(-1), color)
 			label = "G"
-		"npc", "trainer", "inn":
-			color = {"npc": Color(0.3, 0.5, 0.9), "trainer": Color(0.95, 0.75, 0.15), "inn": Color(0.6, 0.35, 0.75)}[m.kind]
+		"npc", "trainer", "inn", "shop", "smith":
+			color = {"npc": Color(0.3, 0.5, 0.9), "trainer": Color(0.95, 0.75, 0.15), "inn": Color(0.6, 0.35, 0.75),
+				"shop": Color(0.25, 0.65, 0.35), "smith": Color(0.5, 0.5, 0.6)}[m.kind]
 			draw_circle(c, TILE * 0.38, color)
-			label = {"npc": "?", "trainer": "!", "inn": "Z"}[m.kind]
+			label = {"npc": "?", "trainer": "!", "inn": "Z", "shop": "$", "smith": "H"}[m.kind]
 		"chest":
 			color = Color(0.5, 0.45, 0.4) if _explorer.is_opened(m) else Color(0.95, 0.8, 0.2)
 			draw_rect(Rect2(c - Vector2(11, 8), Vector2(22, 16)), color)
@@ -210,7 +219,7 @@ func _draw_hud(font: Font, map: MapData) -> void:
 	var hero := Game.hero
 	draw_string(font, Vector2(16, 27), "%s    Lv %d    HP %d/%d    Gold %d" % [
 		map.display_name, hero.level, ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-	draw_string(font, Vector2(size.x - 470, 27), "Move: WASD/arrows   F: search   Tab: status",
+	draw_string(font, Vector2(size.x - 540, 27), "Move: WASD/arrows   F: search   I: items   Tab: status",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.7))
 	var log_h := 24 * _log.size() + 16
 	draw_rect(Rect2(0, size.y - log_h, size.x, log_h), Color(0, 0, 0, 0.6))

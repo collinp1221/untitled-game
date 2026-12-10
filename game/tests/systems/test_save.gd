@@ -114,3 +114,37 @@ func test_saving_is_world_map_only() -> void:
 	assert_true(Explorer.load_map_file("overworld").allow_save)
 	assert_false(Explorer.load_map_file("start_town").allow_save)
 	assert_false(Explorer.load_map_file("cave").allow_save)
+
+
+func test_inventory_round_trip() -> void:
+	var store := _store()
+	var hero := _def().create_hero()
+	hero.inventory.add(ItemDef.load_by_id(&"potion"), 4)
+	var charm := hero.inventory.add(ItemDef.load_by_id(&"ember_charm"))
+	charm.upgrade = 3
+	hero.inventory.equip(charm, hero)
+	hero.inventory.unequip(&"armor", hero)
+	store.save(1, hero, _played_world())
+	var h: Hero = store.load_slot(1, _def())["hero"]
+	assert_eq(h.inventory.count(&"potion"), 4)
+	assert_eq(h.inventory.gear.size(), 3)
+	assert_eq(h.inventory.equipped[&"accessory1"].upgrade, 3)
+	assert_false(h.inventory.equipped.has(&"armor"), "unequipped stays unequipped")
+	assert_almost_eq(h.stats.get_value(&"fire_resist"), hero.stats.get_value(&"fire_resist"))
+	assert_almost_eq(h.stats.get_value(&"def"), 5.0, 0.0001, "vest bonus not re-applied")
+	store.delete(1)
+
+
+func test_version_1_saves_get_starting_gear() -> void:
+	var store := _store()
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var f := FileAccess.open(store.slot_path(1), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": 1, "hero": {"level": 2, "skills": {}},
+		"world": _played_world().to_save()}))
+	f.close()
+	var loaded := store.load_slot(1, _def())
+	assert_false(loaded.is_empty())
+	var h: Hero = loaded["hero"]
+	assert_eq(h.level, 2)
+	assert_eq(h.inventory.weapon().def.id, &"wooden_sword")
+	store.delete(1)

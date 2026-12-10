@@ -1,8 +1,10 @@
 # Items & equipment
 
-**Status:** Designed (structure agreed). Details proposed.
-**Code:** none yet
-**Tests:** none yet
+**Status:** Prototype. Rough M1 slice built (D-021, D-037).
+**Code:** `game/systems/items/` (`item_def.gd`, `gear_piece.gd`, `inventory.gd`, `trade.gd`,
+`shop_def.gd`, `recipe_def.gd`), `game/systems/combat/drop_def.gd`; scenes `game/scenes/inventory/`, `game/scenes/trade/`
+**Data:** `game/data/items/`, `game/data/shops/`, `game/data/recipes/`, drops in `game/data/enemies/`
+**Tests:** `game/tests/systems/test_items.gd`, item checks in `game/tests/data/test_game_data.gd`
 
 ## Purpose
 
@@ -19,7 +21,7 @@ granted behaviors (D-015). Upgrading keeps favorite gear relevant forever (Disga
 - **Escalation (D-036):** gear is **upgradable** with no level cap. Favorite pieces stay
   relevant instead of being replaced.
 
-## Proposed details (not agreed)
+## Details (approved, D-037)
 
 ### Item kinds
 | Kind | Stacks | Examples |
@@ -39,9 +41,15 @@ One mechanism serves both skills and gear, with no new stat maths (architecture 
 
 ### Weapons and attacks
 A weapon has `attack_type` (weapon / magic) and `element` (none, fire, ...). The hero's
-Attack and abilities use them. A fire sword teaches the *enemy* nothing, but fire-weak
-enemies take more damage (resist below 0 = weakness, same formula).
-No weapon = unarmed: natural type, low power.
+Attack, abilities and Riposte use them. Fire-weak enemies take more damage
+(resist below 0 = weakness, same formula). Slimes are weak to fire, ember bats immune.
+No weapon = unarmed: natural type (can't be parried). Lower ATK comes from not having the weapon's bonus.
+
+### Resistance above 100% absorbs (D-038)
+For the hero **and** enemies: resist > 1 turns that element's damage into healing
+(`damage × (1 − resist)` goes negative). This must be **very rare and hard** to get.
+Currently only a maxed-out Ember Charm reaches it (+0 = 20%, +5% per upgrade:
+immune at +16, absorbing from +17, with exponentially growing upgrade costs).
 
 ### Upgrading (D-036)
 At a **smith**: +1 upgrade level costs gold and materials, both growing with the level.
@@ -68,6 +76,12 @@ level). Consumables and materials stack.
 ### Save format
 Inventory and equipment are added to saves, as save **version 2** (the first real use of
 the migration hook: version 1 saves load with an empty inventory and starter gear).
+
+### How the rough slice plays
+- **I** (or the status screen) opens the inventory: Enter equips, unequips or uses.
+- Town: **$** = General Store (Buy / Sell, Tab switches), **H** = smith (Craft / Upgrade).
+- Battle: Focus keys list abilities first, then consumables.
+- Chests: the hidden overworld chest holds the Duelist's Ring, and a cave chest holds 3 Potions.
 
 ### Rough M1 slice (breadth first, D-021)
 1. Item data, inventory, 4 equipment slots, effects applied through the stat pipeline.

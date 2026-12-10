@@ -2,10 +2,15 @@
 
 [ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_w5w5p"]
 [ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_3p0q2"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_jcxsq"]
 
 [sub_resource type="Resource" id="Resource_jcxsq"]
 script = ExtResource("1_w5w5p")
 display_name = "Bite"
+
+[sub_resource type="Resource" id="Resource_4pae2"]
+script = ExtResource("2_jcxsq")
+item_id = &"bat_wing"
 
 [resource]
 script = ExtResource("2_3p0q2")
@@ -22,3 +27,4 @@ attacks = Array[ExtResource("1_w5w5p")]([SubResource("Resource_jcxsq")])
 xp = 6.0
 gold_min = 1
 gold_max = 4
+drops = Array[ExtResource("2_jcxsq")]([SubResource("Resource_4pae2")])

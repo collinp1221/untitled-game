@@ -15,6 +15,7 @@ const LOG_COLORS := {
 	"learn": Color(1.0, 0.85, 0.3), "level_up": Color(1.0, 0.85, 0.3), "victory": Color(0.5, 1.0, 0.5),
 	"defeat": Color(1.0, 0.4, 0.4), "focus": Color(0.5, 0.85, 1.0), "riposte": Color(0.5, 0.85, 1.0),
 	"dodge": Color(0.7, 0.9, 1.0), "parry": Color(0.7, 0.9, 1.0),
+	"item": Color(0.5, 0.85, 1.0), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6),
 }
 
 var _battle: Battle
@@ -86,12 +87,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_show(_battle.run_to_end())
 	elif key.keycode >= KEY_1 and key.keycode <= KEY_9:
 		var abilities := _battle.hero_abilities()
+		var items := Game.hero.inventory.consumables()
 		var i := key.keycode - KEY_1
 		if i < abilities.size():
 			if _battle.can_use_focus(abilities[i].id):
 				_show(_battle.use_focus(abilities[i].id))
 			else:
 				_add_log("Not enough Focus for %s." % abilities[i].display_name, Color(1, 1, 1, 0.6))
+		elif i - abilities.size() < items.size():
+			var item := items[i - abilities.size()]
+			if _battle.can_use_item(item.id):
+				_show(_battle.use_item(item.id))
+			else:
+				_add_log("Not enough Focus to use a %s." % item.display_name, Color(1, 1, 1, 0.6))
 
 
 func _finish() -> void:
@@ -110,6 +118,8 @@ func _show(events: Array[Dictionary]) -> void:
 				var element: StringName = e.get("element", &"")
 				_popups.append({"target": target, "text": str(int(e["damage"])), "age": 0.0,
 					"color": Color(1.0, 0.55, 0.2) if element == &"fire" else Color.WHITE})
+			"absorb", "item":
+				_popups.append({"target": target, "text": "+%d" % int(e["heal"]), "age": 0.0, "color": Color(0.5, 1.0, 0.5)})
 			"dodge":
 				_popups.append({"target": target, "text": "Dodge", "age": 0.0, "color": Color(0.7, 0.9, 1.0)})
 			"parry":
@@ -188,11 +198,15 @@ func _draw_hud(font: Font) -> void:
 		var filled := i < _battle.focus
 		draw_circle(Vector2(hero_pos.x - 20 + i * 24, pip_y), 8, Color(0.4, 0.8, 1.0) if filled else Color(0.25, 0.25, 0.3))
 	var abilities := _battle.hero_abilities()
-	for i in abilities.size():
-		var a := abilities[i]
-		var usable := _battle.can_use_focus(a.id)
-		draw_string(font, Vector2(hero_pos.x - 90, pip_y + 34 + i * 22), "%d: %s (%d Focus)" % [i + 1, a.display_name, a.focus_cost],
-			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 1.0 if usable else 0.4))
+	var options: Array[Dictionary] = []
+	for a: AbilityDef in abilities:
+		options.append({"text": "%s (%d Focus)" % [a.display_name, a.focus_cost], "usable": _battle.can_use_focus(a.id)})
+	for item: ItemDef in Game.hero.inventory.consumables():
+		options.append({"text": "%s ×%d (%d Focus)" % [item.display_name, Game.hero.inventory.count(item.id), Battle.ITEM_FOCUS_COST],
+			"usable": _battle.can_use_item(item.id)})
+	for i in options.size():
+		draw_string(font, Vector2(hero_pos.x - 90, pip_y + 34 + i * 22), "%d: %s" % [i + 1, options[i]["text"]],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1, 1, 1, 1.0 if options[i]["usable"] else 0.4))
 	# Log.
 	var log_top := size.y - 24 * MAX_LOG - 20
 	draw_rect(Rect2(0, log_top, size.x, size.y - log_top), Color(0, 0, 0, 0.55))
@@ -200,7 +214,7 @@ func _draw_hud(font: Font) -> void:
 		draw_string(font, Vector2(16, log_top + 26 + i * 24), _log[i]["text"], HORIZONTAL_ALIGNMENT_LEFT,
 			size.x - 32, 17, _log[i]["color"])
 	# Controls / result.
-	var hint := "Space: speed x%d    Tab: skip to end    1-%d: Focus abilities" % [int(SPEEDS[_speed_index]), abilities.size()]
+	var hint := "Space: speed x%d    Tab: skip to end    1-%d: Focus actions" % [int(SPEEDS[_speed_index]), options.size()]
 	if _battle.is_over():
 		var text := "VICTORY" if _battle.won() else "DEFEAT"
 		draw_string(font, Vector2(0, size.y * 0.25), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 48,

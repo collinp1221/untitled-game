@@ -9,6 +9,7 @@ encounters = bat, slime, ember_bat
 @ = spawn
 E = door overworld C
 $ = chest gold 80
+p = chest item potion 3
 S = shrine swordplay 5 hidden
 b = enemy bat ember_bat
 
@@ -28,7 +29,7 @@ b = enemy bat ember_bat
 ####:#############:#####:#####
 ####:###########:::::::::::###
 ####:##########::::::b:::::###
-##:::::########::::::::::$:###
+##:::::########::::::::::p:###
 ##::@::::::::::::::::::::::###
 ##::E::#######################
 ##############################

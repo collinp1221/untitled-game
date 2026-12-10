@@ -18,6 +18,8 @@ func _ready() -> void:
 	_save_button.pressed.connect(_save)
 	var quit := _add_button("Quit to title", Vector2(792, 620))
 	quit.pressed.connect(func() -> void: get_tree().change_scene_to_file(Game.TITLE_SCENE))
+	var items := _add_button("Items & equipment  (I)", Vector2(48, 560))
+	items.pressed.connect(func() -> void: get_tree().change_scene_to_file(Game.INVENTORY_SCENE))
 	var train := _add_button("Debug: train Swordplay", Vector2(792, 560))
 	train.pressed.connect(func() -> void: get_tree().change_scene_to_file(STRIKE_CALLS))
 	_status = Label.new()

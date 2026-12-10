@@ -13,7 +13,7 @@ G = guardian stone_warden 5
 2 = enemy wolf
 w = enemy wolf
 $ = chest gold 50
-h = chest gold 120 hidden
+h = chest item duelists_ring hidden
 L = sign An old stone tower. Its door is sealed by a strange sigil you can't read... yet.
 s = sign "East: the Greyfang mountains. Beware the warden at the pass."
 

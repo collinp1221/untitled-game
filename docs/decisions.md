@@ -172,3 +172,13 @@ Chests and secrets, shops, enemy drops, and crafting from materials.
 ### D-036: Gear escalates by upgrading (2026-12-09)
 Gear has an upgrade level with no cap, so favorite pieces stay relevant.
 Proposed details in `design/systems/items.md`, not yet agreed.
+
+### D-037: Item details approved, rough slice built (2026-12-09)
+Approved as proposed in `design/systems/items.md`: gear reuses the skill effect
+model with upgrade level as the level, the weapon's type and element drive the
+hero's attacks, potions are Focus actions, smith crafts and upgrades, shops buy
+and sell at 50%, save format version 2 adds the inventory.
+
+### D-038: Resistance above 100% absorbs, for everyone (2026-12-09)
+Resistance below 0 is a weakness. Above 100% the element heals instead, for the
+hero and enemies alike. It should be possible but very rare and hard to reach.

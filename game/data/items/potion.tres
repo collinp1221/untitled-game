@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_wdku8"]
+[ext_resource type="Script" path="res://systems/items/item_def.gd" id="2_0bv3h"]
+
+[resource]
+script = ExtResource("2_0bv3h")
+id = &"potion"
+display_name = "Potion"
+description = "Restores 50 HP. In battle: 1 Focus."
+kind = 3
+value = 15
+heal = 50.0

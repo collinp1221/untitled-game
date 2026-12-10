@@ -5,7 +5,8 @@ extends RefCounted
 ## See docs/design/systems/save-load.md.
 
 const SLOT_COUNT := 3
-const VERSION := 1
+## 1: hero + world. 2: hero.inventory (items, D-034).
+const VERSION := 2
 const DEFAULT_DIR := "user://saves"
 
 var dir: String
@@ -87,5 +88,7 @@ func delete(slot: int) -> void:
 
 ## Upgrades older save formats step by step. Add a case per VERSION bump.
 func _migrate(data: Dictionary) -> Dictionary:
-	# version 1 is current: nothing to do yet.
+	if int(data.get("version", 0)) <= 1:
+		# v1 → v2: no inventory yet. Hero.load_save keeps the starting gear when it's missing.
+		data["version"] = 2
 	return data

@@ -9,6 +9,8 @@ var stats := StatBlock.new()
 var traits := GrantedSet.new()
 ## Active combat abilities, e.g. &"cleave".
 var abilities := GrantedSet.new()
+## Items and equipment (D-034).
+var inventory := Inventory.new()
 
 ## Current HP. Carries over between fights; inns restore it.
 var hp: float = 0.0
@@ -111,7 +113,7 @@ func to_save() -> Dictionary:
 	for id: StringName in _skills:
 		var s := _skills[id]
 		skills[String(id)] = {"level": s.level, "xp": s.xp, "cap": s.cap, "discovered": s.discovered}
-	return {"hp": hp, "level": level, "combat_xp": combat_xp, "skills": skills}
+	return {"hp": hp, "level": level, "combat_xp": combat_xp, "skills": skills, "inventory": inventory.to_save()}
 
 
 ## Applies saved progress to a fresh hero (from HeroDef.create_hero()). Skills in the
@@ -129,6 +131,8 @@ func load_save(data: Dictionary) -> void:
 		var s: Dictionary = skills[key]
 		skill.restore(int(s.get("level", 0)), float(s.get("xp", 0.0)), int(s.get("cap", 0)), bool(s.get("discovered", true)))
 		skill.apply_to(self)
+	if data.has("inventory"):  # saves before version 2 keep the starting gear
+		inventory.load_save(data["inventory"], self)
 	hp = clampf(float(data.get("hp", max_hp())), 1.0, max_hp())
 
 

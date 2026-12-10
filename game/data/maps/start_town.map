@@ -7,6 +7,8 @@ ground = _
 E = door overworld T
 R = trainer strike_calls
 I = inn
+P = shop general
+K = smith
 N = npc "The cave past the Greyfang pass is full of bats... but my grandpa swore there's an old shrine in there. You'd have to search the walls."
 
 [grid]
@@ -17,7 +19,7 @@ N = npc "The cave past the Greyfang pass is full of bats... but my grandpa swore
 #___"""______"""___#
 #__________________#
 #__________________#
-#______#____#______#
+#__P___#____#___K__#
 #______#____#______#
 #__________________#
 #________@_________#

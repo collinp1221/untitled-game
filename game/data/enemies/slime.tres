@@ -1,11 +1,22 @@
 [gd_resource type="Resource" script_class="EnemyDef" format=3]
 
 [ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_f5jfp"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_n28aa"]
 [ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="2_s20qs"]
 
 [sub_resource type="Resource" id="Resource_n28aa"]
 script = ExtResource("1_f5jfp")
 display_name = "Slam"
+
+[sub_resource type="Resource" id="Resource_nl3q0"]
+script = ExtResource("2_n28aa")
+item_id = &"slime_gel"
+chance = 0.6
+
+[sub_resource type="Resource" id="Resource_r0o31"]
+script = ExtResource("2_n28aa")
+item_id = &"potion"
+chance = 0.05
 
 [resource]
 script = ExtResource("2_s20qs")
@@ -14,6 +25,7 @@ display_name = "Slime"
 stats = Dictionary[StringName, float]({
 &"atk": 6.0,
 &"def": 2.0,
+&"fire_resist": -0.5,
 &"hp": 30.0,
 &"spd": 6.0
 })
@@ -21,3 +33,4 @@ attacks = Array[ExtResource("1_f5jfp")]([SubResource("Resource_n28aa")])
 xp = 8.0
 gold_min = 2
 gold_max = 5
+drops = Array[ExtResource("2_n28aa")]([SubResource("Resource_nl3q0"), SubResource("Resource_r0o31")])

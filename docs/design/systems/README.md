@@ -11,6 +11,6 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 | Skills (+ Hero) | Training | Prototype | [skills.md](skills.md) | Unit of training. XP, levels, caps, effects: stats, traits, abilities (D-010, D-011, D-015, D-016) |
 | Combat | Combat | Prototype | [combat.md](combat.md) | Speed timeline, groups, Focus, rewards, learn-by-doing skills (D-027 to D-031) |
 | Exploration (world map & areas) | Exploration | Prototype | [exploration.md](exploration.md) | ASCII maps, fog, doors, hidden things, shrines, guardians (D-022 to D-026) |
-| Items & equipment | All | Designed | [items.md](items.md) | 4 slots, gear effects like skills, shops/drops/crafting, upgrades (D-034 to D-036) |
+| Items & equipment | All | Prototype | [items.md](items.md) | 4 slots, gear effects like skills, shops/drops/crafting, upgrades (D-034 to D-036) |
 | Hero level (grinding) | Combat | Prototype | [combat.md](combat.md) | Combat XP → uncapped hero level → stat modifiers |
 | Save / load | n/a | Prototype | [save-load.md](save-load.md) | 3 slots, world map only, JSON, progress-only (D-033) |

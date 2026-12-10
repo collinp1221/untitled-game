@@ -15,7 +15,7 @@ const DIR := "res://data/abilities"
 @export var target: Target = Target.SINGLE
 ## Focus spent to trigger it manually (D-029).
 @export var focus_cost: int = 1
-@export var attack_type: AttackDef.Type = AttackDef.Type.WEAPON
+## Attack type and element come from the equipped weapon (D-034); unarmed is NATURAL.
 
 
 static func load_by_id(p_id: StringName) -> AbilityDef:

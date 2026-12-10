@@ -5,7 +5,8 @@
 **Breadth first (D-021):** get a rough version of every pillar into the game before
 polishing any. All three pillars now exist in rough form: training (Strike Calls),
 exploration (overworld, town, cave) and combat (speed timeline, Focus, learn by doing).
-Save/load exists (3 slots, world map only). Items structure agreed (D-034 to D-036). Next step: the user approves the item details, then we build the rough slice.
+Save/load exists (3 slots, world map only). Items and gear exist in rough form (shop, smith, drops, upgrades). Next step: the user playtests,
+then picks what's next (a second training minigame is the obvious gap).
 
 ## Milestones
 
@@ -39,3 +40,4 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 - 2026-12-09: Rough exploration slice playable (D-026).
 - 2026-12-09: Rough combat playable, all three pillars connected (D-032).
 - 2026-12-09: Save/load with 3 slots and a title screen (D-033).
+- 2026-12-09: Items and gear: inventory, 4 slots, shop, smith, drops, upgrades, absorption (D-037, D-038).

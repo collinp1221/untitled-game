@@ -53,8 +53,9 @@ func test_names_disambiguate_groups() -> void:
 func test_damage_formula() -> void:
 	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
 	for i in 20:
-		var d := b._damage(b.hero_unit, b.enemies[0], 1.0, &"")  # ATK 10 vs DEF 0 → 10 ±10%
-		assert_true(d >= 9.0 and d <= 11.0, "got %s" % d)
+		var atk := b.hero_unit.stat(&"atk")  # vs DEF 0 → ATK ±10%
+		var d := b._damage(b.hero_unit, b.enemies[0], 1.0, &"")
+		assert_true(d >= floorf(atk * 0.9) and d <= ceilf(atk * 1.1), "got %s for ATK %s" % [d, atk])
 
 
 func test_resistance_reduces_and_full_resist_blocks() -> void:
