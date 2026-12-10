@@ -126,3 +126,19 @@ Approved as proposed in `design/systems/exploration.md`: visible enemies on the
 overworld, random encounters in dungeons and wild zones, guardians/bosses as fixed
 fights that raise caps, fog of war, hidden tiles found by searching, and the
 rough M1 slice. Maps are `.map` text files in `game/data/maps/`.
+
+### D-027: Combat turn order is a speed timeline (2026-12-09)
+FF10-style: a visible queue of upcoming turns. Higher SPD means more turns.
+
+### D-028: Solo hero vs groups of enemies (2026-12-09)
+Groups of 1–3 enemies, larger later.
+
+### D-029: Focus triggers abilities manually (2026-12-09)
+Spend Focus to make the hero use a chosen ability right away, overriding tactics.
+(Timed action-command inputs were not chosen.)
+
+### D-030: Combat rewards, and combat-only skills (2026-12-09)
+Fights give gold and loot, hero levels (the grinding path), and cap progress from
+bosses and guardians. Some skills gain XP **only** from combat and are not
+available through training. Training skills get no XP from combat.
+Settles core-loop P4.

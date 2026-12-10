@@ -64,9 +64,12 @@ Details will be refined when combat is designed.
 New minigames/trainers, cap-raising shrines, and gear are found in the world.
 See `systems/exploration.md`.
 
+### Combat rewards (D-030)
+Gold and loot, hero levels, cap progress, and XP for combat-only skills.
+See `systems/combat.md`.
+
 ## Proposed (not agreed)
 
-- **P4: Combat rewards.** Gold and materials buy training upgrades. Abilities come from combat.
 - **P6: Escalation layers (later).** Disgaea/Cauldron-style rebirth/prestige,
   item worlds, etc. Noted so early systems don't rule them out.
 

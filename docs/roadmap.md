@@ -4,7 +4,8 @@
 
 **Breadth first (D-021):** get a rough version of every pillar into the game before
 polishing any. Training (Strike Calls) and exploration (overworld, town, cave) now
-exist in rough form. Fights are stubbed as instant wins. Next step: **design combat** with the user.
+exist in rough form. Fights are stubbed as instant wins. Combat structure is agreed (D-027 to D-030).
+Next step: the user approves the combat details, then we build the rough slice.
 
 ## Milestones
 

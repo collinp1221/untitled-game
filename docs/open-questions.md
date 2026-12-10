@@ -4,7 +4,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 ## Design
 
-- **Core loop leftovers:** P4 and P6 in `design/core-loop.md` are waiting on the user.
+- **Core loop leftovers:** P6 (escalation layers) in `design/core-loop.md`, for later.
+- **Combat details:** timeline, damage formula, traits, tactics, Focus, hero level, HP and defeat, M1 slice. See `design/systems/combat.md`.
 - **Skill caps:** raised per skill, by a global rank, or per region? What raises them exactly?
 - **XP at cap:** discard it (current placeholder), bank it, or convert it to something else?
 - **Abilities:** do they come from skill levels, combat, or both?
