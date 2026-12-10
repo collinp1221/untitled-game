@@ -1,17 +1,19 @@
 extends Control
 ## Inventory screen (I from exploration, or from the status screen). Rough (D-021).
-## Equipment has its own slot panel, separate from the bag grid (D-039). Cells show
+## Equipment has its own slot panel, separate from the bag list (D-039). Slots and rows show
 ## item sprites once items have them (ItemDef.icon); placeholders until then.
 ## Keys: arrows move, Tab switches slots/bag, Enter equips / unequips / uses, Esc or I: back.
 ## Mouse: click selects, double-click acts.
 
 const CELL := 72.0
-const GAP := 8.0
-const COLS := 8
-const MIN_BAG_CELLS := 32
 const SLOT_ORIGIN := Vector2(48, 96)
 const SLOT_STEP := 96.0
 const BAG_ORIGIN := Vector2(430, 96)
+const BAG_WIDTH := 400.0
+const ROW_H := 48.0
+const VISIBLE_ROWS := 10
+const DETAILS_ORIGIN := Vector2(870, 96)
+const DETAILS_WIDTH := 370.0
 const SLOT_NAMES := {&"weapon": "Weapon", &"armor": "Armor", &"accessory1": "Accessory", &"accessory2": "Accessory"}
 
 enum Area { SLOTS, BAG }
@@ -19,6 +21,8 @@ enum Area { SLOTS, BAG }
 var _area := Area.BAG
 var _slot_index := 0
 var _bag_index := 0
+## First visible bag row (the list scrolls).
+var _bag_scroll := 0
 ## Bag contents: {piece: GearPiece} or {id: StringName}.
 var _bag: Array[Dictionary] = []
 var _status := ""
@@ -52,6 +56,14 @@ func _rebuild() -> void:
 	for id: StringName in _inv().stack_ids():
 		_bag.append({"id": id})
 	_bag_index = clampi(_bag_index, 0, maxi(_bag.size() - 1, 0))
+	_scroll_to_selection()
+
+
+func _scroll_to_selection() -> void:
+	if _bag_index < _bag_scroll:
+		_bag_scroll = _bag_index
+	elif _bag_index >= _bag_scroll + VISIBLE_ROWS:
+		_bag_scroll = _bag_index - VISIBLE_ROWS + 1
 
 
 # --- input --------------------------------------------------------------------------
@@ -90,12 +102,12 @@ func _move(dir: Vector2i) -> void:
 		elif dir.y != 0:
 			_slot_index = clampi(_slot_index + dir.y, 0, Inventory.SLOTS.size() - 1)
 		return
-	if dir == Vector2i.LEFT and _bag_index % COLS == 0:
+	if dir == Vector2i.LEFT:
 		_area = Area.SLOTS
 		return
-	var next := _bag_index + dir.x + dir.y * COLS
-	if next >= 0 and next < _bag.size():
-		_bag_index = next
+	if dir.y != 0 and not _bag.is_empty():
+		_bag_index = clampi(_bag_index + dir.y, 0, _bag.size() - 1)
+		_scroll_to_selection()
 
 
 func _click(pos: Vector2, double: bool) -> void:
@@ -106,7 +118,7 @@ func _click(pos: Vector2, double: bool) -> void:
 			if double:
 				_act()
 			return
-	for i in _bag.size():
+	for i in range(_bag_scroll, mini(_bag.size(), _bag_scroll + VISIBLE_ROWS)):
 		if _bag_rect(i).has_point(pos):
 			_area = Area.BAG
 			_bag_index = i
@@ -155,7 +167,7 @@ func _slot_rect(i: int) -> Rect2:
 
 
 func _bag_rect(i: int) -> Rect2:
-	return Rect2(BAG_ORIGIN + Vector2((i % COLS) * (CELL + GAP), (i / COLS) * (CELL + GAP)), Vector2(CELL, CELL))
+	return Rect2(BAG_ORIGIN + Vector2(0, (i - _bag_scroll) * ROW_H), Vector2(BAG_WIDTH, ROW_H - 4))
 
 
 func _draw() -> void:
@@ -179,28 +191,27 @@ func _draw() -> void:
 			HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.55))
 		draw_string(font, rect.position + Vector2(CELL + 14, 52), name_text, HORIZONTAL_ALIGNMENT_LEFT, 260, 18,
 			Color.WHITE if piece else Color(1, 1, 1, 0.4))
-	# Bag grid (cells that fit the focused slot are highlighted while slots are focused)
-	var cells := maxi(MIN_BAG_CELLS, ceili(_bag.size() / float(COLS)) * COLS)
-	for i in cells:
+	# Bag list (rows that fit the focused slot are highlighted while slots are focused)
+	if _bag.is_empty():
+		draw_string(font, BAG_ORIGIN + Vector2(12, 30), "(empty)", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.4))
+	for i in range(_bag_scroll, mini(_bag.size(), _bag_scroll + VISIBLE_ROWS)):
 		var rect := _bag_rect(i)
-		var fits := false
-		if i < _bag.size() and _area == Area.SLOTS and _bag[i].has("piece"):
-			fits = Inventory.slots_for((_bag[i]["piece"] as GearPiece).def).has(focused_slot)
-		_draw_cell(rect, _area == Area.BAG and i == _bag_index, fits)
-		if i >= _bag.size():
-			continue
 		var entry := _bag[i]
-		if entry.has("piece"):
-			var piece: GearPiece = entry["piece"]
-			ItemIcon.draw(self, rect, piece.def, font)
-			if piece.upgrade > 0:
-				draw_string(font, rect.position + Vector2(6, 18), "+%d" % piece.upgrade, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 0.9, 0.4))
-		else:
-			var def := ItemDef.load_by_id(entry["id"])
-			if def:
-				ItemIcon.draw(self, rect, def, font)
-			draw_string(font, rect.position + Vector2(0, CELL - 8), "×%d" % _inv().count(entry["id"]),
-				HORIZONTAL_ALIGNMENT_RIGHT, CELL - 8, 14)
+		var piece: GearPiece = entry.get("piece", null)
+		var def: ItemDef = piece.def if piece else ItemDef.load_by_id(entry["id"])
+		var fits := piece != null and _area == Area.SLOTS and Inventory.slots_for(piece.def).has(focused_slot)
+		_draw_cell(rect, _area == Area.BAG and i == _bag_index, fits)
+		if def == null:
+			continue
+		ItemIcon.draw(self, Rect2(rect.position + Vector2(2, 2), Vector2(ROW_H - 8, ROW_H - 8)), def, font, 15)
+		var label := piece.display_name() if piece else def.display_name
+		draw_string(font, rect.position + Vector2(ROW_H + 4, 29), label, HORIZONTAL_ALIGNMENT_LEFT, BAG_WIDTH - 160, 18)
+		var right: String = "×%d" % _inv().count(def.id) if piece == null else ItemDef.Kind.keys()[def.kind].capitalize()
+		draw_string(font, rect.position + Vector2(0, 29), right, HORIZONTAL_ALIGNMENT_RIGHT, BAG_WIDTH - 12, 15,
+			Color(1, 1, 1, 0.6))
+	if _bag.size() > VISIBLE_ROWS:
+		draw_string(font, BAG_ORIGIN + Vector2(0, VISIBLE_ROWS * ROW_H + 18), "%d-%d of %d" % [_bag_scroll + 1,
+			mini(_bag.size(), _bag_scroll + VISIBLE_ROWS), _bag.size()], HORIZONTAL_ALIGNMENT_RIGHT, BAG_WIDTH, 13, Color(1, 1, 1, 0.5))
 	_draw_details(font)
 	draw_string(font, Vector2(48, 690), "Arrows: move   Tab: slots / bag   Enter: equip / unequip / use   Esc or I: back",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.55))
@@ -216,8 +227,8 @@ func _draw_cell(rect: Rect2, focused: bool, highlight: bool) -> void:
 	draw_rect(rect, border, false, 3.0 if focused else 1.5)
 
 
+
 func _draw_details(font: Font) -> void:
-	var top := 440.0
 	var lines: PackedStringArray = []
 	var piece: GearPiece = null
 	var def: ItemDef = null
@@ -244,9 +255,13 @@ func _draw_details(font: Font) -> void:
 				var current: GearPiece = _inv().equipped.get(slot, null)
 				if current:
 					lines.append("Equipped now: %s (%s)" % [current.display_name(), ", ".join(current.describe_effects())])
+	draw_string(font, DETAILS_ORIGIN + Vector2(0, -12), "DETAILS", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
+	var y := DETAILS_ORIGIN.y + 22
 	for i in lines.size():
-		draw_string(font, Vector2(BAG_ORIGIN.x, top + 28 + i * 24), lines[i], HORIZONTAL_ALIGNMENT_LEFT, 800, 17,
-			Color.WHITE if i == 0 else Color(1, 1, 1, 0.8))
+		draw_multiline_string(font, Vector2(DETAILS_ORIGIN.x, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, DETAILS_WIDTH,
+			17 if i > 0 else 20, -1, Color.WHITE if i == 0 else Color(1, 1, 1, 0.8))
+		var line_count := font.get_multiline_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, DETAILS_WIDTH, 17).y
+		y += line_count + 12
 	var h := Game.hero
 	var stats := "HP %d/%d   ATK %d   DEF %d   SPD %d   Fire resist %d%%   Gold %d" % [
 		ceili(h.hp), ceili(h.max_hp()), int(h.stats.get_value(&"atk")), int(h.stats.get_value(&"def")),

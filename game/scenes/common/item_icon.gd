@@ -12,15 +12,16 @@ const KIND_COLORS := {
 }
 
 
-static func draw(canvas: CanvasItem, rect: Rect2, def: ItemDef, font: Font) -> void:
+static func draw(canvas: CanvasItem, rect: Rect2, def: ItemDef, font: Font, font_size: int = 22) -> void:
 	if def.icon:
 		canvas.draw_texture_rect(def.icon, rect.grow(-4), false)
 		return
 	var c: Color = KIND_COLORS.get(def.kind, Color.GRAY)
-	canvas.draw_rect(rect.grow(-6), c.darkened(0.35))
-	canvas.draw_rect(rect.grow(-6), c, false, 2.0)
+	var inset := -6.0 if rect.size.x > 48.0 else -3.0
+	canvas.draw_rect(rect.grow(inset), c.darkened(0.35))
+	canvas.draw_rect(rect.grow(inset), c, false, 2.0)
 	var initials := ""
 	for word: String in def.display_name.replace("'", "").split(" ", false):
 		initials += word.left(1)
-	canvas.draw_string(font, Vector2(rect.position.x, rect.get_center().y + 8), initials.left(2).to_upper(),
-		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 22, Color.WHITE)
+	canvas.draw_string(font, Vector2(rect.position.x, rect.get_center().y + font_size * 0.35), initials.left(2).to_upper(),
+		HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, font_size, Color.WHITE)

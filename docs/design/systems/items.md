@@ -78,9 +78,10 @@ Inventory and equipment are added to saves, as save **version 2** (the first rea
 the migration hook: version 1 saves load with an empty inventory and starter gear).
 
 ### How the rough slice plays
-- **I** (or the status screen) opens the inventory (D-039): equipment slots on the left, the bag grid
-  on the right. Arrows move, Tab switches, Enter equips / unequips / uses, double-click works too.
-  Focusing a slot highlights bag items that fit it. `ItemDef.icon` will hold sprites.
+- **I** (or the status screen) opens the inventory (D-039): equipment slots on the left, the bag as
+  a list with an icon per row in the middle, details on the right. Arrows move, Tab switches,
+  Enter equips / unequips / uses, double-click works too. Focusing a slot highlights bag items
+  that fit it. `ItemDef.icon` will hold sprites.
 - Town: **$** = General Store (Buy / Sell, Tab switches), **H** = smith (Craft / Upgrade).
 - Battle: Focus keys list abilities first, then consumables.
 - Chests: the hidden overworld chest holds the Duelist's Ring, and a cave chest holds 3 Potions.
