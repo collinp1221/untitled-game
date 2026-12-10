@@ -3,7 +3,7 @@ extends RefCounted
 ## Strike Calls logic (Swordplay minigame). Node-free and time-driven: the scene calls
 ## update(now) every frame and press(zone, now) on input. Times are seconds since run start.
 ## See docs/design/minigames/strike-calls.md.
-## Rough first pass (D-021): tiers 1-4 only. No doubles, holds or combos yet.
+## Rough first pass (D-021): density, centre zone and feints only. No doubles, holds or combos yet.
 
 signal beat(index: int)
 signal call_added(call: StrikeCall)
@@ -108,7 +108,7 @@ func _plan_beat(time: float) -> void:
 	_beats_planned += 1
 	if index < tuning.count_in_beats:
 		return
-	if (index - tuning.count_in_beats) % _tier.call_every_beats != 0:
+	if not _tier.has_call(index - tuning.count_in_beats):
 		return
 	var call := StrikeCall.new()
 	call.time = time

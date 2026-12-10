@@ -29,7 +29,7 @@ So every minigame plays and pays out consistently, and new ones are cheap to add
   Each minigame supplies only its own gameplay and difficulty curve.
 - **Multiplier** grows with a streak of clean hits, and a miss resets it
   (proposed). Alternative: it grows with time survived and a miss doesn't reset it.
-- **Difficulty tier** rises every N successes. Each tier speeds things up and/or
+- **Difficulty tier** rises after a per-tier number of successes (a list, so early tiers can be short). Each tier speeds things up and/or
   introduces a new element, so ramp-ups feel like "level ups" within a run.
 - **XP = final score × a per-minigame rate** (placeholder). Because the
   multiplier ramps, XP grows faster than linearly with run length.

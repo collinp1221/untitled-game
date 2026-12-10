@@ -6,8 +6,8 @@
 **Data:** `game/data/minigames/strike_calls.tres`
 **Tests:** `game/tests/systems/test_strike_calls_game.gd`
 
-**Built so far:** tiers 1-4 (every-other-beat → every beat → centre zone → feints),
-endless after that with +8 BPM per tier. Placeholder shapes and generated sounds.
+**Built so far:** a smooth density ramp, then centre zone and feints, endless
+after that with +6 BPM per tier (see the tier table). Placeholder shapes and generated sounds.
 Not built: doubles, holds, combos, mouse input, audio latency calibration.
 
 Follows the shared minigame rules (D-018): endless, ramps up, lasting longer pays more, score → XP.
@@ -65,21 +65,31 @@ multiplier:    x1 → x2 at streak 10 → x3 at 25 → x4 at 50 → x5 at 100 ..
 - `tier_value` rewards surviving longer even if you miss sometimes.
 - Final score → Swordplay XP: `xp = score × 0.1` (placeholder).
 
-### Difficulty tiers
-The tier rises every 16 hits (≈ 4 bars). Each tier is a small "level up" within the run:
+### Difficulty tiers (current tuning, after playtest 1)
+Each tier needs a set number of hits (`hits_per_tier`, where the last value repeats).
+Early tiers raise call **density** in small steps at a steady tempo, using 8-beat
+call patterns (`x` = call, `.` = rest). Then tempo and new elements take over.
+A test keeps each step at ≤ ~25% more calls per second than the one before.
 
-| Tier | Tempo | New element |
-|---|---|---|
-| 1 | 60 BPM | Calls on every other beat, 4 zones |
-| 2 | 70 | Calls on every beat |
-| 3 | 80 | **Centre** zone added |
-| 4 | 90 | **Feints:** red calls you must *not* strike |
-| 5 | 100 | **Doubles:** two zones at once (press both) |
-| 6 | 110 | **Holds:** strike and hold until the ring finishes |
-| 7 | 120 | **Combos:** the coach calls 3–4 strikes in advance, then you play them without markers |
-| 8+ | +8 BPM per tier | Everything mixed, denser. No cap |
+| Tier | Hits | Tempo | Pattern | Calls/s | New element |
+|---|---|---|---|---|---|
+| 1 | 8 | 75 | `x.x.x.x.` | 0.63 | Every other beat, 4 zones |
+| 2 | 10 | 75 | `x.x.x.xx` | 0.78 | |
+| 3 | 10 | 75 | `x.xxx.xx` | 0.94 | |
+| 4 | 12 | 75 | `x.xxxxxx` | 1.09 | |
+| 5 | 12 | 75 | every beat | 1.25 | |
+| 6 | 14 | 80 | every beat | 1.33 | **Centre** zone |
+| 7 | 16 | 85 | every beat | 1.42 | **Feints** |
+| 8+ | 16 | +6 per tier | every beat | rising | No cap |
 
-Calls are generated procedurally from a seed, with rules per tier (no hand-made charts).
+Planned later: **doubles** (two zones at once), **holds**, **combos** (called in advance, played without markers).
+
+## Playtest log
+
+- **2026-12-09, playtest 1:** "Pretty fun" and it "does feel like training".
+  Tier 1 took too long, and the jump from tier 1 to 2 was too abrupt. → Tier 1
+  shortened (8 hits instead of 16 at 75 BPM, ~13 s instead of ~32 s), and density
+  now ramps in five small steps instead of doubling.
 
 ## Build plan
 1. Shared minigame core (lives, score, multiplier, tiers, `ended(score)` → XP). Pure logic + tests.

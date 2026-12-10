@@ -6,28 +6,45 @@
 
 [sub_resource type="Resource" id="Resource_00hb8"]
 script = ExtResource("1_l4bfl")
+hits_per_tier = PackedInt32Array(8, 10, 10, 12, 12, 14, 16)
 multiplier_thresholds = PackedInt32Array(10, 25, 50, 100)
 
 [sub_resource type="Resource" id="Resource_4fkqg"]
 script = ExtResource("3_6ap7a")
-call_every_beats = 2
+bpm = 75.0
+pattern = "x.x.x.x."
 
 [sub_resource type="Resource" id="Resource_0pwy1"]
 script = ExtResource("3_6ap7a")
-bpm = 70.0
+bpm = 75.0
+pattern = "x.x.x.xx"
 
 [sub_resource type="Resource" id="Resource_pbs3h"]
+script = ExtResource("3_6ap7a")
+bpm = 75.0
+pattern = "x.xxx.xx"
+
+[sub_resource type="Resource" id="Resource_ulnd3"]
+script = ExtResource("3_6ap7a")
+bpm = 75.0
+pattern = "x.xxxxxx"
+
+[sub_resource type="Resource" id="Resource_fetf5"]
+script = ExtResource("3_6ap7a")
+bpm = 75.0
+
+[sub_resource type="Resource" id="Resource_edhnk"]
 script = ExtResource("3_6ap7a")
 bpm = 80.0
 zone_count = 5
 
-[sub_resource type="Resource" id="Resource_ulnd3"]
+[sub_resource type="Resource" id="Resource_5fbpj"]
 script = ExtResource("3_6ap7a")
-bpm = 90.0
+bpm = 85.0
 zone_count = 5
 feint_chance = 0.2
 
 [resource]
 script = ExtResource("2_16uiv")
 rules = SubResource("Resource_00hb8")
-tiers = Array[ExtResource("3_6ap7a")]([SubResource("Resource_4fkqg"), SubResource("Resource_0pwy1"), SubResource("Resource_pbs3h"), SubResource("Resource_ulnd3")])
+tiers = Array[ExtResource("3_6ap7a")]([SubResource("Resource_4fkqg"), SubResource("Resource_0pwy1"), SubResource("Resource_pbs3h"), SubResource("Resource_ulnd3"), SubResource("Resource_fetf5"), SubResource("Resource_edhnk"), SubResource("Resource_5fbpj")])

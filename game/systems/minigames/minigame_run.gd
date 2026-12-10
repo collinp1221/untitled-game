@@ -16,6 +16,8 @@ var score: float = 0.0
 var lives: int
 var streak: int = 0
 var hits: int = 0
+## Hits made in the current tier.
+var tier_hits: int = 0
 var misses: int = 0
 var tier: int = 1
 var is_over: bool = false
@@ -44,11 +46,14 @@ func record_hit(base_points: float) -> float:
 	score += points
 	streak += 1
 	hits += 1
+	tier_hits += 1
 	scored.emit(points)
 	if get_multiplier() != old_multiplier:
 		multiplier_changed.emit(get_multiplier())
-	if rules.hits_per_tier > 0 and hits % rules.hits_per_tier == 0:
+	var needed := rules.hits_for_tier(tier)
+	if needed > 0 and tier_hits >= needed:
 		tier += 1
+		tier_hits = 0
 		tier_changed.emit(tier)
 		if rules.regain_life_per_tier and lives < rules.max_lives:
 			lives += 1

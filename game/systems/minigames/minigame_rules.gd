@@ -6,7 +6,8 @@ extends Resource
 @export var starting_lives: int = 3  # TODO(tuning)
 @export var max_lives: int = 3  # TODO(tuning)
 @export var regain_life_per_tier: bool = true
-@export var hits_per_tier: int = 16  # TODO(tuning)
+## Hits needed to clear each tier (index 0 = tier 1). The last value repeats for later tiers.
+@export var hits_per_tier: PackedInt32Array = PackedInt32Array([16])  # TODO(tuning)
 ## Points per hit are scaled by 1 + tier_value_step * (tier - 1).
 @export var tier_value_step: float = 0.5  # TODO(tuning)
 ## Streak needed for x2, x3, ... After the last entry, one more step every multiplier_step_after_last hits.
@@ -14,6 +15,12 @@ extends Resource
 @export var multiplier_step_after_last: int = 100  # TODO(tuning)
 ## Final score × xp_rate = skill XP.
 @export var xp_rate: float = 0.1  # TODO(tuning)
+
+
+func hits_for_tier(tier: int) -> int:
+	if hits_per_tier.is_empty():
+		return 0
+	return hits_per_tier[mini(tier, hits_per_tier.size()) - 1]
 
 
 func multiplier_for_streak(streak: int) -> int:

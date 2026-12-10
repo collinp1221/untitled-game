@@ -5,7 +5,7 @@ func _rules() -> MinigameRules:
 	var r := MinigameRules.new()
 	r.starting_lives = 3
 	r.max_lives = 3
-	r.hits_per_tier = 5
+	r.hits_per_tier = PackedInt32Array([5, 3])
 	r.tier_value_step = 0.5
 	r.multiplier_thresholds = PackedInt32Array([2, 4])
 	r.multiplier_step_after_last = 3
@@ -44,6 +44,17 @@ func test_tier_advances_and_regains_life() -> void:
 	assert_eq(run.tier, 2)
 	assert_eq(run.lives, 3)
 	assert_almost_eq(run.get_tier_value(), 1.5)
+
+
+func test_hits_per_tier_list_repeats_last() -> void:
+	var r := _rules()
+	assert_eq(r.hits_for_tier(1), 5)
+	assert_eq(r.hits_for_tier(2), 3)
+	assert_eq(r.hits_for_tier(9), 3)
+	var run := MinigameRun.new(r)
+	for i in 8:
+		run.record_hit(1.0)
+	assert_eq(run.tier, 3)
 
 
 func test_run_ends_when_out_of_lives() -> void:
