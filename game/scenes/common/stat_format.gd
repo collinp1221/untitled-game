@@ -4,7 +4,7 @@ extends RefCounted
 ## Chances and resistances are fractions (0.6 = 60%) and show as percentages.
 
 const NAMES := {
-	&"hp": "HP", &"atk": "ATK", &"def": "DEF", &"spd": "SPD",
+	&"hp": "HP", &"atk": "ATK", &"def": "DEF", &"matk": "MATK", &"mdef": "MDEF", &"spd": "SPD",
 	&"crit_chance": "Crit Chance", &"crit_damage": "Crit Damage", &"dodge_chance": "Dodge Chance", &"parry_chance": "Parry Chance", &"fire_resist": "Fire Resist",
 	&"training_xp": "Training XP",
 }

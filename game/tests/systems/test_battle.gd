@@ -59,6 +59,20 @@ func test_damage_formula() -> void:
 			"got %s for ATK %s" % [d, atk])
 
 
+func test_magic_uses_matk_and_mdef() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy({&"atk": 100, &"matk": 0})] as Array[EnemyDef], 1)
+	assert_true(b._damage(b.enemies[0], b.hero_unit, 1.0, &"", true) <= 1.0, "no MATK: magic does the minimum")
+	assert_true(b._damage(b.enemies[0], b.hero_unit, 1.0, &"") > 10.0, "physical uses ATK")
+	b.enemies[0].stats.get_stat(&"matk").base = 100.0
+	var weak := b._damage(b.enemies[0], b.hero_unit, 1.0, &"", true)
+	_give(hero, &"mdef", 1000.0)
+	var strong := b._damage(b.enemies[0], b.hero_unit, 1.0, &"", true)
+	assert_true(strong < weak * 0.2, "MDEF cuts magic: %s vs %s" % [strong, weak])
+	var physical := b._damage(b.enemies[0], b.hero_unit, 1.0, &"")
+	assert_true(physical > strong * 3.0, "MDEF doesn't touch physical damage")
+
+
 func test_resistance_reduces_and_full_resist_blocks() -> void:
 	var hero := _hero()
 	_give(hero, &"fire_resist", 0.5)

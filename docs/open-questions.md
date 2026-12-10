@@ -24,10 +24,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   are stats that skills should raise: at least one skill for crit damage, and for crit
   chance maybe a trainable skill (a minigame?) plus a luck skill gained some other way.
   Also open: a ceiling for crit chance like dodge/parry.
-- **Physical vs magic (direction agreed, D-052):** separate damage and defense stats for
-  magic, introduced in a later area with skills to train. Open: stat names, whether
-  elements stay separate from magic (a physical fire sword?), what the sample's
-  MAGIC-type attacks become, and which skills and minigames train magic.
+- **Magic (D-052, D-053):** MATK/MDEF exist; magic comes in a later area. Open: which skills
+  and minigames train magic, how the hero casts (abilities? a weapon type?), and the final
+  stat names (MATK/MDEF are placeholders).
 - **Item tuning:** prices, drop rates, upgrade cost curve and gear numbers are placeholders.
 - **Combat tuning:** every number in `data/enemies/`, the damage formula, Focus gain and learning chances are placeholders. Revisit after playtesting.
 - **Skill numbers tuning (D-047):** XP curve (5 XP, +1% per level), per-level effects,

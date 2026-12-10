@@ -291,3 +291,9 @@ User's direction.
 - Physical and magic damage will use separate stats to deal and to defend. Magic is not
   in the game from the start: a later area introduces it, with skills to train for it.
   Not built yet. Today all attacks use ATK/DEF.
+
+### D-053: Physical/magic split built now (2026-12-10)
+The user chose to build D-052's split now rather than with the magic area. New stats MATK
+and MDEF (placeholder names); MAGIC attacks use them instead of ATK/DEF, and still can't be
+dodged. Elements stay independent of physical/magic. The hero starts with MATK 0 and
+MDEF 5. The sample's Ember Breath and Quake became NATURAL attacks, so no enemy casts yet.

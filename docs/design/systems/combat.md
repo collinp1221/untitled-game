@@ -59,10 +59,12 @@ the hero and the sample enemies; `crit_damage`, +100% base, so ×2), so fights n
 instead of being a hard pass/fail line. Crits show as "Critical!" in the log and a big gold
 number. Skills that raise crit chance and crit damage are still to be designed.
 
-**Physical and magic (direction, D-052):** physical and magic damage will use separate
-attack and defense stats, and magic arrives in a later area with its own skills to train.
-Not built yet: today every attack, including the sample's MAGIC-type ones (Ember
-Breath, Quake), uses ATK and DEF. MAGIC type only means "can't be dodged".
+**Physical and magic (D-052, D-053):** WEAPON and NATURAL attacks use ATK vs DEF; MAGIC
+attacks use MATK vs MDEF (same formula). Magic also can't be dodged. Elements are separate
+from this: a fire sword hits physically, a fire spell magically, and fire_resist reduces both.
+Magic arrives in a later area with its own skills to train: until then the hero has
+MATK 0 and MDEF 5 (placeholder), and no sample enemy casts (Ember Breath and Quake are
+NATURAL attacks now).
 
 ### Traits (from skills, D-016)
 - **Dodge** (`dodge_chance`): avoid any non-magic attack completely.

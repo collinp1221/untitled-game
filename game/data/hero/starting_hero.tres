@@ -25,6 +25,8 @@ base_stats = Dictionary[StringName, float]({
 &"dodge_chance": 0.0,
 &"fire_resist": 0.0,
 &"hp": 100.0,
+&"matk": 0.0,
+&"mdef": 5.0,
 &"parry_chance": 0.0,
 &"spd": 10.0
 })

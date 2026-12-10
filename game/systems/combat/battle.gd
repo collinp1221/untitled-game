@@ -230,7 +230,7 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 				events.append_array(_hit(hero_unit, attacker, 1.0, AttackDef.Type.WEAPON,
 					w.def.element if w else &"", "riposte"))
 		return events
-	var damage := _damage(attacker, target, power, element)
+	var damage := _damage(attacker, target, power, element, type == AttackDef.Type.MAGIC)
 	# A critical hit: chance from the attacker's crit_chance stat (D-051), extra damage
 	# from its crit_damage stat (1.0 = +100%, so x2) (D-052).
 	var crit := damage > 0.0 and _rng.randf() < attacker.stat(&"crit_chance")
@@ -268,12 +268,14 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 
 
 ## Ratio damage: ATK × power × ATK/(ATK+DEF) × ±DAMAGE_SPREAD, then × (1 − resist) for elements.
+## Magic attacks use MATK and MDEF instead of ATK and DEF (D-053).
 ## Works the same at any scale (Disgaea-style numbers). TODO(tuning)
 ## resist < 0 = weakness (more damage), 1 = immune, > 1 = absorbs: returns a negative
 ## number, the HP the target heals (D-038).
-func _damage(attacker: Combatant, target: Combatant, power: float, element: StringName) -> float:
-	var atk := attacker.stat(&"atk")
-	var def := target.stat(&"def")
+func _damage(attacker: Combatant, target: Combatant, power: float, element: StringName,
+		magic: bool = false) -> float:
+	var atk := attacker.stat(&"matk" if magic else &"atk")
+	var def := target.stat(&"mdef" if magic else &"def")
 	var dmg := atk * power * atk / maxf(atk + def, 0.001) * _rng.randf_range(1.0 - DAMAGE_SPREAD, 1.0 + DAMAGE_SPREAD)
 	var resist := 0.0
 	if not element.is_empty():
