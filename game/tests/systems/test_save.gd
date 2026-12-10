@@ -114,13 +114,16 @@ func test_unknown_and_missing_skills_are_tolerated() -> void:
 func test_v2_saves_scale_skill_levels_and_drop_caps() -> void:
 	var store := _store()
 	var data := {"version": 2, "hero": {"level": 3, "skills": {
-		"swordplay": {"level": 7, "xp": 120.0, "cap": 15, "discovered": true}}}, "world": {}}
+		"swordplay": {"level": 7, "xp": 120.0, "cap": 15, "discovered": true},
+		"fire_resistance": {"level": 0, "xp": 80.9, "cap": 15, "discovered": true}}}, "world": {}}
 	var migrated := store._migrate(data)
 	assert_eq(int(migrated["version"]), SaveStore.VERSION)
 	var s: Dictionary = migrated["hero"]["skills"]["swordplay"]
-	assert_eq(int(s["level"]), 140)
+	assert_eq(int(s["level"]), 141, "7 x 20, plus 120 / 2263 XP of the next old level = 1 more")
 	assert_almost_eq(float(s["xp"]), 0.0)
 	assert_false(s.has("cap"))
+	var fire: Dictionary = migrated["hero"]["skills"]["fire_resistance"]
+	assert_eq(int(fire["level"]), 16, "81% of old level 1 becomes 16 levels, not a found skill at Lv 0")
 
 
 func test_saving_is_world_map_only() -> void:

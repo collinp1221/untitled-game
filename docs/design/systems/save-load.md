@@ -37,6 +37,8 @@ One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
 - Writes go to a `.tmp` file first, which is then renamed over the slot, so a crash mid-save can't destroy the old save.
 - `version` is checked. Newer versions are refused. `SaveStore._migrate` is where format upgrades go.
   Version history: 1 = hero + world. 2 = adds `hero.inventory`. Version 1 saves load with the starting gear.
+  3 = big skill numbers (D-047): skill levels x20, plus the progress toward the next old level
+  turned into extra levels (e.g. 81% of a level → +16), caps dropped.
 
 ## Interactions
 

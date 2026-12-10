@@ -92,13 +92,18 @@ func _migrate(data: Dictionary) -> Dictionary:
 		# v1 → v2: no inventory yet. Hero.load_save keeps the starting gear when it's missing.
 		data["version"] = 2
 	if int(data.get("version", 0)) == 2:
-		# v2 → v3 (D-047): skills have ~20x the levels and no caps. Scale levels, drop caps and
-		# in-level XP. Guardian cap bonuses from v2 are not converted to XP multipliers.
+		# v2 → v3 (D-047): skills have ~20x the levels and no caps. Scale levels, turn the
+		# progress into the next old level into new levels (so partial progress isn't lost),
+		# drop caps. Guardian cap bonuses from v2 are not converted to XP multipliers.
 		var hero: Dictionary = data.get("hero", {})
 		var skills: Dictionary = hero.get("skills", {})
 		for id: String in skills:
 			var s: Dictionary = skills[id]
-			s["level"] = int(s.get("level", 0)) * 20
+			var old_level := int(s.get("level", 0))
+			# The v2 curve, the same for every skill: 100 * (L + 1) ^ 1.5.
+			var old_need := 100.0 * pow(old_level + 1.0, 1.5)
+			var progress := clampf(float(s.get("xp", 0.0)) / old_need, 0.0, 0.999)
+			s["level"] = old_level * 20 + floori(progress * 20.0)
 			s["xp"] = 0.0
 			s.erase("cap")
 		data["version"] = 3
