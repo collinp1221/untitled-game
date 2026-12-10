@@ -151,7 +151,7 @@ func _on_run_ended(final_score: float) -> void:
 	var lines := "Score: %d    Reached tier %d\nFootwork XP +%d%s" % [
 		int(final_score), _game.run.tier, int(xp * mult),
 		"  (x%s)" % String.num(mult, 2) if not is_equal_approx(mult, 1.0) else ""]
-	_result.show_result("Training over!", lines, XpGain.for_skill(skill, level_before, xp_before))
+	_result.show_result("Training Over!", lines, XpGain.for_skill(skill, level_before, xp_before))
 
 
 func _popup(text: String, pos: Vector2, color: Color) -> void:
@@ -179,7 +179,7 @@ func _draw() -> void:
 	_draw_yard()
 	match _state:
 		State.READY:
-			_draw_center_text(font, "SWINGING SANDBAGS  -  Footwork training\n\nThe coach swings bags at you on the beat. Step out of the way.\nWhen the ring closes, the bag hits.\nLeave at the last moment for a close call.\n\nA / D or Left / Right\n\nSpace: start    Esc: back", 22)
+			_draw_center_text(font, "Swinging Sandbags  -  Footwork Training\n\nThe coach swings bags at you on the beat. Step out of the way.\nWhen the ring closes, the bag hits.\nLeave at the last moment for a close call.\n\nA / D or Left / Right\n\nSpace: Start    Esc: Back", 22)
 		State.PLAYING:
 			_draw_hud(font)
 		State.OVER:
@@ -268,8 +268,8 @@ func _draw_hero(x: float, blink: bool) -> void:
 func _draw_hud(font: Font) -> void:
 	var run := _game.run
 	draw_string(font, Vector2(30, 50), "Score %d" % int(run.score), HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
-	draw_string(font, Vector2(30, 90), "x%d   streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
-	draw_string(font, Vector2(30, 125), "Tier %d   %d lanes" % [run.tier, _game.lane_count()], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.SKY_BLUE)
+	draw_string(font, Vector2(30, 90), "x%d   Streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
+	draw_string(font, Vector2(30, 125), "Tier %d   %d Lanes" % [run.tier, _game.lane_count()], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.SKY_BLUE)
 	for i in run.rules.max_lives:
 		var c := Color.TOMATO if i < run.lives else Color(0.3, 0.3, 0.3)
 		draw_circle(Vector2(1220 - i * 40, 45), 14, c)

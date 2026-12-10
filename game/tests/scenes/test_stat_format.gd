@@ -3,7 +3,7 @@ extends TestCase
 
 func test_names() -> void:
 	assert_eq(StatFormat.stat_name(&"atk"), "ATK")
-	assert_eq(StatFormat.stat_name(&"dodge_chance"), "Dodge chance")
+	assert_eq(StatFormat.stat_name(&"dodge_chance"), "Dodge Chance")
 	assert_eq(StatFormat.stat_name(&"some_new_stat"), "Some New Stat")
 
 

@@ -12,7 +12,7 @@ func _ready() -> void:
 			_start_new(1)
 			return
 	var title := Label.new()
-	title.text = "UNTITLED GAME"
+	title.text = "Untitled Game"
 	title.position = Vector2(80, 70)
 	title.add_theme_font_size_override("font_size", 48)
 	add_child(title)
@@ -27,7 +27,7 @@ func _ready() -> void:
 		var cont := _button("Continue", Vector2(80, y + 36))
 		cont.disabled = Game.saves.read(slot).is_empty()
 		cont.pressed.connect(_continue.bind(slot))
-		var fresh := _button("New game", Vector2(300, y + 36))
+		var fresh := _button("New Game", Vector2(300, y + 36))
 		fresh.pressed.connect(_start_new.bind(slot))
 		if first_button == null:
 			first_button = fresh if cont.disabled else cont

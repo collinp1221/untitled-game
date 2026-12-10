@@ -32,15 +32,15 @@ func _ready() -> void:
 	_label.size = Vector2(1180, 70)
 	_label.text = _header()
 	_build_rows()
-	var back := _add_button("Back to the world  (Tab / Esc)", Vector2(48, 620))
+	var back := _add_button("Back to the World  (Tab / Esc)", Vector2(48, 620))
 	back.pressed.connect(_go_back)
-	_save_button = _add_button("Save (slot %d)" % Game.current_slot, Vector2(420, 620))
+	_save_button = _add_button("Save (Slot %d)" % Game.current_slot, Vector2(420, 620))
 	_save_button.pressed.connect(_save)
-	var quit := _add_button("Quit to title", Vector2(792, 620))
+	var quit := _add_button("Quit to Title", Vector2(792, 620))
 	quit.pressed.connect(func() -> void: get_tree().change_scene_to_file(Game.TITLE_SCENE))
-	var items := _add_button("Items & equipment  (I)", Vector2(48, 560))
+	var items := _add_button("Items & Equipment  (I)", Vector2(48, 560))
 	items.pressed.connect(func() -> void: get_tree().change_scene_to_file(Game.INVENTORY_SCENE))
-	var train := _add_button("Debug: train Swordplay", Vector2(792, 560))
+	var train := _add_button("Debug: Train Swordplay", Vector2(792, 560))
 	train.pressed.connect(func() -> void: get_tree().change_scene_to_file(STRIKE_CALLS))
 	_status = Label.new()
 	_status.position = Vector2(420, 580)
@@ -78,11 +78,17 @@ func _add_button(text: String, pos: Vector2) -> Button:
 
 func _header() -> String:
 	var hero: Hero = Game.hero
-	var traits := ", ".join(hero.traits.ids()) if not hero.traits.ids().is_empty() else "none"
-	var abilities := ", ".join(hero.abilities.ids()) if not hero.abilities.ids().is_empty() else "none"
-	return "HERO    Level %d   (%d / %d XP)    HP %d / %d    Gold %d\nTraits: %s    Abilities: %s" % [
+	var traits: PackedStringArray = []
+	for t: StringName in hero.traits.ids():
+		traits.append(String(t).capitalize())
+	var abilities: PackedStringArray = []
+	for a: StringName in hero.abilities.ids():
+		var def := AbilityDef.load_by_id(a)
+		abilities.append(def.display_name if def else String(a).capitalize())
+	return "Hero    Level %d   (%d / %d XP)    HP %d / %d    Gold %d\nTraits: %s    Abilities: %s" % [
 		hero.level, int(hero.combat_xp), int(hero.xp_to_next_level()), ceili(hero.hp), ceili(hero.max_hp()),
-		Game.world.gold, traits, abilities]
+		Game.world.gold, ", ".join(traits) if not traits.is_empty() else "None",
+		", ".join(abilities) if not abilities.is_empty() else "None"]
 
 
 # --- the list on the left -----------------------------------------------------
@@ -222,20 +228,20 @@ func _draw_skill(font: Font, id: StringName) -> void:
 		if grant:
 			text = StatFormat.stat_name(grant.stat)
 			var per := "  (%s per level)" % StatFormat.delta(grant.stat, grant.per_level) if grant.per_level != 0.0 else ""
-			value = (StatFormat.delta(grant.stat, grant.get_value(s.level)) if active else "from Lv %d" % effect.min_level) + per
+			value = (StatFormat.delta(grant.stat, grant.get_value(s.level)) if active else "From Lv %d" % effect.min_level) + per
 			if grant.type != StatModifier.Type.FLAT:
 				value = "%s%%" % _signed(grant.get_value(s.level) * 100.0)
 		else:
 			text = _unlock_name(effect)
-			value = "unlocked" if active else "at Lv %d" % effect.min_level
+			value = "Unlocked" if active else "At Lv %d" % effect.min_level
 		_row(font, y, "   " + text, value, COLOR_SKILL if active else DIM)
 		y += LINE
 	y += 8
-	_row(font, y, "XP multiplier", StatFormat.factor(hero.xp_multiplier(id)), Color.WHITE)
+	_row(font, y, "XP Multiplier", StatFormat.factor(hero.xp_multiplier(id)), Color.WHITE)
 	y += LINE
 	var any := false
 	if not is_equal_approx(s.def.xp_multiplier, 1.0):
-		_row(font, y, "   This skill's own rate", StatFormat.factor(s.def.xp_multiplier), COLOR_OTHER)
+		_row(font, y, "   This Skill's Own Rate", StatFormat.factor(s.def.xp_multiplier), COLOR_OTHER)
 		y += LINE
 		any = true
 	var stats: Array[StringName] = [Hero.skill_xp_stat(id)]
@@ -243,8 +249,8 @@ func _draw_skill(font: Font, id: StringName) -> void:
 		stats.append(Hero.TRAINING_XP)
 	for stat_id: StringName in stats:
 		for e: Dictionary in StatBreakdown.of(hero.stats.get_stat(stat_id)).percent_mult:
-			var scope := "all training" if stat_id == Hero.TRAINING_XP else "this skill"
-			_row(font, y, "   %s, %s" % [hero.describe_source(e["source"]), scope],
+			var scope := "All Training" if stat_id == Hero.TRAINING_XP else "This Skill"
+			_row(font, y, "   %s  ·  %s" % [hero.describe_source(e["source"]), scope],
 				StatFormat.factor(1.0 + float(e["value"])), _source_color(e["source"]))
 			y += LINE
 			any = true

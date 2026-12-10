@@ -201,7 +201,7 @@ func _draw_timeline(font: Font) -> void:
 	draw_rect(Rect2(0, 0, size.x, 56), Color(0, 0, 0, 0.5))
 	if _battle.is_over():
 		return
-	draw_string(font, Vector2(16, 34), "NEXT", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.6))
+	draw_string(font, Vector2(16, 34), "Next", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.6))
 	var x := 70.0
 	for u: Combatant in _battle.preview(TIMELINE_LEN):
 		var c: Color = Color.WHITE if u.is_hero else ENEMY_COLORS.get(u.enemy_def.id, Color(0.8, 0.3, 0.3))
@@ -236,7 +236,7 @@ func _draw_hud(font: Font) -> void:
 		draw_string(font, Vector2(16, log_top + 26 + i * 24), _log[i]["text"], HORIZONTAL_ALIGNMENT_LEFT,
 			size.x - 32, 17, _log[i]["color"])
 	# Controls / result.
-	var hint := "Space: speed x%d    Tab: skip to end    1-%d: Focus actions" % [int(SPEEDS[_speed_index]), options.size()]
+	var hint := "Space: Speed x%d    Tab: Skip to End    1-%d: Focus Actions" % [int(SPEEDS[_speed_index]), options.size()]
 	if _battle.is_over():
 		_draw_result(font)
 		return
@@ -264,6 +264,6 @@ func _draw_result(font: Font) -> void:
 			line += "    Found: %s" % ", ".join(parts)
 	draw_string(font, r.position + Vector2(20, 104), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 40, 20,
 		Color(1, 1, 1, 0.85))
-	var hint := "Space: skip" if not _result_view.is_done() else "Space / Enter: continue"
+	var hint := "Space: Skip" if not _result_view.is_done() else "Space / Enter: Continue"
 	draw_string(font, r.position + Vector2(0, r.size.y - 22), hint, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18,
 		Color(1, 1, 1, 0.7))

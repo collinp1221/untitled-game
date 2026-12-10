@@ -51,5 +51,5 @@ func _draw() -> void:
 	draw_string(font, Vector2(0, 60), _title, HORIZONTAL_ALIGNMENT_CENTER, size.x, 34, Color.WHITE)
 	draw_multiline_string(font, Vector2(20, 110), _lines, HORIZONTAL_ALIGNMENT_CENTER, size.x - 40, 22,
 		-1, Color(1, 1, 1, 0.85))
-	var hint := "Space: skip" if not _view.is_done() else "Space: train again    Esc: back"
+	var hint := "Space: Skip" if not _view.is_done() else "Space: Train Again    Esc: Back"
 	draw_string(font, Vector2(0, size.y - 28), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(1, 1, 1, 0.7))

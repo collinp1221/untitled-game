@@ -225,7 +225,7 @@ func _draw_hud(font: Font, map: MapData) -> void:
 	var hero := Game.hero
 	draw_string(font, Vector2(16, 27), "%s    Lv %d    HP %d/%d    Gold %d" % [
 		map.display_name, hero.level, ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-	draw_string(font, Vector2(size.x - 540, 27), "Move: WASD/arrows   F: search   I: items   Tab: status",
+	draw_string(font, Vector2(size.x - 540, 27), "Move: WASD / Arrows   F: Search   I: Items   Tab: Status",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.7))
 	var log_h := 24 * _log.size() + 16
 	draw_rect(Rect2(0, size.y - log_h, size.x, log_h), Color(0, 0, 0, 0.6))

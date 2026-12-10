@@ -41,7 +41,7 @@ func _ready() -> void:
 	_status.position = Vector2(650, 560)
 	add_child(_status)
 	var hint := Label.new()
-	hint.text = "Tab: %s    Enter: %s    Esc: leave" % [" / ".join(_pages), "do it"]
+	hint.text = "Tab: %s    Enter: %s    Esc: Leave" % [" / ".join(_pages), "Do It"]
 	hint.position = Vector2(48, 640)
 	hint.modulate = Color(1, 1, 1, 0.6)
 	add_child(hint)

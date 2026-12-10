@@ -267,3 +267,8 @@ skills; selecting one shows where its value comes from (base, hero level, each s
 each piece of gear, guardians and shrines, the ceiling), using the `source` every
 modifier already carries. Skills show their grants and every factor of their XP
 multiplier. Rough presentation (D-021). Details: `design/systems/stats.md`.
+
+### D-050: Capitalization rule for player-facing text (2026-12-10)
+The user found the mixed capitalization funky. Title Case for titles, headers, buttons,
+key hints, labels and names; sentence case for full sentences; ALL CAPS only for big
+callouts; never a raw id on screen. The rule lives in `game/CLAUDE.md`.

@@ -114,11 +114,11 @@ static func _unlock_text(effect: SkillEffect) -> String:
 	var ability := effect as AbilityUnlock
 	if ability:
 		var def := AbilityDef.load_by_id(ability.ability_id)
-		return "New ability: %s!" % (def.display_name if def else String(ability.ability_id))
+		return "New Ability: %s!" % (def.display_name if def else String(ability.ability_id))
 	var t := effect as TraitUnlock
 	if t:
-		return "New trait: %s!" % String(t.trait_id).capitalize()
-	return "New power!"
+		return "New Trait: %s!" % String(t.trait_id).capitalize()
+	return "New Power!"
 
 
 static func _fill(xp: float, needed: float) -> float:

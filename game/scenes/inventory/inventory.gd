@@ -173,9 +173,9 @@ func _bag_rect(i: int) -> Rect2:
 func _draw() -> void:
 	var font := get_theme_default_font()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.13, 0.12, 0.15))
-	draw_string(font, Vector2(48, 50), "INVENTORY", HORIZONTAL_ALIGNMENT_LEFT, -1, 28)
-	draw_string(font, Vector2(48, 84), "EQUIPPED", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
-	draw_string(font, Vector2(BAG_ORIGIN.x, 84), "BAG", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
+	draw_string(font, Vector2(48, 50), "Inventory", HORIZONTAL_ALIGNMENT_LEFT, -1, 28)
+	draw_string(font, Vector2(48, 84), "Equipped", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
+	draw_string(font, Vector2(BAG_ORIGIN.x, 84), "Bag", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
 	var focused_slot := Inventory.SLOTS[_slot_index]
 	# Equipment slots
 	for i in Inventory.SLOTS.size():
@@ -183,7 +183,7 @@ func _draw() -> void:
 		var rect := _slot_rect(i)
 		var piece: GearPiece = _inv().equipped.get(slot, null)
 		_draw_cell(rect, _area == Area.SLOTS and i == _slot_index, false)
-		var name_text := "(empty)"
+		var name_text := "(Empty)"
 		if piece:
 			ItemIcon.draw(self, rect, piece.def, font)
 			name_text = piece.display_name()
@@ -193,7 +193,7 @@ func _draw() -> void:
 			Color.WHITE if piece else Color(1, 1, 1, 0.4))
 	# Bag list (rows that fit the focused slot are highlighted while slots are focused)
 	if _bag.is_empty():
-		draw_string(font, BAG_ORIGIN + Vector2(12, 30), "(empty)", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.4))
+		draw_string(font, BAG_ORIGIN + Vector2(12, 30), "(Empty)", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(1, 1, 1, 0.4))
 	for i in range(_bag_scroll, mini(_bag.size(), _bag_scroll + VISIBLE_ROWS)):
 		var rect := _bag_rect(i)
 		var entry := _bag[i]
@@ -213,7 +213,7 @@ func _draw() -> void:
 		draw_string(font, BAG_ORIGIN + Vector2(0, VISIBLE_ROWS * ROW_H + 18), "%d-%d of %d" % [_bag_scroll + 1,
 			mini(_bag.size(), _bag_scroll + VISIBLE_ROWS), _bag.size()], HORIZONTAL_ALIGNMENT_RIGHT, BAG_WIDTH, 13, Color(1, 1, 1, 0.5))
 	_draw_details(font)
-	draw_string(font, Vector2(48, 690), "Arrows: move   Tab: slots / bag   Enter: equip / unequip / use   Esc or I: back",
+	draw_string(font, Vector2(48, 690), "Arrows: Move   Tab: Slots / Bag   Enter: Equip / Unequip / Use   Esc or I: Back",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.55))
 
 
@@ -255,7 +255,7 @@ func _draw_details(font: Font) -> void:
 				var current: GearPiece = _inv().equipped.get(slot, null)
 				if current:
 					lines.append("Equipped now: %s (%s)" % [current.display_name(), ", ".join(current.describe_effects())])
-	draw_string(font, DETAILS_ORIGIN + Vector2(0, -12), "DETAILS", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
+	draw_string(font, DETAILS_ORIGIN + Vector2(0, -12), "Details", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.6))
 	var y := DETAILS_ORIGIN.y + 22
 	for i in lines.size():
 		draw_multiline_string(font, Vector2(DETAILS_ORIGIN.x, y), lines[i], HORIZONTAL_ALIGNMENT_LEFT, DETAILS_WIDTH,
@@ -263,7 +263,7 @@ func _draw_details(font: Font) -> void:
 		var line_count := font.get_multiline_string_size(lines[i], HORIZONTAL_ALIGNMENT_LEFT, DETAILS_WIDTH, 17).y
 		y += line_count + 12
 	var h := Game.hero
-	var stats := "HP %d/%d   ATK %d   DEF %d   SPD %d   Fire resist %d%%   Gold %d" % [
+	var stats := "HP %d/%d   ATK %d   DEF %d   SPD %d   Fire Resist %d%%   Gold %d" % [
 		ceili(h.hp), ceili(h.max_hp()), int(h.stats.get_value(&"atk")), int(h.stats.get_value(&"def")),
 		int(h.stats.get_value(&"spd")), roundi(h.stats.get_value(&"fire_resist") * 100.0), Game.world.gold]
 	draw_string(font, Vector2(48, 640), stats, HORIZONTAL_ALIGNMENT_LEFT, -1, 16)

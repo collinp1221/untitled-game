@@ -32,6 +32,16 @@ tests/           test runner + tests, mirroring source paths (tests/systems/test
 - StringName literals (`&"foo"`) for ids and sources.
 - Placeholder numbers get `# TODO(tuning)`.
 
+## Player-facing text (D-050)
+
+- **Title Case** for titles, headers, buttons, menu items, key hints ("Space: Train Again"),
+  short labels and the names of stats, skills, items, traits and abilities: "Back to the
+  World", "Dodge Chance". Lowercase short articles, conjunctions and prepositions (a, an, the,
+  and, or, of, to, in, on, at, for, by) unless first.
+- **Sentence case** for full sentences: messages, log lines, descriptions, tutorials.
+- **ALL CAPS** only for big callouts: "VICTORY", "PERFECT", "+5 LEVELS".
+- Never show a raw id (`dodge`, `fire_resist`): use a display name (`StatFormat`, defs).
+
 ## Tests
 
 - Test files: `tests/**/test_*.gd`, `extends TestCase`. Each `func test_*() -> void` is one test.

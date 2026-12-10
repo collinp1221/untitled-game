@@ -189,7 +189,7 @@ func _on_run_ended(final_score: float) -> void:
 	var lines := "Score: %d    Reached tier %d\nSwordplay XP +%d%s" % [
 		int(final_score), _game.run.tier, int(xp * mult),
 		"  (x%s)" % String.num(mult, 2) if not is_equal_approx(mult, 1.0) else ""]
-	_result.show_result("Training over!", lines, XpGain.for_skill(skill, level_before, xp_before))
+	_result.show_result("Training Over!", lines, XpGain.for_skill(skill, level_before, xp_before))
 
 
 func _popup(text: String, pos: Vector2, color: Color) -> void:
@@ -209,7 +209,7 @@ func _draw() -> void:
 	_draw_dummy()
 	match _state:
 		State.READY:
-			_draw_center_text(font, "STRIKE CALLS  -  Swordplay training\n\nStrike the lit spot ON the beat, when the ring closes.\nDon't strike red calls.\n\nW A S D / arrows,  Space = centre (later tiers)\n\nSpace: start    Esc: back", 22)
+			_draw_center_text(font, "Strike Calls  -  Swordplay Training\n\nStrike the lit spot ON the beat, when the ring closes.\nDon't strike red calls.\n\nW A S D / Arrows,  Space = Centre (later tiers)\n\nSpace: Start    Esc: Back", 22)
 		State.PLAYING:
 			_draw_calls()
 			_draw_hud(font)
@@ -249,7 +249,7 @@ func _draw_calls() -> void:
 func _draw_hud(font: Font) -> void:
 	var run := _game.run
 	draw_string(font, Vector2(30, 50), "Score %d" % int(run.score), HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
-	draw_string(font, Vector2(30, 90), "x%d   streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
+	draw_string(font, Vector2(30, 90), "x%d   Streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
 	draw_string(font, Vector2(30, 125), "Tier %d   %d BPM" % [run.tier, int(_game.get_bpm())], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.SKY_BLUE)
 	for i in run.rules.max_lives:
 		var c := Color.TOMATO if i < run.lives else Color(0.3, 0.3, 0.3)
