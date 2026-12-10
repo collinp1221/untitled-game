@@ -2,8 +2,8 @@
 
 ## Current focus
 
-**Milestone 1: Core loop prototype.** Nothing is started yet. Next step: agree on
-the core loop (see open questions), then pick the first slice.
+**Milestone 1: Core loop prototype.** The core loop is agreed (D-009 to D-014).
+Next step: agree on M1's scope below, then design the first skill and minigame.
 
 ## Milestones
 
@@ -14,11 +14,13 @@ the core loop (see open questions), then pick the first slice.
 - [x] Stat + modifier core (prototype): 2026-12-09
 
 ### M1: Core loop prototype (proposed, not agreed)
-The smallest playable "get stronger" loop, with placeholder art.
-- [ ] Decide the core loop and the first set of stats
-- [ ] Player character entity holding stats
-- [ ] One training minigame that permanently raises a stat
-- [ ] One simple fight that uses those stats
+The smallest playable Train → Fight loop, with placeholder art. (Exploration comes in M2.)
+- [x] Decide the core loop: 2026-12-09
+- [ ] Decide the first few stats and skills
+- [ ] Skill system: XP, levels, cap, grants stat modifiers
+- [ ] Hero entity holding stats and skills
+- [ ] One training minigame: score → skill XP
+- [ ] One auto-battle fight that uses the hero's stats. Winning raises the skill cap
 - [ ] Save / load of progression
 - [ ] Stat screen showing values and where they come from
 
@@ -28,3 +30,4 @@ Exploration, items, leveling, more minigames, more progression layers.
 ## Done log
 
 - 2026-12-09: Project set up (M0).
+- 2026-12-09: Core loop and pillars agreed (D-008 to D-014).

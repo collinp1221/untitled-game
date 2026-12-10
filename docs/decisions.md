@@ -43,3 +43,26 @@ skill/stat XP (like Swords & Souls and Cauldron). Combat is the reason to train:
 turn-based, with auto-battle at least as an option and possibly some player
 input. Exploration happens on a world map with towns and dungeons, full of
 hidden rewards. Details are in `design/core-loop.md`.
+
+### D-009: Core loop is Train → Fight → Explore → Train (2026-12-09)
+Each pillar must feed the other two. See `design/core-loop.md`.
+
+### D-010: Skills are the unit of training (2026-12-09)
+Minigames give skill XP. Skill levels grant `StatModifier`s (source `skill:<id>`).
+There are combat skills and field skills. (Implied by D-011. The user can still revise it.)
+
+### D-011: Training pacing comes from skill caps raised by progress (2026-12-09)
+No energy or timers: training is never rationed. Each skill has a cap that combat
+and exploration progress raises. This keeps the fun part unlimited while making
+the other pillars necessary.
+
+### D-012: Field skills gate parts of the world, sparingly (2026-12-09)
+Trained skill levels unlock some places and secrets. Use it as spice, mostly for
+optional content, and don't make it the main gating structure.
+
+### D-013: Solo hero (2026-12-09)
+One protagonist, no party/roster.
+
+### D-014: Combat is auto-resolving turns with tactics and limited manual input (2026-12-09)
+Roughly agreed: pre-fight tactics (priority rules), a limited in-fight resource
+for manual actions, and a full-auto toggle. Details are TBD in the combat design.
