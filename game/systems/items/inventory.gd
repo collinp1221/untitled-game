@@ -74,6 +74,23 @@ func is_equipped(piece: GearPiece) -> bool:
 	return equipped.values().has(piece)
 
 
+## Gear pieces in the bag (not equipped). Equipped gear lives in its slot (D-039).
+func bag_gear() -> Array[GearPiece]:
+	var out: Array[GearPiece] = []
+	for p: GearPiece in gear:
+		if not is_equipped(p):
+			out.append(p)
+	return out
+
+
+## Stackable item ids in a stable order.
+func stack_ids() -> Array[StringName]:
+	var out: Array[StringName] = []
+	out.assign(stacks.keys())
+	out.sort()
+	return out
+
+
 func weapon() -> GearPiece:
 	return equipped.get(&"weapon", null)
 

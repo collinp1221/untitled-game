@@ -182,3 +182,8 @@ and sell at 50%, save format version 2 adds the inventory.
 ### D-038: Resistance above 100% absorbs, for everyone (2026-12-09)
 Resistance below 0 is a weakness. Above 100% the element heals instead, for the
 hero and enemies alike. It should be possible but very rare and hard to reach.
+
+### D-039: Equipment has its own slot panel; items get sprites (2026-12-09)
+The inventory screen shows equipped gear in dedicated slots (weapon, armor,
+2 accessories), separate from the bag. The bag is a grid of item cells. Items
+will have sprites (`ItemDef.icon`). Until then, placeholders are drawn from kind and name.

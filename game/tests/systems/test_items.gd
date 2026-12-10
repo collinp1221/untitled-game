@@ -236,3 +236,13 @@ func test_trade_actions_work_as_callables() -> void:
 	var action: Callable = Trade.buy.bind(_item(&"potion"), hero, world)
 	assert_eq(action.call(), "")
 	assert_eq(hero.inventory.count(&"potion"), 1)
+
+
+func test_bag_excludes_equipped_gear() -> void:
+	var hero := _hero()
+	assert_eq(hero.inventory.bag_gear().size(), 0, "starting gear is all equipped")
+	var iron := hero.inventory.add(_item(&"iron_sword"))
+	assert_eq(hero.inventory.bag_gear(), [iron] as Array[GearPiece])
+	hero.inventory.equip(iron, hero)
+	assert_eq(hero.inventory.bag_gear().size(), 1, "the wooden sword moved to the bag")
+	assert_eq(hero.inventory.bag_gear()[0].def.id, &"wooden_sword")

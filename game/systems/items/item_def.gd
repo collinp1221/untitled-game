@@ -11,6 +11,8 @@ const DIR := "res://data/items"
 @export var id: StringName
 @export var display_name: String
 @export_multiline var description: String = ""
+## Sprite for slots and the bag. Null = a placeholder drawn from kind and name.
+@export var icon: Texture2D
 @export var kind: Kind = Kind.MATERIAL
 ## Shop price. Selling pays half. TODO(tuning)
 @export var value: int = 1
