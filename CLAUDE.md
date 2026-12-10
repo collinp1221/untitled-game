@@ -70,4 +70,7 @@ tools/               dev scripts (godot.ps1, test.ps1)
   - New convention or command → the relevant `CLAUDE.md`.
 - CLAUDE.md files hold **instructions and conventions**, not design content.
   Design lives in `docs/`. Keep each CLAUDE.md short. Prune anything stale.
+- **Git:** work directly on `main`. Commit at logical checkpoints, after the tests
+  pass, and push to `origin` without asking. Never force-push or rewrite pushed history.
+  (Git may not be on PATH in a fresh shell. If so, use `C:\Program Files\Git\cmd\git.exe`.)
 - The user is an experienced programmer: be concise, skip basics.
