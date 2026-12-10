@@ -1,0 +1,77 @@
+# Training minigames
+
+**Status:** Designed (shared rules). The first minigame is not chosen yet.
+**Code:** none yet
+**Tests:** none yet
+
+## Purpose
+
+The heart of the game (D-008). You play a minigame, and your final score becomes
+skill XP (D-010). Each minigame trains one skill (maybe more later).
+
+## Shared rules (agreed, D-018)
+
+These apply to every training minigame unless its doc says otherwise:
+
+- **Endless.** No timer: you play until you fail a set number of times (e.g. 3 lives).
+- **Ramps up.** It starts easy and calm, then gets faster and more intense the
+  longer you last.
+- **Rewards lasting longer.** Points per success grow as the run goes on
+  (a multiplier or rising point values), so long runs are worth much more than short ones.
+- **Final score → XP** for the skill being trained.
+- **Should *feel* like training:** a dojo or training yard, with a coach, dummies, targets.
+- **Input is chosen per minigame:** mouse, keyboard, or both.
+
+### Proposed shared structure (not agreed)
+
+So every minigame plays and pays out consistently, and new ones are cheap to add:
+- A common logic core: lives, score, multiplier, difficulty level, and an `ended(score)` signal.
+  Each minigame supplies only its own gameplay and difficulty curve.
+- **Multiplier** grows with a streak of clean hits, and a miss resets it
+  (proposed). Alternative: it grows with time survived and a miss doesn't reset it.
+- **Difficulty tier** rises every N successes. Each tier speeds things up and/or
+  introduces a new element, so ramp-ups feel like "level ups" within a run.
+- **XP = final score × a per-minigame rate** (placeholder). Because the
+  multiplier ramps, XP grows faster than linearly with run length.
+
+## Swordplay minigame ideas (pick one, or mix)
+
+### A. Strike Calls (rhythm, keyboard or mouse)
+A training dummy in the yard, with a coach beating a drum. On each beat a spot on
+the dummy lights up (high, low, left, right, centre), and you strike it on the beat.
+- **Ramp:** the drum tempo rises. New elements over time: double strikes,
+  held strikes, combos called in advance, and *feints* (red marks you must NOT hit).
+- **Fail:** wrong spot, off-beat, or hitting a feint.
+- **Feel:** closest to the Swords & Souls feel, but it's about reading the call
+  and keeping the rhythm, not directional apples. The drum makes the speed-up felt.
+
+### B. Straw Cutting (precision slashing, mouse)
+Straw rolls and bamboo are tossed into the air. Each shows a cut line, and you
+slash along it with a mouse drag before it lands.
+- **Ramp:** more items at once, faster tosses, thinner targets, cut lines shown only briefly.
+- **Fail:** a miss, or a cut far off the line. Bonus for near-perfect angles.
+- **Feel:** satisfying swipes. Skill comes from precision more than rhythm.
+
+### C. Swinging Sandbags (timing, keyboard lanes)
+Sandbags on ropes swing toward you from several lanes. Strike each one at the
+bottom of its arc. Too early or too late, and it knocks you back.
+- **Ramp:** more lanes active, faster swings, bags at different rope lengths (different periods).
+- **Fail:** getting hit. Bonus for perfect timing.
+- **Feel:** predictable arcs you learn to read, with the yard filling up as it ramps.
+  (Arguably a better fit for **Parry** or **Footwork**.)
+
+### D. Training Master (call and response, keyboard)
+The master performs a short sequence of strikes, and you repeat it.
+Sequences get longer and faster.
+- **Feel:** memory more than intensity, so a weaker fit for "fast-paced". It might suit a later skill.
+
+Ideas not used for Swordplay can serve other skills.
+
+## Open questions
+
+- Which idea for Swordplay?
+- Multiplier rule: streak-based (miss resets) or time-based?
+- Does the trained skill's level change the minigame (e.g. slightly wider timing
+  windows), or is the minigame purely player skill?
+- Can lives be earned back during a run?
+- Per-minigame high scores / records, and a reward for beating them?

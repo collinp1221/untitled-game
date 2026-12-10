@@ -84,3 +84,9 @@ Stats: HP, ATK, DEF, SPD, plus trait stats parry_chance and dodge_chance.
 Skills: Swordplay (ATK, Cleave ability), Parry (parry_chance, Parry/Riposte
 traits), Footwork (SPD, dodge_chance, Dodge trait). Numbers are placeholders.
 Data: `game/data/skills/*.tres`, `game/data/hero/starting_hero.tres`.
+
+### D-018: Shared rules for training minigames (2026-12-09)
+Endless: play until you fail a set number of times. Starts easy, then gets faster
+and more intense. Lasting longer pays more (growing multiplier or point values).
+Final score becomes skill XP. Should feel like training. Input (mouse, keyboard,
+or both) is chosen per minigame. See `design/systems/training-minigames.md`.
