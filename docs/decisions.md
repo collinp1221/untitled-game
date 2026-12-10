@@ -197,3 +197,8 @@ fight that never respawns and gives no cap bonus. Guardians never respawn either
 ### D-041: The bag is an icon list (2026-12-09)
 Supersedes D-039's bag grid: the bag is a list with an icon on each row. The
 separate equipment slot panel from D-039 stays as it is.
+
+### D-042: Footwork trains with Swinging Sandbags (dodge version) (2026-12-09)
+The reserve concept from D-019, flipped to evading: sandbags swing through lanes
+and the hero steps between lanes to stay clear. Proposed details in
+`design/minigames/swinging-sandbags.md`, not yet agreed.

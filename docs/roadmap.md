@@ -29,7 +29,7 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 
 ### Later (unordered)
 - Strike Calls: playtest pass (see "Revisit after playtesting"), then doubles, holds, combos, real art/audio.
-- Swinging Sandbags minigame (likely Parry or Footwork).
+- Swinging Sandbags minigame for Footwork: designed (D-042), details pending approval.
 - Items, more minigames, more progression layers.
 
 ## Done log
