@@ -29,13 +29,14 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 
 ### Later (unordered)
 - Strike Calls: playtest pass (see "Revisit after playtesting"), then doubles, holds, combos, real art/audio.
-- Swinging Sandbags minigame for Footwork: designed (D-042), details pending approval.
+- Swinging Sandbags: playtest pass, then tuning.
 - Items, more minigames, more progression layers.
 
 ## Done log
 
 - 2026-12-09: Project set up (M0).
 - 2026-12-09: Core loop and pillars agreed (D-008 to D-014).
+- 2026-12-09: Swinging Sandbags (Footwork) rough prototype playable, trainer in town (D-042).
 - 2026-12-09: Strike Calls rough prototype playable. Breadth-first plan adopted (D-021).
 - 2026-12-09: Rough exploration slice playable (D-026).
 - 2026-12-09: Rough combat playable, all three pillars connected (D-032).

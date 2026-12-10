@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="SandbagsTuning" format=3]
+
+[ext_resource type="Script" path="res://systems/minigames/minigame_rules.gd" id="1_gseaf"]
+[ext_resource type="Script" path="res://systems/minigames/swinging_sandbags/sandbags_tuning.gd" id="2_mdwjy"]
+[ext_resource type="Script" path="res://systems/minigames/swinging_sandbags/sandbags_tier.gd" id="3_qdalt"]
+
+[sub_resource type="Resource" id="Resource_s24b7"]
+script = ExtResource("1_gseaf")
+hits_per_tier = PackedInt32Array(8, 10, 12, 12, 14, 16)
+multiplier_thresholds = PackedInt32Array(10, 25, 50, 100)
+
+[sub_resource type="Resource" id="Resource_w0g2b"]
+script = ExtResource("3_qdalt")
+
+[sub_resource type="Resource" id="Resource_xotgy"]
+script = ExtResource("3_qdalt")
+period_min = 2.4
+period_max = 3.0
+
+[sub_resource type="Resource" id="Resource_xvgml"]
+script = ExtResource("3_qdalt")
+lanes = 4
+period_min = 2.4
+period_max = 3.0
+
+[sub_resource type="Resource" id="Resource_pfmwh"]
+script = ExtResource("3_qdalt")
+lanes = 4
+period_min = 2.0
+period_max = 2.6
+
+[sub_resource type="Resource" id="Resource_vg4xw"]
+script = ExtResource("3_qdalt")
+lanes = 5
+period_min = 2.0
+period_max = 2.6
+
+[sub_resource type="Resource" id="Resource_bbcuf"]
+script = ExtResource("3_qdalt")
+lanes = 5
+period_min = 1.8
+period_max = 2.4
+side_swinger_chance = 0.25
+
+[resource]
+script = ExtResource("2_mdwjy")
+rules = SubResource("Resource_s24b7")
+tiers = Array[ExtResource("3_qdalt")]([SubResource("Resource_w0g2b"), SubResource("Resource_xotgy"), SubResource("Resource_xvgml"), SubResource("Resource_pfmwh"), SubResource("Resource_vg4xw"), SubResource("Resource_bbcuf")])

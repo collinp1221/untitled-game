@@ -34,7 +34,7 @@ window briefly. The user's keystrokes can reach it, so mention it before recordi
 ```powershell
 ./tools/godot.ps1 --path game <scene.tscn> --write-movie <dir>/f.png --fixed-fps 10 --quit-after 100 --autostart --autoplay
 ```
-Scenes that support it take debug flags: Strike Calls has `--autostart`/`--autoplay`.
+Scenes that support it take debug flags: both minigames (Strike Calls, Swinging Sandbags) have `--autostart`/`--autoplay`.
 Exploration has `--autowalk=<U/D/L/R/F letters>`, a scripted walk where F means search
 (it also skips the title with a new game; `--newgame` does that alone).
 Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat` and `--autoreturn`

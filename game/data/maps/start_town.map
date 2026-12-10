@@ -6,6 +6,7 @@ ground = _
 @ = spawn
 E = door overworld T
 R = trainer strike_calls
+F = trainer swinging_sandbags
 I = inn
 P = shop general
 K = smith
@@ -14,7 +15,7 @@ N = npc "The cave past the Greyfang pass is full of bats... but my grandpa swore
 [grid]
 ####################
 #__________________#
-#_R_______I______N_#
+#_R_F_____I______N_#
 #__________________#
 #___"""______"""___#
 #__________________#

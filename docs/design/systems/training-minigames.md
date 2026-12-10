@@ -39,7 +39,7 @@ So every minigame plays and pays out consistently, and new ones are cheap to add
 | Minigame | Skill | Status | Doc |
 |---|---|---|---|
 | Strike Calls | Swordplay | Rough prototype (D-021) | [../minigames/strike-calls.md](../minigames/strike-calls.md) |
-| Swinging Sandbags | Footwork | Designed (D-042): dodge version, details proposed | [../minigames/swinging-sandbags.md](../minigames/swinging-sandbags.md) |
+| Swinging Sandbags | Footwork | Rough prototype (D-042), dodge version | [../minigames/swinging-sandbags.md](../minigames/swinging-sandbags.md) |
 
 ## Original Swordplay ideas (2026-12-09)
 

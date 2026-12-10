@@ -1,9 +1,11 @@
 # Swinging Sandbags (Footwork)
 
-**Status:** Concept chosen (D-042). Details proposed, not agreed.
+**Status:** Rough prototype, playable (D-042, approved 2026-12-09). Numbers are placeholders.
 **Trains:** Footwork (+SPD, dodge chance)
-**Code:** none yet
-**Tests:** none yet
+**Code:** `game/systems/minigames/swinging_sandbags/` (logic), `game/scenes/minigames/swinging_sandbags/` (scene)
+**Data:** `game/data/minigames/swinging_sandbags.tres`
+**Tests:** `game/tests/systems/test_sandbags_game.gd`
+**Play:** the `F` trainer in the starting town, or run the scene directly (`--autostart`, `--autoplay`).
 
 Shared rules (endless, lives, ramp, multiplier, score → XP) are in
 [../systems/training-minigames.md](../systems/training-minigames.md). This doc covers only what's specific.
@@ -16,7 +18,7 @@ stand, and back. You step left and right between lanes to stay clear. It's about
 **reading the arcs**: each bag has its own rhythm (rope length), so the safe lane
 keeps changing. Evading, not hitting, which fits Footwork.
 
-## Proposed design
+## Design
 
 ### Layout and input (keyboard)
 - A row of **lanes** (3 at first, up to 5). The hero stands in one lane.
@@ -50,14 +52,26 @@ keeps changing. Evading, not hitting, which fits Footwork.
 | 4 | 4 | 4 | 2.0–2.6 s | faster |
 | 5 | 5 | 5 | 2.0–2.6 s | a fifth lane |
 | 6 | 5 | 5 | 1.8–2.4 s | **side-swingers**: some bags swing sideways across 2 lanes |
-| 7+ | 5 | 5 | −5% per tier | more side-swingers |
+| 7+ | 5 | 5 | −5% per tier, floor 1.2 s | side-swingers as tier 6 |
 
 Tier-ups come after a per-tier number of dodges, like Strike Calls (shared `hits_per_tier`).
 
 ### In the world
 A second **trainer** in the starting town: `trainer swinging_sandbags`.
 
-### Build plan (rough, breadth first)
+### Built so far
+All of the above except: "more side-swingers" past tier 6 (the chance stays at 25%).
+Bags swing like pendulums: in for half a period, back for half a period, and they wait
+at the back while the coach holds them. Shadows turn red 0.5 s before a pass.
+Implementation notes:
+- A step first resolves every pass due by its timestamp, so a late frame can't
+  turn a finished pass into a hit.
+- The always-solvable rule holds a bag back if its pass would land within 0.35 s of
+  passes that cover every other lane. A bot survives 10 simulated minutes (tier 60+) with no hits.
+- Endless tiers have a minimum swing period (1.2 s). Without it, periods shrank toward
+  zero and the run stalled.
+
+### Original build plan
 1. Logic: `SwingingSandbagsGame` with explicit time (`update(now)`, `step(dir, now)`),
    using the shared `MinigameRun`. Tuning as data (`data/minigames/swinging_sandbags.tres`).
 2. Tests: dodge and perfect-dodge rules, hits, tier-ups, and a long simulated run
@@ -66,6 +80,9 @@ A second **trainer** in the starting town: `trainer swinging_sandbags`.
 4. Town trainer, XP into Footwork.
 
 ## Open questions
+
+- Pacing: the bot clears tiers fast late on (tier ~20 at 4 minutes). Probably fine for
+  humans, but check in the playtest whether tiers should need more dodges.
 
 - Should Footwork's level make the minigame easier (e.g. faster steps)?
 - A dash (two lanes at once) as a later element, or a different minigame's thing?

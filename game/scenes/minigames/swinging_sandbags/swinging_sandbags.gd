@@ -1,0 +1,280 @@
+extends Control
+## Swinging Sandbags scene: rough placeholder presentation (D-042). All rules live in
+## SandbagsGame. This draws the state, plays sounds and forwards key presses.
+## Debug args: --autostart (skip the title), --autoplay (dodging bot).
+
+const TUNING := "res://data/minigames/swinging_sandbags.tres"
+const SKILL := &"footwork"
+
+const LANE_WIDTH := 170.0
+const BEAM_Y := 150.0
+const FLOOR_Y := 600.0
+const HERO_Y := 600.0
+## How long before its pass a bag is drawn as dangerous (shadow turns red).
+const DANGER_TIME := 0.5
+
+enum State { READY, PLAYING, OVER }
+
+var _state := State.READY
+var _game: SandbagsGame
+var _autoplay := false
+## Movie Maker mode advances time per frame, so use frame time there instead of the wall clock.
+var _frame_clock := false
+var _elapsed := 0.0
+var _start_usec := 0
+## Floating feedback: {text, pos, color, born}.
+var _popups: Array[Dictionary] = []
+var _result_text := ""
+var _coach_text := ""
+
+@onready var _whoosh := _make_player(SfxSynth.drum(false))
+@onready var _perfect := _make_player(SfxSynth.drum(true))
+@onready var _thud := _make_player(SfxSynth.thwack())
+@onready var _buzz := _make_player(SfxSynth.buzz())
+
+
+func _ready() -> void:
+	# Also check engine args: PowerShell strips a bare `--` when calling tools/godot.ps1.
+	var args := OS.get_cmdline_user_args() + OS.get_cmdline_args()
+	_autoplay = "--autoplay" in args
+	_frame_clock = not Engine.get_write_movie_path().is_empty()
+	if "--autostart" in args:
+		_start()
+
+
+func _make_player(stream: AudioStream) -> AudioStreamPlayer:
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.max_polyphony = 4
+	add_child(p)
+	return p
+
+
+func _now() -> float:
+	if _frame_clock:
+		return _elapsed
+	return (Time.get_ticks_usec() - _start_usec) / 1_000_000.0
+
+
+func _start() -> void:
+	_game = SandbagsGame.new(load(TUNING) as SandbagsTuning)
+	_game.pass_resolved.connect(_on_pass_resolved)
+	_game.lanes_changed.connect(_on_lanes_changed)
+	_game.run.ended.connect(_on_run_ended)
+	_game.run.tier_changed.connect(_on_tier_changed)
+	_popups.clear()
+	_coach_text = "Keep moving!"
+	_elapsed = 0.0
+	_start_usec = Time.get_ticks_usec()
+	_state = State.PLAYING
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	if _state == State.PLAYING:
+		var now := _now()
+		if _autoplay:
+			_game.autoplay_step(now)
+		_game.update(now)
+	queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	match _state:
+		State.READY, State.OVER:
+			if key.keycode == KEY_SPACE:
+				_start()
+			elif key.keycode == KEY_ESCAPE:
+				get_tree().change_scene_to_file(Game.return_scene)
+		State.PLAYING:
+			match key.keycode:
+				KEY_ESCAPE:
+					_game.run.end()
+				KEY_LEFT, KEY_A:
+					_game.step(-1, _now())
+				KEY_RIGHT, KEY_D:
+					_game.step(1, _now())
+
+
+# --- game signals -------------------------------------------------------------
+
+func _on_pass_resolved(bag: Sandbag, result: SandbagsGame.Result) -> void:
+	var pos := Vector2(_bag_x(bag), FLOOR_Y - 90)
+	match result:
+		SandbagsGame.Result.PERFECT:
+			_popup("CLOSE CALL!", pos, Color.GOLD)
+			_perfect.play()
+		SandbagsGame.Result.DODGE:
+			_popup("dodge", pos, Color.LIGHT_GREEN)
+			_whoosh.play()
+		SandbagsGame.Result.HIT:
+			_popup("OOF", pos, Color.TOMATO)
+			_thud.play()
+			_buzz.play()
+		SandbagsGame.Result.NONE:
+			_whoosh.play()
+
+
+func _on_lanes_changed(count: int) -> void:
+	_coach_text = "Another bag! %d lanes." % count
+
+
+func _on_tier_changed(tier: int) -> void:
+	_popup("TIER %d" % tier, Vector2(640, 110), Color.SKY_BLUE)
+
+
+func _on_run_ended(final_score: float) -> void:
+	_state = State.OVER
+	var skill := Game.hero.get_skill(SKILL)
+	var level_before := skill.level
+	var xp := _game.run.get_xp()
+	Game.hero.train(SKILL, xp)
+	_result_text = "Training over!\n\nScore: %d    Reached tier %d\nFootwork XP +%d\nFootwork Lv %d → %d  (cap %d)%s\n\nSpace: train again    Esc: back" % [
+		int(final_score), _game.run.tier, int(xp), level_before, skill.level, skill.cap,
+		"  CAPPED" if skill.is_capped() else ""]
+
+
+func _popup(text: String, pos: Vector2, color: Color) -> void:
+	_popups.append({"text": text, "pos": pos, "color": color, "born": _elapsed})
+
+
+# --- drawing ------------------------------------------------------------------
+
+func _lane_count() -> int:
+	return _game.lane_count() if _game else 3
+
+
+func _lane_x(lane: float) -> float:
+	return size.x / 2.0 + (lane - (_lane_count() - 1) / 2.0) * LANE_WIDTH
+
+
+## Centre x of a bag (a side-swinger sits between its two lanes).
+func _bag_x(bag: Sandbag) -> float:
+	return _lane_x(bag.lane + (0.5 if bag.side_swinger else 0.0))
+
+
+func _draw() -> void:
+	var font := get_theme_default_font()
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.16, 0.2, 0.16))
+	draw_rect(Rect2(0, 470, size.x, size.y - 470), Color(0.35, 0.28, 0.18))
+	_draw_yard()
+	match _state:
+		State.READY:
+			_draw_center_text(font, "SWINGING SANDBAGS  -  Footwork training\n\nThe bags swing at you. Step out of the way.\nA dodge only counts if you were in the bag's lane.\nLeave at the last moment for a close call.\n\nA / D or Left / Right\n\nSpace: start    Esc: back", 22)
+		State.PLAYING:
+			_draw_hud(font)
+		State.OVER:
+			_draw_hud(font)
+			_draw_center_text(font, _result_text, 26)
+	_draw_popups(font)
+
+
+func _draw_yard() -> void:
+	var lanes := _lane_count()
+	var left := _lane_x(-0.5)
+	var right := _lane_x(lanes - 0.5)
+	# Lane marks on the floor
+	for i in lanes + 1:
+		var x := _lane_x(i - 0.5)
+		draw_line(Vector2(x, 480), Vector2(x, size.y), Color(0, 0, 0, 0.25), 2.0)
+	# Beam and posts
+	var wood := Color(0.5, 0.34, 0.18)
+	draw_rect(Rect2(left - 30, BEAM_Y - 18, right - left + 60, 22), wood)
+	draw_rect(Rect2(left - 30, BEAM_Y, 18, 340), wood.darkened(0.2))
+	draw_rect(Rect2(right + 12, BEAM_Y, 18, 340), wood.darkened(0.2))
+	if _game == null:
+		_draw_hero(_lane_x(1), false)
+		return
+	var now := _now()
+	# Shadows first, then bags far to near, then the hero in front.
+	var sorted: Array[Sandbag] = _game.bags.duplicate()
+	sorted.sort_custom(_closer_last.bind(now))
+	for bag: Sandbag in sorted:
+		_draw_shadow(bag, now)
+	for bag: Sandbag in sorted:
+		_draw_bag(bag, now)
+	var blink := _game.is_invulnerable(now) and int(now * 12.0) % 2 == 0
+	if _state == State.PLAYING or _state == State.OVER:
+		_draw_hero(_lane_x(_game.hero_lane), blink)
+
+
+func _closer_last(a: Sandbag, b: Sandbag, now: float) -> bool:
+	return a.reach(now) < b.reach(now)
+
+
+func _reach(bag: Sandbag, now: float) -> float:
+	return bag.reach(now)
+
+
+func _draw_shadow(bag: Sandbag, now: float) -> void:
+	var r := _reach(bag, now)
+	var w := (LANE_WIDTH * (1.8 if bag.side_swinger else 0.8)) * (0.3 + 0.7 * r)
+	var danger := bag.next_pass - now < DANGER_TIME
+	var c := Color(0.8, 0.1, 0.1, 0.25 + 0.4 * r) if danger else Color(0, 0, 0, 0.15 + 0.35 * r)
+	var center := Vector2(_bag_x(bag), FLOOR_Y + 30)
+	draw_set_transform(center, 0.0, Vector2(1.0, 0.28))
+	draw_circle(Vector2.ZERO, w / 2.0, c)
+	draw_set_transform(Vector2.ZERO)
+
+
+func _draw_bag(bag: Sandbag, now: float) -> void:
+	var r := _reach(bag, now)
+	var x := _bag_x(bag)
+	var pos := Vector2(x, lerpf(300.0, 520.0, r))
+	var scale := lerpf(0.55, 1.4, r)
+	var rope := Color(0.85, 0.8, 0.65)
+	if bag.side_swinger:
+		draw_line(Vector2(_lane_x(bag.lane), BEAM_Y), pos, rope, 2.0)
+		draw_line(Vector2(_lane_x(bag.lane + 1), BEAM_Y), pos, rope, 2.0)
+	else:
+		draw_line(Vector2(x, BEAM_Y), pos, rope, 2.0 + scale)
+	var body := Rect2(pos - Vector2(32, 10) * scale, Vector2(64, 90) * scale)
+	var fill := Color(0.72, 0.6, 0.4) if not bag.side_swinger else Color(0.65, 0.45, 0.35)
+	draw_rect(body, fill)
+	draw_rect(body, fill.darkened(0.4), false, 2.0)
+	draw_line(body.position + Vector2(0, body.size.y * 0.3), body.position + Vector2(body.size.x, body.size.y * 0.3), fill.darkened(0.3), 2.0)
+
+
+func _draw_hero(x: float, blink: bool) -> void:
+	if blink:
+		return
+	var c := Color(0.3, 0.55, 0.95)
+	draw_circle(Vector2(x, HERO_Y - 70), 18, Color(0.95, 0.8, 0.65))
+	draw_rect(Rect2(x - 20, HERO_Y - 52, 40, 52), c)
+	draw_rect(Rect2(x - 18, HERO_Y, 14, 30), c.darkened(0.3))
+	draw_rect(Rect2(x + 4, HERO_Y, 14, 30), c.darkened(0.3))
+
+
+func _draw_hud(font: Font) -> void:
+	var run := _game.run
+	draw_string(font, Vector2(30, 50), "Score %d" % int(run.score), HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
+	draw_string(font, Vector2(30, 90), "x%d   streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
+	draw_string(font, Vector2(30, 125), "Tier %d   %d lanes" % [run.tier, _game.lane_count()], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.SKY_BLUE)
+	for i in run.rules.max_lives:
+		var c := Color.TOMATO if i < run.lives else Color(0.3, 0.3, 0.3)
+		draw_circle(Vector2(1220 - i * 40, 45), 14, c)
+	draw_string(font, Vector2(900, 100), "Coach: %s" % _coach_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHEAT)
+	if _autoplay:
+		draw_string(font, Vector2(30, 700), "AUTOPLAY", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.ORANGE)
+
+
+func _draw_popups(font: Font) -> void:
+	var alive: Array[Dictionary] = []
+	for p: Dictionary in _popups:
+		var age: float = _elapsed - float(p["born"])
+		if age > 0.7:
+			continue
+		alive.append(p)
+		var color: Color = p["color"]
+		color.a = 1.0 - age / 0.7
+		draw_string(font, (p["pos"] as Vector2) + Vector2(-100, -age * 40), p["text"],
+			HORIZONTAL_ALIGNMENT_CENTER, 200, 22, color)
+	_popups = alive
+
+
+func _draw_center_text(font: Font, text: String, font_size: int) -> void:
+	draw_rect(Rect2(240, 170, 800, 380), Color(0, 0, 0, 0.75))
+	draw_multiline_string(font, Vector2(260, 230), text, HORIZONTAL_ALIGNMENT_CENTER, 760, font_size)
