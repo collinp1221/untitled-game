@@ -25,7 +25,10 @@ var _speed_index := 0
 var _flash: Dictionary[int, float] = {}  # target index → seconds left
 var _popups: Array[Dictionary] = []  # {target, text, color, age}
 var _auto_return := false
-var _over_time := 0.0
+## Hero and skill progress before the fight, for the result screen's XP bars.
+var _before: Dictionary = {}
+var _result_view: XpGainView
+var _result_rect := Rect2()
 
 
 func _ready() -> void:
@@ -46,6 +49,7 @@ func _ready() -> void:
 			defs.append(def)
 		else:
 			push_error("Unknown enemy: %s" % id)
+	_before = XpGain.snapshot(Game.hero)
 	_battle = Battle.new(Game.hero, defs)
 	var names: PackedStringArray = []
 	for e: Combatant in _battle.enemies:
@@ -62,9 +66,11 @@ func _process(delta: float) -> void:
 		p["age"] = float(p["age"]) + delta
 	_popups = _popups.filter(func(p: Dictionary) -> bool: return float(p["age"]) < 1.0)
 	if _battle.is_over():
-		_over_time += delta
-		if _auto_return and _over_time > 2.0:
-			_finish()
+		if _result_view == null:
+			_show_result()
+		if _auto_return and _result_view.is_done():
+			_auto_return = false
+			get_tree().create_timer(2.0).timeout.connect(_finish)
 	else:
 		_timer += delta * SPEEDS[_speed_index]
 		if _timer >= TURN_TIME:
@@ -78,7 +84,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if key == null or not key.pressed or key.echo:
 		return
 	if _battle.is_over():
-		if key.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
+		if _result_view == null:
+			return
+		if key.keycode in [KEY_SPACE, KEY_ENTER] and not _result_view.is_done():
+			_result_view.skip()
+		elif key.keycode in [KEY_SPACE, KEY_ENTER, KEY_ESCAPE]:
 			_finish()
 		return
 	if key.keycode == KEY_SPACE:
@@ -105,6 +115,18 @@ func _unhandled_input(event: InputEvent) -> void:
 func _finish() -> void:
 	Game.fight_result = {"won": _battle.won(), "gold": int(_battle.rewards.get("gold", 0))}
 	get_tree().change_scene_to_file(Game.return_scene)
+
+
+## The combat result screen: victory or defeat, rewards, then every XP bar that moved.
+func _show_result() -> void:
+	var gains := XpGain.since(Game.hero, _before)
+	_result_view = XpGainView.new()
+	var height := 150.0 + maxf(gains.size(), 1) * XpGainView.ROW_HEIGHT + 50.0
+	_result_rect = Rect2((size.x - 760.0) / 2.0, maxf((size.y - height) / 2.0, 10.0), 760.0, height)
+	_result_view.position = _result_rect.position + Vector2(50, 140)
+	_result_view.size = Vector2(_result_rect.size.x - 100, maxf(gains.size(), 1) * XpGainView.ROW_HEIGHT)
+	add_child(_result_view)
+	_result_view.play(gains)
 
 
 func _show(events: Array[Dictionary]) -> void:
@@ -216,8 +238,32 @@ func _draw_hud(font: Font) -> void:
 	# Controls / result.
 	var hint := "Space: speed x%d    Tab: skip to end    1-%d: Focus actions" % [int(SPEEDS[_speed_index]), options.size()]
 	if _battle.is_over():
-		var text := "VICTORY" if _battle.won() else "DEFEAT"
-		draw_string(font, Vector2(0, size.y * 0.25), text, HORIZONTAL_ALIGNMENT_CENTER, size.x, 48,
-			Color(0.5, 1, 0.5) if _battle.won() else Color(1, 0.4, 0.4))
-		hint = "Space / Enter: continue"
+		_draw_result(font)
+		return
 	draw_string(font, Vector2(size.x - 560, 84), hint, HORIZONTAL_ALIGNMENT_LEFT, 544, 15, Color(1, 1, 1, 0.7))
+
+
+func _draw_result(font: Font) -> void:
+	if _result_view == null:
+		return
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.45))
+	var r := _result_rect
+	draw_rect(r, Color(0.05, 0.05, 0.07, 0.92))
+	draw_rect(r, Color(1, 1, 1, 0.15), false, 2.0)
+	var won := _battle.won()
+	draw_string(font, r.position + Vector2(0, 62), "VICTORY" if won else "DEFEAT", HORIZONTAL_ALIGNMENT_CENTER,
+		r.size.x, 48, Color(0.5, 1, 0.5) if won else Color(1, 0.4, 0.4))
+	var line := "The hero falls, but what was learned stays."
+	if won:
+		line = "+%d XP    +%d gold" % [int(_battle.rewards.get("xp", 0.0)), int(_battle.rewards.get("gold", 0))]
+		var items: Dictionary = _battle.rewards.get("items", {})
+		if not items.is_empty():
+			var parts: PackedStringArray = []
+			for item_name: String in items:
+				parts.append("%s ×%d" % [item_name, items[item_name]] if int(items[item_name]) > 1 else item_name)
+			line += "    Found: %s" % ", ".join(parts)
+	draw_string(font, r.position + Vector2(20, 104), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 40, 20,
+		Color(1, 1, 1, 0.85))
+	var hint := "Space: skip" if not _result_view.is_done() else "Space / Enter: continue"
+	draw_string(font, r.position + Vector2(0, r.size.y - 22), hint, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18,
+		Color(1, 1, 1, 0.7))

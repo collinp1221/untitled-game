@@ -25,7 +25,7 @@ var _elapsed := 0.0
 var _start_usec := 0
 ## Floating feedback: {text, pos, color, born}.
 var _popups: Array[Dictionary] = []
-var _result_text := ""
+var _result: TrainingResult
 var _coach_text := ""
 
 @onready var _whoosh := _make_player(SfxSynth.drum(false))
@@ -39,6 +39,8 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args() + OS.get_cmdline_args()
 	_autoplay = "--autoplay" in args
 	_frame_clock = not Engine.get_write_movie_path().is_empty()
+	_result = TrainingResult.new()
+	add_child(_result)
 	if "--autostart" in args:
 		_start()
 
@@ -58,6 +60,7 @@ func _now() -> float:
 
 
 func _start() -> void:
+	_result.hide()
 	_game = SandbagsGame.new(load(TUNING) as SandbagsTuning)
 	_game.pass_resolved.connect(_on_pass_resolved)
 	_game.lanes_changed.connect(_on_lanes_changed)
@@ -86,7 +89,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	match _state:
 		State.READY, State.OVER:
-			if key.keycode == KEY_SPACE:
+			if key.keycode in [KEY_SPACE, KEY_ENTER] and _result.is_animating():
+				_result.skip()
+			elif key.keycode == KEY_SPACE:
 				_start()
 			elif key.keycode == KEY_ESCAPE:
 				get_tree().change_scene_to_file(Game.return_scene)
@@ -139,12 +144,14 @@ func _on_run_ended(final_score: float) -> void:
 	_state = State.OVER
 	var skill := Game.hero.get_skill(SKILL)
 	var level_before := skill.level
+	var xp_before := skill.xp
 	var mult := Game.hero.xp_multiplier(SKILL)
 	var xp := _game.run.get_xp()
 	Game.hero.train(SKILL, xp)
-	_result_text = "Training over!\n\nScore: %d    Reached tier %d\nFootwork XP +%d%s\nFootwork Lv %d → %d\n\nSpace: train again    Esc: back" % [
+	var lines := "Score: %d    Reached tier %d\nFootwork XP +%d%s" % [
 		int(final_score), _game.run.tier, int(xp * mult),
-		"  (x%s)" % String.num(mult, 2) if not is_equal_approx(mult, 1.0) else "", level_before, skill.level]
+		"  (x%s)" % String.num(mult, 2) if not is_equal_approx(mult, 1.0) else ""]
+	_result.show_result("Training over!", lines, XpGain.for_skill(skill, level_before, xp_before))
 
 
 func _popup(text: String, pos: Vector2, color: Color) -> void:
@@ -177,7 +184,6 @@ func _draw() -> void:
 			_draw_hud(font)
 		State.OVER:
 			_draw_hud(font)
-			_draw_center_text(font, _result_text, 26)
 	_draw_popups(font)
 
 

@@ -27,6 +27,32 @@ static func buzz() -> AudioStreamWAV:
 		return signf(sin(TAU * 90.0 * t)) * 0.25 * exp(-t * 8.0))
 
 
+## A bright bell "ding" for a level-up. Raise AudioStreamPlayer.pitch_scale for rising notes.
+static func ding() -> AudioStreamWAV:
+	return _make(0.35, func(t: float) -> float:
+		var env := exp(-t * 11.0) * minf(t / 0.004, 1.0)
+		return (sin(TAU * 784.0 * t) * 0.5 + sin(TAU * 1568.0 * t) * 0.22 + sin(TAU * 2352.0 * t) * 0.1) * env)
+
+
+## A rising major arpeggio that rings out: a bar finished leveling, or a milestone.
+static func fanfare() -> AudioStreamWAV:
+	var notes: Array[float] = [523.25, 659.25, 783.99, 1046.5]
+	return _make(1.1, func(t: float) -> float:
+		var v := 0.0
+		for i in notes.size():
+			var start := i * 0.07
+			if t >= start:
+				var u := t - start
+				v += (sin(TAU * notes[i] * u) * 0.6 + sin(TAU * notes[i] * 2.0 * u) * 0.15) * exp(-u * 3.5) * minf(u / 0.005, 1.0)
+		return v * 0.3)
+
+
+## A soft tick while a bar fills.
+static func tick() -> AudioStreamWAV:
+	return _make(0.03, func(t: float) -> float:
+		return sin(TAU * 2400.0 * t) * exp(-t * 160.0) * 0.25)
+
+
 static func _make(seconds: float, sample: Callable) -> AudioStreamWAV:
 	var count := int(seconds * MIX_RATE)
 	var data := PackedByteArray()

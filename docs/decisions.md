@@ -250,3 +250,13 @@ Supersedes D-011 (caps raised by progress).
   (placeholder). What extra levels past the ceiling should do is an open question.
 - Saves go to version 3: skill levels x20, caps dropped. Guardian cap bonuses in old
   saves are not converted.
+
+### D-048: Result screens animate XP bars level by level (2026-12-10)
+User's idea, and called important: getting stronger must feel satisfying. After a
+training run and after a fight (two separate result screens), every XP bar that moved
+fills on screen, once per level gained: 20 levels means 20 fills. The hero level bar
+comes first in combat, then each skill (newly discovered ones from Lv 0). Fills
+accelerate so big gains become a rush, capped at a few seconds per bar; each level-up
+flashes, pops the level, throws sparks and rings a rising note; milestones and the end
+of a bar play a fanfare. Space skips to the end. Timings and sounds are placeholders.
+Details: `design/systems/xp-gain-screen.md`.

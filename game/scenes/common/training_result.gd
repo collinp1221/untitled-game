@@ -1,0 +1,55 @@
+class_name TrainingResult
+extends Control
+## The result panel at the end of a training minigame: the run summary on top, the
+## animated XP bar of the trained skill, then the controls once the bar is done.
+## The minigame forwards Space: skip() while animating, otherwise restart.
+
+const PANEL := Rect2(240, 150, 800, 380)
+
+var _title := ""
+var _lines := ""
+var _view: XpGainView
+
+
+func _ready() -> void:
+	position = PANEL.position
+	size = PANEL.size
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_view = XpGainView.new()
+	_view.position = Vector2(60, 190)
+	_view.size = Vector2(PANEL.size.x - 120, XpGainView.ROW_HEIGHT)
+	add_child(_view)
+	hide()
+
+
+## Shows the panel and starts the bar animation.
+func show_result(title: String, lines: String, gain: XpGain) -> void:
+	_title = title
+	_lines = lines
+	var gains: Array[XpGain] = [gain]
+	_view.play(gains)
+	show()
+
+
+func is_animating() -> bool:
+	return visible and not _view.is_done()
+
+
+func skip() -> void:
+	_view.skip()
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		queue_redraw()
+
+
+func _draw() -> void:
+	var font := get_theme_default_font()
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0, 0, 0, 0.8))
+	draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.15), false, 2.0)
+	draw_string(font, Vector2(0, 60), _title, HORIZONTAL_ALIGNMENT_CENTER, size.x, 34, Color.WHITE)
+	draw_multiline_string(font, Vector2(20, 110), _lines, HORIZONTAL_ALIGNMENT_CENTER, size.x - 40, 22,
+		-1, Color(1, 1, 1, 0.85))
+	var hint := "Space: skip" if not _view.is_done() else "Space: train again    Esc: back"
+	draw_string(font, Vector2(0, size.y - 28), hint, HORIZONTAL_ALIGNMENT_CENTER, size.x, 20, Color(1, 1, 1, 0.7))

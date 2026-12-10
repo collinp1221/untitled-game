@@ -131,6 +131,7 @@ type, element, power), XP and a gold range. Drops come with items.
 - Exploration hands the fight to the battle scene (`Game.pending_fight`), which
   returns `Game.fight_result` ({won, gold}). Exploration then calls `Explorer.resolve_fight`.
 - Battle keys: **1–9** Focus abilities, **Space** speed x1/x2/x4, **Tab** skip to the end.
+- The result screen animates every XP bar that moved (hero level, skills): see [xp-gain-screen.md](xp-gain-screen.md) (D-048).
 - Rough balance: an untrained hero loses to the Stone Warden (seen in a recording). By the formula, Swordplay ~10 should make it winnable (not yet verified in play).
 
 ### Presentation (rough)

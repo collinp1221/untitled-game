@@ -85,3 +85,7 @@ Ideas not used for Swordplay can serve other skills.
 - Does the trained skill's level change the minigame (e.g. slightly wider timing
   windows), or is the minigame purely player skill?
 - Per-minigame high scores / records, and a reward for beating them?
+
+## Result screen
+The result panel animates the trained skill's XP bar, one fill per level: see
+[xp-gain-screen.md](xp-gain-screen.md) (D-048).

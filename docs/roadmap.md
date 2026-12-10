@@ -36,6 +36,7 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 
 - 2026-12-09: Project set up (M0).
 - 2026-12-09: Core loop and pillars agreed (D-008 to D-014).
+- 2026-12-10: Result screens: XP bars fill level by level after training and combat (D-048).
 - 2026-12-10: Skills: big numbers, no caps, soft cap with XP multipliers from guardians and shrines, 60% dodge/parry ceiling (D-047).
 - 2026-12-09: Swinging Sandbags (Footwork) rough prototype playable, trainer in town (D-042).
 - 2026-12-09: Strike Calls rough prototype playable. Breadth-first plan adopted (D-021).
