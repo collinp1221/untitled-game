@@ -144,6 +144,11 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 6. Learning by doing: Endurance and Fire Resistance, discovered in combat. Add a
    fire-breathing enemy to the cave (e.g. an ember bat) so fire damage exists.
 
+## Playtest log
+
+- **2026-12-09 (rough slice):** "A good start." The hybrid auto/manual battle works:
+  Focus turned out more interesting than expected. Keep it central as combat grows.
+
 ## Open questions
 
 - Items and equipment in combat (potions, weapons that change attack type)? Probably a later milestone.
