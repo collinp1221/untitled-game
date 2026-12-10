@@ -10,8 +10,11 @@ extends Resource
 @export var interval_scale_after_last: float = 0.95
 ## ...but never below this (time to read the next wave and move).
 @export var min_interval: float = 0.7
-## Every wave leaves an open lane at most this many lanes from the hero. TODO(tuning)
-@export var max_gap_distance: int = 2
+## Gaps up to this many lanes away get no extra time.
+@export var near_gap_distance: int = 2
+## A wave whose nearest gap is further than that comes this much later per extra lane, and
+## its bags start swinging that much earlier, so there's time to cover the distance. TODO(tuning)
+@export var extra_time_per_far_lane: float = 0.25
 ## Seconds a bag takes to swing in. Capped at 90% of the wave interval.
 @export var swing_time: float = 1.0
 ## A pass through a lane you stood in within this many seconds counts as a dodge.
@@ -33,7 +36,7 @@ func tier_params(tier: int) -> SandbagsTier:
 		return tiers[tier - 1]
 	var last := tiers[-1]
 	var interval := maxf(last.wave_interval * pow(interval_scale_after_last, tier - tiers.size()), min_interval)
-	return SandbagsTier.make(last.lanes, interval, last.min_bags, last.max_bags)
+	return SandbagsTier.make(last.lanes, interval, last.min_bags, last.max_bags, last.max_gap_distance)
 
 
 # TODO(tuning): every value here is a placeholder.
@@ -50,5 +53,6 @@ static func make_default() -> SandbagsTuning:
 		SandbagsTier.make(3, 1.1, 1, 2),
 		SandbagsTier.make(4, 1.1, 2, 3),
 		SandbagsTier.make(5, 1.1, 2, 4),
+		SandbagsTier.make(5, 1.05, 2, 4, 4),  # far gaps: dash across the yard
 	] as Array[SandbagsTier]
 	return t

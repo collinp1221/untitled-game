@@ -52,6 +52,15 @@ func wave_interval() -> float:
 	return _tier.wave_interval
 
 
+func max_gap_distance() -> int:
+	return _tier.max_gap_distance
+
+
+## Extra time a wave gets when its nearest gap is `distance` lanes from the hero.
+func extra_time_for_gap(distance: int) -> float:
+	return maxi(0, distance - tuning.near_gap_distance) * tuning.extra_time_per_far_lane
+
+
 ## Time and lanes of the next wave.
 func next_wave_time() -> float:
 	return _wave_time
@@ -120,13 +129,14 @@ func _resolve(bag: Sandbag, t: float) -> void:
 		pass_resolved.emit(bag, Result.NONE)
 
 
-## Plans the next wave: one bag aimed at the hero's lane, plus random others. It always
-## leaves an open lane within max_gap_distance of the hero, so the gap is reachable in time.
+## Plans the next wave: one bag aimed at the hero's lane, plus random others. Its nearest open
+## lane is within the tier's max_gap_distance of the hero. Far gaps get extra time.
+## `t` is the earliest time (the tempo); a far gap pushes the wave later.
 func _plan_wave(t: float) -> void:
 	var count := clampi(_rng.randi_range(_tier.min_bags, _tier.max_bags), 1, lane_count() - 1)
 	var near: Array[int] = []
 	for l in lane_count():
-		if l != hero_lane and absi(l - hero_lane) <= tuning.max_gap_distance:
+		if l != hero_lane and absi(l - hero_lane) <= _tier.max_gap_distance:
 			near.append(l)
 	var gap: int = near[_rng.randi_range(0, near.size() - 1)]
 	var others: Array[int] = []
@@ -139,18 +149,30 @@ func _plan_wave(t: float) -> void:
 		var tmp := others[i]
 		others[i] = others[j]
 		others[j] = tmp
+	# Random fill: other open lanes may sit nearer than the chosen gap. Extra time follows
+	# the actual nearest gap.
 	var lanes: Array[int] = [hero_lane]
 	lanes.append_array(others.slice(0, count - 1))
-	_set_wave(t, lanes)
+	var extra := extra_time_for_gap(_gap_distance(lanes))
+	_set_wave(t + extra, lanes, extra)
 
 
-## Sets the next wave directly (also used by tests).
-func _set_wave(t: float, lanes: Array[int]) -> void:
+## Distance from the hero to the nearest lane the wave leaves open.
+func _gap_distance(lanes: Array[int]) -> int:
+	var best := lane_count()
+	for l in lane_count():
+		if not lanes.has(l):
+			best = mini(best, absi(l - hero_lane))
+	return best
+
+
+## Sets the next wave directly (also used by tests). `extra` lengthens the swing-in.
+func _set_wave(t: float, lanes: Array[int], extra: float = 0.0) -> void:
 	for l: int in _wave_lanes:
 		bags[l].next_pass = INF
 	_wave_time = t
 	_wave_lanes = lanes.duplicate()
-	var swing := minf(tuning.swing_time, _tier.wave_interval * 0.9)
+	var swing := minf(tuning.swing_time, _tier.wave_interval * 0.9) + extra
 	for l: int in lanes:
 		bags[l].next_pass = t
 		bags[l].swing = swing

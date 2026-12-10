@@ -220,3 +220,9 @@ loose and sometimes undodgeable) and "more bags than lanes" (felt weird).
 - **Swinging Sandbags: sweeping across lanes scores.** Passing through a lane counts as
   having stood in it, so crossing several lanes before a wide wave scores several dodges.
   Kept on purpose: it feels good.
+
+### D-045: Swinging Sandbags long dashes (2026-12-10)
+Amends D-044's 2-lane gap limit: the limit is per tier (`max_gap_distance`). From tier 7
+the nearest gap can be up to 4 lanes away. A gap more than 2 lanes away gets extra time:
+the wave comes later and its bags swing in earlier, 0.25 s per extra lane (placeholder).
+User's idea, to try in the next playtest.

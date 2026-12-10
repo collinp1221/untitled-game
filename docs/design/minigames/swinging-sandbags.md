@@ -33,8 +33,10 @@ hitting, which fits Footwork.
   hits at the same moment.
 - Each wave **aims at the hero's lane** (where you stand when it's called, one interval
   before the hit), so every wave makes you move.
-- Each wave **always leaves at least one lane open, within 2 lanes of the hero**
-  (`max_gap_distance`, D-044), so the gap is reachable in time.
+- Each wave **always leaves at least one lane open**, at most `max_gap_distance` lanes from
+  the hero (per tier: 2 until tier 6, then 4). A gap more than 2 lanes away gets **extra time**:
+  the wave comes 0.25 s later per extra lane and its bags start swinging that much earlier
+  (`extra_time_per_far_lane`, TODO(tuning), D-045).
 - The tempo never drops below `min_interval` (0.7 s), so there's always time to read the
   next wave and move.
 
@@ -55,7 +57,8 @@ hitting, which fits Footwork.
 | 4 | 3 | 1–2 | 1.1 s | faster |
 | 5 | 4 | 2–3 | 1.1 s | a fourth lane, wider waves |
 | 6 | 5 | 2–4 | 1.1 s | a fifth lane: one gap among five |
-| 7+ | 5 | 2–4 | −5% per tier, floor 0.7 s | faster |
+| 7 | 5 | 2–4 | 1.05 s | **long dashes**: the gap can be up to 4 lanes away (with extra time) |
+| 8+ | 5 | 2–4 | −5% per tier, floor 0.7 s | faster |
 
 With waves, more lanes make it **harder**: the gap gets smaller relative to the yard
 and can be further away. Tier-ups come after a per-tier number of dodges (shared `hits_per_tier`).
@@ -81,6 +84,8 @@ A second **trainer** in the starting town: `trainer swinging_sandbags`.
 - **Playtest 2 (2026-12-10):** sweep scoring feels good, keep it. Lives came back too fast
   (both minigames): now every 3rd tier. A wave left its only gap 4 lanes away, too far to
   reach in time: the gap is now always within 2 lanes (D-044).
+- **Playtest 3 (2026-12-10):** better. Far gaps could work as a harder pattern if the
+  player gets more time for the distance: tier 7 "long dashes" (D-045), to try.
 
 ## Open questions
 

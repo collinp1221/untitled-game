@@ -40,7 +40,15 @@ wave_interval = 1.1
 min_bags = 2
 max_bags = 4
 
+[sub_resource type="Resource" id="Resource_ucag6"]
+script = ExtResource("3_qdalt")
+lanes = 5
+wave_interval = 1.05
+min_bags = 2
+max_bags = 4
+max_gap_distance = 4
+
 [resource]
 script = ExtResource("2_mdwjy")
 rules = SubResource("Resource_s24b7")
-tiers = Array[ExtResource("3_qdalt")]([SubResource("Resource_w0g2b"), SubResource("Resource_xotgy"), SubResource("Resource_xvgml"), SubResource("Resource_pfmwh"), SubResource("Resource_vg4xw"), SubResource("Resource_bbcuf")])
+tiers = Array[ExtResource("3_qdalt")]([SubResource("Resource_w0g2b"), SubResource("Resource_xotgy"), SubResource("Resource_xvgml"), SubResource("Resource_pfmwh"), SubResource("Resource_vg4xw"), SubResource("Resource_bbcuf"), SubResource("Resource_ucag6")])

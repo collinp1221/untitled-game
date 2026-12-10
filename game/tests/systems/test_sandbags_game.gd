@@ -21,7 +21,8 @@ func _on_pass(_bag: Sandbag, result: SandbagsGame.Result) -> void:
 
 
 func _on_wave(time: float, lanes: Array[int], g: SandbagsGame) -> void:
-	_waves.append({"t": time, "lanes": lanes, "hero": g.hero_lane, "count": g.lane_count()})
+	_waves.append({"t": time, "lanes": lanes, "hero": g.hero_lane, "count": g.lane_count(),
+		"max_gap": g.max_gap_distance(), "interval": g.wave_interval()})
 
 
 ## Distance from the hero to the nearest lane the wave leaves open.
@@ -138,7 +139,7 @@ func test_every_wave_aims_at_the_hero_and_leaves_a_gap() -> void:
 			var lanes: Array[int] = w["lanes"]
 			assert_true(lanes.has(int(w["hero"])), "seed %d wave %d aims at the hero" % [seed_value, i])
 			assert_true(lanes.size() < int(w["count"]), "seed %d wave %d leaves a gap" % [seed_value, i])
-			assert_true(_gap_distance(w) <= _tuning().max_gap_distance,
+			assert_true(_gap_distance(w) <= int(w["max_gap"]),
 				"seed %d wave %d: nearest gap %d lanes away" % [seed_value, i, _gap_distance(w)])
 			if i > 0:
 				var gap := float(w["t"]) - float(_waves[i - 1]["t"])
@@ -170,3 +171,33 @@ func test_tiers_ramp_smoothly() -> void:
 		assert_true(cur.max_bags >= prev.max_bags, "tier %d waves get no narrower" % i)
 		assert_true(cur.max_bags < cur.lanes, "tier %d leaves a gap" % i)
 		assert_true(cur.min_bags <= cur.max_bags, "tier %d bag range" % i)
+		assert_true(cur.max_gap_distance >= prev.max_gap_distance, "tier %d gaps get no nearer" % i)
+
+
+func test_far_gaps_get_extra_time() -> void:
+	_waves.clear()
+	var g := SandbagsGame.new(_tuning(), 2)
+	g.wave_planned.connect(_on_wave.bind(g))
+	var t := 0.0
+	while t < 400.0 and not g.run.is_over:
+		g.autoplay_step(t)
+		g.update(t)
+		t += 1.0 / 60.0
+	g.wave_planned.disconnect(_on_wave)
+	var far := 0
+	for i in range(1, _waves.size()):
+		var w: Dictionary = _waves[i]
+		var d := _gap_distance(w)
+		if d > _tuning().near_gap_distance:
+			far += 1
+			var gap := float(w["t"]) - float(_waves[i - 1]["t"])
+			assert_true(gap >= float(w["interval"]) + g.extra_time_for_gap(d) - 0.0001,
+				"wave %d: gap %d lanes away but only %.2f s" % [i, d, gap])
+	assert_true(far > 5, "far-gap waves happen late in a run: %d" % far)
+
+
+func test_extra_time_grows_with_distance() -> void:
+	var g := SandbagsGame.new(_tuning(), 1)
+	assert_almost_eq(g.extra_time_for_gap(1), 0.0)
+	assert_almost_eq(g.extra_time_for_gap(2), 0.0)
+	assert_almost_eq(g.extra_time_for_gap(4), 2 * _tuning().extra_time_per_far_lane)

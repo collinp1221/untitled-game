@@ -127,7 +127,9 @@ func _on_tier_changed(tier: int) -> void:
 	_popup("TIER %d" % tier, Vector2(640, 110), Color.SKY_BLUE)
 	var params := _game.tuning.tier_params(tier)
 	var prev := _game.tuning.tier_params(tier - 1)
-	if params.max_bags > prev.max_bags:
+	if params.max_gap_distance > prev.max_gap_distance:
+		_coach_text = "Long dashes! Watch the far side."
+	elif params.max_bags > prev.max_bags:
 		_coach_text = "Several at once! Find the gap."
 	elif params.wave_interval < prev.wave_interval:
 		_coach_text = "Faster!"
