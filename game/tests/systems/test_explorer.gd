@@ -1,0 +1,192 @@
+extends TestCase
+
+const MAP_A := """[map]
+name = A
+ground = .
+fog = true
+
+[markers]
+@ = spawn
+D = door b @
+e = enemy slime
+G = guardian boss 5
+$ = chest gold 10
+h = chest gold 99 hidden
+S = shrine swordplay 5 hidden
+N = npc hello there
+
+[grid]
+@.D....
+e......
+$.h....
+^G^^^^^
+.S....N
+"""
+
+const MAP_B := """[map]
+name = B
+ground = .
+encounter_rate = 1.0
+encounters = bat
+
+[markers]
+@ = spawn
+X = door a D
+
+[grid]
+@X...
+.....
+"""
+
+var _messages: PackedStringArray = []
+var _fights: Array[Dictionary] = []
+
+
+func _explorer() -> Explorer:
+	var maps := {"a": MAP_A, "b": MAP_B}
+	var loader := func(id: String) -> MapData: return MapData.parse(id, maps[id])
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	var world := WorldState.new()
+	world.map_id = "a"
+	var ex := Explorer.new(world, hero, loader, 1)
+	ex.message.connect(func(t: String) -> void: _messages.append(t))
+	ex.fight_started.connect(func(f: Dictionary) -> void: _fights.append(f))
+	ex.start()
+	return ex
+
+
+# --- parsing -----------------------------------------------------------------
+
+func test_parse_map() -> void:
+	var m := MapData.parse("a", MAP_A)
+	assert_eq(m.errors.size(), 0, "errors: %s" % ", ".join(m.errors))
+	assert_eq(m.width, 7)
+	assert_eq(m.height, 5)
+	assert_eq(m.display_name, "A")
+	assert_true(m.fog)
+	assert_eq(m.markers.size(), 8)
+	assert_eq(m.terrain_at(Vector2i(0, 0)), ".", "marker tiles get the ground terrain")
+	assert_false(m.is_walkable(Vector2i(0, 3)))
+	var shrine := m.find_symbol("S")
+	assert_true(shrine.hidden)
+	assert_eq(shrine.args, PackedStringArray(["swordplay", "5"]))
+
+
+func test_parse_errors() -> void:
+	var m := MapData.parse("bad", "[map]\nground = .\n[grid]\n...\n..\n.?.\n")
+	assert_eq(m.errors.size(), 2, "row length + unknown char: %s" % ", ".join(m.errors))
+
+
+# --- movement & doors --------------------------------------------------------------
+
+func test_starts_at_spawn() -> void:
+	var ex := _explorer()
+	assert_eq(ex.world.pos, Vector2i(0, 0))
+
+
+func test_blocked_by_terrain() -> void:
+	var ex := _explorer()
+	ex.world.pos = Vector2i(2, 2)
+	ex.try_move(Vector2i.DOWN)  # mountain
+	assert_eq(ex.world.pos, Vector2i(2, 2))
+
+
+func test_doors_move_between_maps() -> void:
+	var ex := _explorer()
+	ex.try_move(Vector2i.RIGHT)
+	ex.try_move(Vector2i.RIGHT)  # onto door D
+	assert_eq(ex.map.id, "b")
+	assert_eq(ex.world.pos, Vector2i(0, 0), "arrive at b's spawn")
+	ex.try_move(Vector2i.RIGHT)  # onto door X → back to a, arriving on D
+	assert_eq(ex.map.id, "a")
+	assert_eq(ex.world.pos, Vector2i(2, 0))
+
+
+func test_random_encounter_and_fight_blocks_movement() -> void:
+	var ex := _explorer()
+	ex._enter_map("b", Vector2i(2, 0), "@")
+	ex.try_move(Vector2i.DOWN)  # encounter_rate 1.0
+	assert_eq(_fights.size(), 1)
+	assert_eq(_fights[0]["enemy"], "bat")
+	assert_true(ex.is_fighting())
+	var pos := ex.world.pos
+	ex.try_move(Vector2i.RIGHT)
+	assert_eq(ex.world.pos, pos, "no moving mid-fight")
+	ex.resolve_fight(true)
+	assert_false(ex.is_fighting())
+
+
+# --- interactions --------------------------------------------------------------
+
+func test_enemy_bump_fight_then_gone() -> void:
+	var ex := _explorer()
+	ex.try_move(Vector2i.DOWN)  # bump enemy at 0,1
+	assert_eq(ex.world.pos, Vector2i(0, 0))
+	assert_eq(_fights.size(), 1)
+	ex.resolve_fight(true)
+	assert_eq(ex.visible_marker_at(Vector2i(0, 1)), null)
+	ex.try_move(Vector2i.DOWN)
+	assert_eq(ex.world.pos, Vector2i(0, 1))
+
+
+func test_guardian_raises_all_caps() -> void:
+	var ex := _explorer()
+	ex.world.pos = Vector2i(1, 2)
+	ex.try_move(Vector2i.DOWN)
+	assert_eq(_fights[0]["kind"], "guardian")
+	ex.resolve_fight(true)
+	for id: StringName in ex.hero.skill_ids():
+		assert_eq(ex.hero.get_skill(id).cap, 15, "%s cap" % id)
+
+
+func test_chest_opens_once() -> void:
+	var ex := _explorer()
+	ex.world.pos = Vector2i(0, 1)
+	ex.world.set_flag("defeated:a:0,1")
+	ex.try_move(Vector2i.DOWN)
+	assert_eq(ex.world.gold, 10)
+	ex.try_move(Vector2i.DOWN)
+	assert_eq(ex.world.gold, 10)
+
+
+func test_hidden_chest_needs_search() -> void:
+	var ex := _explorer()
+	ex.world.pos = Vector2i(2, 1)
+	ex.try_move(Vector2i.DOWN)  # unseen: you just walk onto it
+	assert_eq(ex.world.pos, Vector2i(2, 2))
+	assert_eq(ex.world.gold, 0)
+	ex.search()
+	ex.try_move(Vector2i.UP)
+	ex.try_move(Vector2i.DOWN)  # now it's visible and blocks: open it
+	assert_eq(ex.world.gold, 99)
+
+
+func test_hidden_shrine_raises_cap_once() -> void:
+	var ex := _explorer()
+	ex.world.pos = Vector2i(2, 4)
+	ex.try_move(Vector2i.LEFT)  # walks onto the unseen shrine tile
+	ex.try_move(Vector2i.RIGHT)
+	ex.search()
+	ex.try_move(Vector2i.LEFT)
+	assert_eq(ex.hero.get_skill(&"swordplay").cap, 15)
+	ex.try_move(Vector2i.LEFT)
+	assert_eq(ex.hero.get_skill(&"swordplay").cap, 15)
+
+
+func test_search_with_nothing_nearby() -> void:
+	var ex := _explorer()
+	ex.search()
+	assert_true(_messages[-1].contains("nothing"))
+
+
+func test_npc_talks() -> void:
+	var ex := _explorer()
+	ex.world.pos = Vector2i(5, 4)
+	ex.try_move(Vector2i.RIGHT)
+	assert_eq(_messages[-1], "hello there")
+
+
+func test_fog_reveals_around_hero() -> void:
+	var ex := _explorer()
+	assert_true(ex.is_explored(Vector2i(1, 1)))
+	assert_false(ex.is_explored(Vector2i(6, 4)))

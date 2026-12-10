@@ -4,7 +4,6 @@ extends Control
 ## Debug args: --autostart (skip the title), --autoplay (perfect bot).
 
 const TUNING := "res://data/minigames/strike_calls.tres"
-const HUB_SCENE := "res://scenes/main/main.tscn"
 const SKILL := &"swordplay"
 
 const ZONE_RADIUS := 34.0
@@ -121,7 +120,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if key.keycode == KEY_SPACE:
 				_start()
 			elif key.keycode == KEY_ESCAPE:
-				get_tree().change_scene_to_file(HUB_SCENE)
+				get_tree().change_scene_to_file(Game.return_scene)
 		State.PLAYING:
 			if key.keycode == KEY_ESCAPE:
 				_game.run.end()
@@ -131,7 +130,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if key.keycode == KEY_SPACE:
 				_start()
 			elif key.keycode == KEY_ESCAPE:
-				get_tree().change_scene_to_file(HUB_SCENE)
+				get_tree().change_scene_to_file(Game.return_scene)
 
 
 # --- game signals -------------------------------------------------------------

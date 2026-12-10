@@ -1,6 +1,6 @@
 extends Control
-## Placeholder hub: shows the hero and links to training. Rough until the real
-## hub/town exists (D-021). Progress is not saved yet.
+## Placeholder status screen (Tab from exploration): shows the hero. Rough (D-021).
+## Progress is not saved yet.
 
 const STRIKE_CALLS := "res://scenes/minigames/strike_calls/strike_calls.tscn"
 
@@ -9,18 +9,35 @@ const STRIKE_CALLS := "res://scenes/minigames/strike_calls/strike_calls.tscn"
 
 func _ready() -> void:
 	_label.text = _describe_hero()
-	var button := Button.new()
-	button.text = "Train Swordplay  (Strike Calls)"
-	button.position = Vector2(48, 560)
-	button.custom_minimum_size = Vector2(360, 56)
-	button.pressed.connect(func() -> void: get_tree().change_scene_to_file(STRIKE_CALLS))
-	add_child(button)
-	button.grab_focus()
+	var back := _add_button("Back to the world  (Tab / Esc)", Vector2(48, 600))
+	back.pressed.connect(_go_back)
+	var train := _add_button("Debug: train Swordplay", Vector2(430, 600))
+	train.pressed.connect(func() -> void: get_tree().change_scene_to_file(STRIKE_CALLS))
+	back.grab_focus()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key and key.pressed and not key.echo and key.keycode in [KEY_TAB, KEY_ESCAPE]:
+		_go_back()
+
+
+func _go_back() -> void:
+	get_tree().change_scene_to_file(Game.EXPLORATION_SCENE)
+
+
+func _add_button(text: String, pos: Vector2) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.position = pos
+	b.custom_minimum_size = Vector2(360, 52)
+	add_child(b)
+	return b
 
 
 func _describe_hero() -> String:
 	var hero: Hero = Game.hero
-	var lines: PackedStringArray = ["HERO  (placeholder hub: progress isn't saved yet)", ""]
+	var lines: PackedStringArray = ["HERO  (placeholder status screen: progress isn't saved yet)", ""]
 	for id: StringName in hero.stats.ids():
 		lines.append("%-14s %s" % [id, _fmt(hero.stats.get_value(id))])
 	lines.append("")
@@ -30,6 +47,7 @@ func _describe_hero() -> String:
 	lines.append("")
 	lines.append("Traits: %s" % ", ".join(hero.traits.ids()))
 	lines.append("Abilities: %s" % ", ".join(hero.abilities.ids()))
+	lines.append("Gold: %d" % Game.world.gold)
 	return "\n".join(lines)
 
 

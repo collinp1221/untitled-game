@@ -1,0 +1,235 @@
+class_name Explorer
+extends RefCounted
+## Exploration rules (D-022 to D-025): tile movement, doors between maps, fog of war,
+## bumping into markers, searching for hidden things, random encounters.
+## Node-free: the scene calls try_move()/search() and reacts to the signals.
+## See docs/design/systems/exploration.md.
+
+signal map_changed(map: MapData)
+signal moved(pos: Vector2i)
+signal message(text: String)
+## fight = {enemy: String, kind: "enemy"|"guardian"|"random", key: String}
+signal fight_started(fight: Dictionary)
+signal minigame_requested(minigame_id: String)
+
+const MAPS_DIR := "res://data/maps"
+const REVEAL_RADIUS := 4.5  # TODO(tuning)
+
+var world: WorldState
+var hero: Hero
+var map: MapData
+
+var _load_map: Callable
+var _rng := RandomNumberGenerator.new()
+var _fight: Dictionary = {}
+
+
+## `map_loader`: Callable(id: String) -> MapData. Defaults to reading game/data/maps.
+## seed 0 = random.
+func _init(p_world: WorldState, p_hero: Hero, map_loader: Callable = Callable(), p_seed: int = 0) -> void:
+	world = p_world
+	hero = p_hero
+	_load_map = map_loader if map_loader.is_valid() else func(id: String) -> MapData: return Explorer.load_map_file(id)
+	if p_seed == 0:
+		_rng.randomize()
+	else:
+		_rng.seed = p_seed
+
+
+static func load_map_file(id: String) -> MapData:
+	var path := MAPS_DIR.path_join(id + ".map")
+	return MapData.parse(id, FileAccess.get_file_as_string(path))
+
+
+## Enters the world's current map (at the spawn marker if no position is stored).
+func start() -> void:
+	_enter_map(world.map_id, world.pos, "@")
+
+
+func is_fighting() -> bool:
+	return not _fight.is_empty()
+
+
+func try_move(dir: Vector2i) -> void:
+	if is_fighting():
+		return
+	var target := world.pos + dir
+	if not map.in_bounds(target):
+		return
+	var marker := visible_marker_at(target)
+	if marker and marker.blocks():
+		_interact(marker)
+		return
+	if not map.is_walkable(target):
+		return
+	world.pos = target
+	_reveal()
+	moved.emit(target)
+	if marker and marker.kind == "door":
+		_use_door(marker)
+		return
+	_roll_encounter()
+
+
+## Looks for hidden markers on and next to the hero's tile.
+func search() -> void:
+	var found := 0
+	for m: MapMarker in map.markers:
+		if m.hidden and not _is_found(m) and _chebyshev(m.pos, world.pos) <= 1:
+			world.set_flag("found:" + _key(m))
+			found += 1
+	message.emit("You found something hidden!" if found > 0 else "You search the area but find nothing.")
+
+
+## Call after a fight_started fight is over.
+func resolve_fight(won: bool) -> void:
+	if not is_fighting():
+		return
+	var fight := _fight
+	_fight = {}
+	var enemy_name := String(fight["enemy"]).capitalize()
+	if not won:
+		message.emit("You were beaten by the %s and retreat." % enemy_name)
+		return
+	var key: String = fight["key"]
+	if not key.is_empty():
+		world.set_flag("defeated:" + key)
+	if fight["kind"] == "guardian":
+		var bonus := int(fight.get("cap_bonus", 0))
+		for id: StringName in hero.skill_ids():
+			var skill := hero.get_skill(id)
+			skill.raise_cap(skill.cap + bonus)
+		message.emit("The %s falls! The way is open. All skill caps +%d." % [enemy_name, bonus])
+	else:
+		message.emit("Defeated the %s." % enemy_name)
+
+
+## The marker the player can see on a tile, or null. Hidden-and-unfound and
+## defeated markers don't count.
+func visible_marker_at(p: Vector2i) -> MapMarker:
+	for m: MapMarker in map.markers_at(p):
+		if m.hidden and not _is_found(m):
+			continue
+		if m.kind in ["enemy", "guardian"] and world.has_flag("defeated:" + _key(m)):
+			continue
+		return m
+	return null
+
+
+func is_explored(p: Vector2i) -> bool:
+	if not map.fog:
+		return true
+	if not map.in_bounds(p):
+		return false
+	return world.explored[map.id][p.y * map.width + p.x] == 1
+
+
+func is_opened(m: MapMarker) -> bool:
+	return world.has_flag("opened:" + _key(m))
+
+
+func _interact(m: MapMarker) -> void:
+	match m.kind:
+		"enemy":
+			_start_fight(m.arg(0, "enemy"), "enemy", _key(m))
+		"guardian":
+			_start_fight(m.arg(0, "guardian"), "guardian", _key(m), m.arg(1, "0").to_int())
+		"npc", "sign":
+			message.emit(m.text())
+		"trainer":
+			minigame_requested.emit(m.arg(0))
+		"inn":
+			message.emit("You rest at the inn. (Saving isn't built yet.)")
+		"chest":
+			_open_chest(m)
+		"shrine":
+			_use_shrine(m)
+
+
+func _open_chest(m: MapMarker) -> void:
+	if is_opened(m):
+		message.emit("The chest is empty.")
+		return
+	world.set_flag("opened:" + _key(m))
+	match m.arg(0):
+		"gold":
+			var amount := m.arg(1, "0").to_int()
+			world.gold += amount
+			message.emit("You open the chest: %d gold!" % amount)
+		_:
+			# Items don't exist yet. Name the reward so the map can be authored now.
+			message.emit("You open the chest: %s! (Items aren't built yet.)" % " ".join(m.args).capitalize())
+
+
+func _use_shrine(m: MapMarker) -> void:
+	var skill := hero.get_skill(StringName(m.arg(0)))
+	if skill == null:
+		message.emit("A shrine to a skill you don't know.")
+		return
+	if is_opened(m):
+		message.emit("The %s shrine is quiet now." % skill.def.display_name)
+		return
+	world.set_flag("opened:" + _key(m))
+	var bonus := m.arg(1, "5").to_int()
+	skill.raise_cap(skill.cap + bonus)
+	message.emit("An old shrine of %s! Its cap rises to %d." % [skill.def.display_name, skill.cap])
+
+
+func _use_door(m: MapMarker) -> void:
+	_enter_map(m.arg(0), WorldState.NO_POS, m.arg(1, "@"))
+
+
+func _enter_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:
+	map = _load_map.call(id)
+	for e: String in map.errors:
+		push_error("Map %s: %s" % [id, e])
+	world.map_id = id
+	if pos == WorldState.NO_POS:
+		var arrival := map.find_symbol(arrive_symbol)
+		pos = arrival.pos if arrival else Vector2i.ZERO
+	world.pos = pos
+	if not world.explored.has(id) or world.explored[id].size() != map.width * map.height:
+		var bytes := PackedByteArray()
+		bytes.resize(map.width * map.height)
+		world.explored[id] = bytes
+	_reveal()
+	map_changed.emit(map)
+	moved.emit(pos)
+
+
+func _start_fight(enemy: String, kind: String, key: String, cap_bonus: int = 0) -> void:
+	_fight = {"enemy": enemy, "kind": kind, "key": key, "cap_bonus": cap_bonus}
+	fight_started.emit(_fight.duplicate())
+
+
+func _roll_encounter() -> void:
+	if map.encounter_rate <= 0.0 or map.encounters.is_empty():
+		return
+	if _rng.randf() < map.encounter_rate:
+		var enemy := map.encounters[_rng.randi_range(0, map.encounters.size() - 1)]
+		_start_fight(enemy, "random", "")
+
+
+func _reveal() -> void:
+	if not map.fog:
+		return
+	var bytes := world.explored[map.id]
+	var r := ceili(REVEAL_RADIUS)
+	for dy in range(-r, r + 1):
+		for dx in range(-r, r + 1):
+			var p := world.pos + Vector2i(dx, dy)
+			if map.in_bounds(p) and Vector2(dx, dy).length() <= REVEAL_RADIUS:
+				bytes[p.y * map.width + p.x] = 1
+	world.explored[map.id] = bytes
+
+
+func _is_found(m: MapMarker) -> bool:
+	return world.has_flag("found:" + _key(m))
+
+
+func _key(m: MapMarker) -> String:
+	return "%s:%d,%d" % [map.id, m.pos.x, m.pos.y]
+
+
+func _chebyshev(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))

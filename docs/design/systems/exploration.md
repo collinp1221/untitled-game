@@ -1,8 +1,9 @@
 # Exploration
 
-**Status:** Designed (structure agreed). Details proposed.
-**Code:** none yet
-**Tests:** none yet
+**Status:** Prototype. Rough M1 slice built (D-021, D-026).
+**Code:** `game/systems/exploration/` (`explorer.gd`, `map_data.gd`, `map_marker.gd`, `terrain.gd`, `world_state.gd`); scene `game/scenes/exploration/`
+**Data:** `game/data/maps/*.map` (overworld, start_town, cave)
+**Tests:** `game/tests/systems/test_explorer.gd`, map checks in `game/tests/data/test_game_data.gd`
 
 ## Purpose
 
@@ -23,7 +24,7 @@ fights. See [../core-loop.md](../core-loop.md).
 - Field skills gate some spots, sparingly (D-012).
 - Region-wide discovery records ("12/15 secrets found") are **not** wanted for now.
 
-## Proposed details (not agreed)
+## Details (approved, D-026)
 
 ### Where each encounter type is used
 - **Overworld:** visible enemies. You can see danger and choose to fight it. Strong
@@ -53,7 +54,7 @@ Denser and more dangerous. They have random encounters, chests, maybe a shrine,
 and a boss at the end. Later: generated dungeons for endless post-game depth
 (Disgaea item-world spirit, P6).
 
-### How maps are made (tech proposal)
+### How maps are made (D-026)
 Maps are written as **ASCII text files** with a legend (`.` grass, `^` mountain,
 `~` water, `T` town, `D` dungeon, `$` chest, …). The game turns them into tiles.
 This makes maps easy to author and edit as text, by the user or by Claude, and
@@ -67,6 +68,50 @@ Placeholder coloured tiles throughout:
 3. One cave dungeon: random encounters, a chest, a hidden shrine that raises the Swordplay cap.
 4. A few visible enemies and one guardian on the overworld.
 5. Fights are **stubbed** (instant placeholder result) until combat exists, which is designed next.
+
+## Map file format
+
+Maps are `game/data/maps/<id>.map`. The overworld is `overworld`, and the hero starts at its `@`.
+
+```
+[map]
+name = Greyfang Cave
+ground = :              ; terrain under marker tiles
+fog = true              ; unexplored tiles stay dark
+encounter_rate = 0.08   ; random-encounter chance per step
+encounters = bat, slime
+
+[markers]
+@ = spawn
+E = door overworld C    ; door <map> [<arrival symbol>, default @]
+S = shrine swordplay 5 hidden
+
+[grid]
+#######
+#@:::S#
+###E###
+```
+
+- **Terrain:** `.` grass, `"` forest, `=` road (walkable). `^` mountain, `~` water,
+  `#` wall (blocked). `_` floor and `:` cave floor are walkable. Defined in `terrain.gd`.
+- **Marker kinds:**
+
+| Kind | Args | Behavior |
+|---|---|---|
+| `spawn` | none | Arrival point (`@` by convention) |
+| `door` | `<map> [<symbol>]` | Step on it to go to that map, arriving on `<symbol>` |
+| `enemy` | `<enemy id>` | Visible. Bump to fight. Gone once beaten |
+| `guardian` | `<id> <cap bonus>` | Like enemy. Beating it raises all skill caps by the bonus |
+| `chest` | `gold <n>` or an item name | Bump to open once |
+| `shrine` | `<skill> <bonus>` | Bump once to raise that skill's cap |
+| `trainer` | `<minigame id>` | Bump to open the minigame |
+| `inn` | none | Rest (saving is not built yet) |
+| `npc` / `sign` | free text | Bump to read |
+
+- Add `hidden` at the end of any marker to make it invisible until the hero searches (F) next to it.
+- Comments outside `[grid]` start with `;`. `tests/data/test_game_data.gd` checks
+  that every map parses, every door target exists, and every shrine or trainer
+  references something real.
 
 ## Open questions
 

@@ -48,7 +48,10 @@ Scenes use the wall clock, or frame time when Movie Maker is recording (`Engine.
 
 ## Data (.tres)
 
-- Content lives in `data/`: skills in `data/skills/`, the starting hero in `data/hero/`.
+- Content lives in `data/`: skills in `data/skills/`, the starting hero in `data/hero/`,
+  minigame tuning in `data/minigames/`, maps in `data/maps/`.
+- **Maps** are plain-text `.map` files (format in `docs/design/systems/exploration.md`).
+  Edit them as text. Keep every row the same width.
 - To add or change content, edit the `.tres` (by hand for small value tweaks, or in
   the editor). For new files with sub-resources, generate them with a throwaway
   `extends SceneTree` script that builds the resources and calls `ResourceSaver.save`,

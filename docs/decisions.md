@@ -120,3 +120,9 @@ Which areas use which is proposed in `design/systems/exploration.md` (not yet ag
 ### D-025: Exploration rewards that feed training (2026-12-09)
 New minigames/trainers, cap-raising shrines, and gear/items. This settles
 core-loop P3. Region discovery records are not wanted for now.
+
+### D-026: Exploration details approved; maps are ASCII text files (2026-12-09)
+Approved as proposed in `design/systems/exploration.md`: visible enemies on the
+overworld, random encounters in dungeons and wild zones, guardians/bosses as fixed
+fights that raise caps, fog of war, hidden tiles found by searching, and the
+rough M1 slice. Maps are `.map` text files in `game/data/maps/`.

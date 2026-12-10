@@ -3,8 +3,8 @@
 ## Current focus
 
 **Breadth first (D-021):** get a rough version of every pillar into the game before
-polishing any. Training has one (Strike Calls). Exploration structure is agreed
-(D-022 to D-025). Next step: the user approves the exploration details, then we build the rough slice.
+polishing any. Training (Strike Calls) and exploration (overworld, town, cave) now
+exist in rough form. Fights are stubbed as instant wins. Next step: **design combat** with the user.
 
 ## Milestones
 
@@ -19,9 +19,9 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 - [x] Core loop, skill effect model, starter stats/skills: 2026-12-09
 - [x] Skill system + hero (stats, skills, traits, abilities): 2026-12-09
 - [x] **Training:** shared minigame core + Strike Calls rough pass: 2026-12-09
-- [ ] **Exploration:** design, then a rough world map with a town and one area
+- [x] **Exploration:** overworld + town + cave, fog, hidden shrine, guardian (fights stubbed): 2026-12-09
 - [ ] **Combat:** design, then a rough auto-battle against one enemy type
-- [ ] **Loop hookups:** combat/exploration progress raises skill caps
+- [ ] **Loop hookups:** combat/exploration progress raises skill caps (shrines and guardians done; real combat pending)
 - [ ] Save / load of progression
 - [ ] Hub / stat screen showing where numbers come from (a rough placeholder hub exists)
 
@@ -35,3 +35,4 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 - 2026-12-09: Project set up (M0).
 - 2026-12-09: Core loop and pillars agreed (D-008 to D-014).
 - 2026-12-09: Strike Calls rough prototype playable. Breadth-first plan adopted (D-021).
+- 2026-12-09: Rough exploration slice playable (D-026).

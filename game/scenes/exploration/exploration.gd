@@ -1,0 +1,211 @@
+extends Control
+## Exploration scene: rough placeholder presentation (D-021). All rules live in
+## Explorer. This draws the map, forwards input and switches scenes.
+## Debug args: --autowalk=<letters> walks a path of U/D/L/R steps (for recordings).
+
+const TILE := 32
+const STEP_DELAY := 0.13
+const STATUS_SCENE := "res://scenes/main/main.tscn"
+const MINIGAME_SCENES := {
+	"strike_calls": "res://scenes/minigames/strike_calls/strike_calls.tscn",
+}
+const TERRAIN_COLORS := {
+	".": Color(0.36, 0.56, 0.27),
+	"\"": Color(0.18, 0.4, 0.18),
+	"=": Color(0.62, 0.52, 0.33),
+	"^": Color(0.47, 0.44, 0.42),
+	"~": Color(0.2, 0.36, 0.68),
+	"#": Color(0.26, 0.24, 0.27),
+	"_": Color(0.6, 0.55, 0.45),
+	":": Color(0.33, 0.31, 0.31),
+}
+const KEY_DIRS := {
+	KEY_UP: Vector2i.UP, KEY_W: Vector2i.UP,
+	KEY_DOWN: Vector2i.DOWN, KEY_S: Vector2i.DOWN,
+	KEY_LEFT: Vector2i.LEFT, KEY_A: Vector2i.LEFT,
+	KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
+}
+const MAX_LOG := 5
+
+var _explorer: Explorer
+var _log: PackedStringArray = []
+var _step_timer := 0.0
+var _autowalk: String = ""
+
+
+func _ready() -> void:
+	Game.return_scene = scene_file_path
+	_explorer = Explorer.new(Game.world, Game.hero)
+	_explorer.message.connect(_on_message)
+	_explorer.fight_started.connect(_on_fight_started)
+	_explorer.minigame_requested.connect(_on_minigame_requested)
+	_explorer.map_changed.connect(_on_map_changed)
+	_log = Game.exploration_log
+	for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
+		if arg.begins_with("--autowalk="):
+			_autowalk = arg.trim_prefix("--autowalk=").to_upper()
+	_explorer.start()
+
+
+func _process(delta: float) -> void:
+	_step_timer -= delta
+	if _step_timer <= 0.0:
+		var dir := _held_direction()
+		if dir != Vector2i.ZERO:
+			_explorer.try_move(dir)
+			_step_timer = STEP_DELAY
+	queue_redraw()
+
+
+func _held_direction() -> Vector2i:
+	if not _autowalk.is_empty():
+		var c := _autowalk[0]
+		_autowalk = _autowalk.substr(1)
+		match c:
+			"U": return Vector2i.UP
+			"D": return Vector2i.DOWN
+			"L": return Vector2i.LEFT
+			"R": return Vector2i.RIGHT
+			"F":
+				_explorer.search()
+		return Vector2i.ZERO
+	for key: Key in KEY_DIRS:
+		if Input.is_key_pressed(key):
+			return KEY_DIRS[key]
+	return Vector2i.ZERO
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key == null or not key.pressed or key.echo:
+		return
+	if KEY_DIRS.has(key.keycode):
+		_step_timer = 0.0  # respond immediately to a fresh press
+	elif key.keycode == KEY_F:
+		_explorer.search()
+	elif key.keycode == KEY_TAB or key.keycode == KEY_ESCAPE:
+		get_tree().change_scene_to_file(STATUS_SCENE)
+
+
+# --- explorer signals -----------------------------------------------------------
+
+func _on_message(text: String) -> void:
+	_log.append(text)
+	while _log.size() > MAX_LOG:
+		_log.remove_at(0)
+	Game.exploration_log = _log
+
+
+func _on_map_changed(map: MapData) -> void:
+	_on_message("— %s —" % map.display_name)
+
+
+func _on_fight_started(fight: Dictionary) -> void:
+	# TODO(combat): combat isn't built yet, so every fight is an instant win.
+	var enemy_name := String(fight["enemy"]).capitalize()
+	var opener := "A wild %s appears!" % enemy_name if fight["kind"] == "random" else "You engage the %s!" % enemy_name
+	_on_message(opener + " (Combat isn't built yet: auto-win.)")
+	_explorer.resolve_fight(true)
+
+
+func _on_minigame_requested(minigame_id: String) -> void:
+	if MINIGAME_SCENES.has(minigame_id):
+		get_tree().change_scene_to_file(MINIGAME_SCENES[minigame_id])
+	else:
+		_on_message("This trainer teaches something not built yet (%s)." % minigame_id)
+
+
+# --- drawing ------------------------------------------------------------------
+
+func _draw() -> void:
+	var map := _explorer.map
+	draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
+	var center := size / 2.0
+	var origin := center - (Vector2(_explorer.world.pos) + Vector2(0.5, 0.5)) * TILE
+	var first := Vector2i(floori(-origin.x / TILE), floori(-origin.y / TILE))
+	var count := Vector2i(ceili(size.x / TILE) + 1, ceili(size.y / TILE) + 1)
+	var font := get_theme_default_font()
+	for y in range(maxi(first.y, 0), mini(first.y + count.y, map.height)):
+		for x in range(maxi(first.x, 0), mini(first.x + count.x, map.width)):
+			var p := Vector2i(x, y)
+			if not _explorer.is_explored(p):
+				continue
+			var rect := Rect2(origin + Vector2(p) * TILE, Vector2(TILE, TILE))
+			var t := map.terrain_at(p)
+			draw_rect(rect, TERRAIN_COLORS.get(t, Color.MAGENTA))
+			_draw_terrain_detail(t, rect)
+			var marker := _explorer.visible_marker_at(p)
+			if marker:
+				_draw_marker(marker, rect, font)
+	# Hero
+	draw_circle(center, TILE * 0.36, Color.WHITE)
+	draw_circle(center, TILE * 0.36, Color.BLACK, false, 2.0)
+	_draw_hud(font, map)
+
+
+func _draw_terrain_detail(t: String, rect: Rect2) -> void:
+	match t:
+		"^":
+			draw_colored_polygon(PackedVector2Array([
+				rect.position + Vector2(4, TILE - 4), rect.position + Vector2(TILE / 2.0, 5),
+				rect.position + Vector2(TILE - 4, TILE - 4)]), Color(0.36, 0.33, 0.31))
+		"\"":
+			draw_circle(rect.get_center() + Vector2(-5, 2), 7, Color(0.12, 0.3, 0.12))
+			draw_circle(rect.get_center() + Vector2(6, -3), 6, Color(0.12, 0.3, 0.12))
+		"~":
+			draw_line(rect.position + Vector2(6, 12), rect.position + Vector2(16, 12), Color(0.4, 0.55, 0.85), 2)
+		"#":
+			draw_rect(rect.grow(-1), Color(0.2, 0.19, 0.21), false, 1.0)
+
+
+func _draw_marker(m: MapMarker, rect: Rect2, font: Font) -> void:
+	var c := rect.get_center()
+	var label := m.symbol
+	var color := Color.WHITE
+	match m.kind:
+		"door":
+			color = Color(0.85, 0.55, 0.2)
+			draw_rect(rect.grow(-3), color)
+		"enemy":
+			color = Color(0.85, 0.2, 0.2)
+			draw_circle(c, TILE * 0.38, color)
+			label = m.arg(0, "?").left(1).to_upper()
+		"guardian":
+			color = Color(0.55, 0.05, 0.1)
+			draw_rect(rect.grow(-1), color)
+			label = "G"
+		"npc", "trainer", "inn":
+			color = {"npc": Color(0.3, 0.5, 0.9), "trainer": Color(0.95, 0.75, 0.15), "inn": Color(0.6, 0.35, 0.75)}[m.kind]
+			draw_circle(c, TILE * 0.38, color)
+			label = {"npc": "?", "trainer": "!", "inn": "Z"}[m.kind]
+		"chest":
+			color = Color(0.5, 0.45, 0.4) if _explorer.is_opened(m) else Color(0.95, 0.8, 0.2)
+			draw_rect(Rect2(c - Vector2(11, 8), Vector2(22, 16)), color)
+			label = ""
+		"shrine":
+			color = Color(0.4, 0.5, 0.55) if _explorer.is_opened(m) else Color(0.3, 0.95, 0.95)
+			draw_colored_polygon(PackedVector2Array([c + Vector2(0, -13), c + Vector2(12, 0), c + Vector2(0, 13), c + Vector2(-12, 0)]), color)
+			label = ""
+		"sign":
+			draw_rect(Rect2(c - Vector2(10, 9), Vector2(20, 12)), Color(0.75, 0.6, 0.4))
+			draw_line(c + Vector2(0, 3), c + Vector2(0, 13), Color(0.5, 0.38, 0.25), 3)
+			label = ""
+		_:
+			return
+	if not label.is_empty():
+		draw_string(font, rect.position + Vector2(0, 22), label, HORIZONTAL_ALIGNMENT_CENTER, TILE, 18, Color.WHITE)
+
+
+func _draw_hud(font: Font, map: MapData) -> void:
+	draw_rect(Rect2(0, 0, size.x, 40), Color(0, 0, 0, 0.6))
+	var sword := Game.hero.get_skill(&"swordplay")
+	draw_string(font, Vector2(16, 27), "%s    Gold %d    Swordplay Lv %d/%d" % [
+		map.display_name, Game.world.gold, sword.level, sword.cap], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+	draw_string(font, Vector2(size.x - 470, 27), "Move: WASD/arrows   F: search   Tab: status",
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.7))
+	var log_h := 24 * _log.size() + 16
+	draw_rect(Rect2(0, size.y - log_h, size.x, log_h), Color(0, 0, 0, 0.6))
+	for i in _log.size():
+		var alpha := 0.45 + 0.55 * float(i + 1) / _log.size()
+		draw_string(font, Vector2(16, size.y - log_h + 26 + i * 24), _log[i],
+			HORIZONTAL_ALIGNMENT_LEFT, size.x - 32, 17, Color(1, 1, 1, alpha))

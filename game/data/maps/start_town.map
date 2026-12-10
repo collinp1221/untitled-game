@@ -1,0 +1,26 @@
+[map]
+name = Starting Town
+ground = _
+
+[markers]
+@ = spawn
+E = door overworld T
+R = trainer strike_calls
+I = inn
+N = npc "The cave past the Greyfang pass is full of bats... but my grandpa swore there's an old shrine in there. You'd have to search the walls."
+
+[grid]
+####################
+#__________________#
+#_R_______I______N_#
+#__________________#
+#___"""______"""___#
+#__________________#
+#__________________#
+#______#____#______#
+#______#____#______#
+#__________________#
+#________@_________#
+#__________________#
+#__________________#
+#########E##########
