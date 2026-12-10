@@ -10,8 +10,9 @@ const LANE_WIDTH := 170.0
 const BEAM_Y := 150.0
 const FLOOR_Y := 600.0
 const HERO_Y := 600.0
-## How long before its pass a bag is drawn as dangerous (shadow turns red).
-const DANGER_TIME := 0.5
+## How long before its pass a bag is drawn as dangerous: the shadow turns red and a
+## ring closes on it, landing exactly at the pass (the same cue as Strike Calls).
+const DANGER_TIME := 0.6
 
 enum State { READY, PLAYING, OVER }
 
@@ -215,8 +216,13 @@ func _draw_shadow(bag: Sandbag, now: float) -> void:
 	var danger := bag.next_pass - now < DANGER_TIME
 	var c := Color(0.8, 0.1, 0.1, 0.25 + 0.4 * r) if danger else Color(0, 0, 0, 0.15 + 0.35 * r)
 	var center := Vector2(_bag_x(bag), FLOOR_Y + 30)
+	var full := LANE_WIDTH * (1.8 if bag.side_swinger else 0.8) / 2.0
 	draw_set_transform(center, 0.0, Vector2(1.0, 0.28))
 	draw_circle(Vector2.ZERO, w / 2.0, c)
+	var until := bag.next_pass - now
+	if danger and until >= 0.0:
+		var progress := 1.0 - until / DANGER_TIME
+		draw_arc(Vector2.ZERO, lerpf(full * 2.2, full, progress), 0, TAU, 48, Color(1, 0.85, 0.2, 0.4 + 0.6 * progress), 5.0)
 	draw_set_transform(Vector2.ZERO)
 
 

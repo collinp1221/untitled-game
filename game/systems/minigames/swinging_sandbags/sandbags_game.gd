@@ -68,8 +68,10 @@ func update(now: float) -> void:
 		var bag := _next_bag()
 		if bag == null or bag.next_pass > now:
 			return
-		_resolve(bag, bag.next_pass)
+		# Record the pass first: resolving it can change tier, which reschedules every bag.
 		bag.last_pass = bag.next_pass
+		bag.last_lanes = bag.lanes()
+		_resolve(bag, bag.next_pass)
 		_schedule(bag, bag.next_pass + bag.period)
 
 
@@ -115,14 +117,38 @@ func _schedule(bag: Sandbag, t: float) -> void:
 		guard += 1
 
 
-## Would this bag's pass leave no lane free, together with passes near the same time?
+## Would this bag's pass, together with other passes in some fair_window around it, hit every lane?
 func _blocks_all_lanes(bag: Sandbag) -> bool:
-	var blocked: Dictionary[int, bool] = {}
+	var w := tuning.fair_window
+	var t := bag.next_pass
+	var times: Array[float] = []
+	var lanes: Array[Array] = []
 	for b: Sandbag in bags:
-		if b == bag or absf(b.next_pass - bag.next_pass) < tuning.block_window:
-			for l: int in b.lanes():
-				blocked[l] = true
-	return blocked.size() >= lane_count()
+		if b == bag:
+			continue
+		if absf(b.last_pass - t) < w:
+			times.append(b.last_pass)
+			lanes.append(b.last_lanes)
+		if b.next_pass != b.last_pass and absf(b.next_pass - t) < w:
+			times.append(b.next_pass)
+			lanes.append(b.lanes())
+	# A window's lane set only changes at pass times, so try every window that starts
+	# at a pass in [t - w, t], plus the one starting at t.
+	var starts: Array[float] = [t]
+	for pt: float in times:
+		if pt <= t and pt >= t - w:
+			starts.append(pt)
+	for s: float in starts:
+		var hit: Dictionary[int, bool] = {}
+		for l: int in bag.lanes():
+			hit[l] = true
+		for i in times.size():
+			if times[i] >= s and times[i] <= s + w:
+				for l: int in lanes[i]:
+					hit[l] = true
+		if hit.size() >= lane_count():
+			return true
+	return false
 
 
 func _add_bag(lane: int, first_pass: float) -> Sandbag:

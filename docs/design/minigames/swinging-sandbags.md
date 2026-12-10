@@ -61,13 +61,18 @@ A second **trainer** in the starting town: `trainer swinging_sandbags`.
 
 ### Built so far
 All of the above except: "more side-swingers" past tier 6 (the chance stays at 25%).
-Bags swing like pendulums: in for half a period, back for half a period, and they wait
-at the back while the coach holds them. Shadows turn red 0.5 s before a pass.
+Bags swing in for half a period and back for half a period, fastest at the pass so the
+moment of impact is sharp. They wait at the back while the coach holds them. 0.6 s before
+a pass the shadow turns red and a yellow ring closes on it, landing exactly at the pass
+(the Strike Calls cue).
 Implementation notes:
 - A step first resolves every pass due by its timestamp, so a late frame can't
   turn a finished pass into a hit.
-- The always-solvable rule holds a bag back if its pass would land within 0.35 s of
-  passes that cover every other lane. A bot survives 10 simulated minutes (tier 60+) with no hits.
+- **Fairness (playtest 1 fix):** within any 0.8 s window (`fair_window`, TODO(tuning)),
+  passes never cover every lane, so there's always a lane to stand in long enough to react.
+  The coach holds bags back to keep this true. The first version only checked passes within
+  0.35 s of each other, which allowed chains a human couldn't dodge. A test checks the rule
+  over 4 seeds × 5 minutes, and a bot survives 10 simulated minutes with no hits.
 - Endless tiers have a minimum swing period (1.2 s). Without it, periods shrank toward
   zero and the run stalled.
 
@@ -79,7 +84,17 @@ Implementation notes:
 3. Scene: placeholder drawing (beam, ropes, bags, shadows, hero), plus `--autoplay`.
 4. Town trainer, XP into Footwork.
 
+## Playtest log
+
+- **Playtest 1 (2026-12-10):** not as tight as Strike Calls. (1) Some patterns felt
+  undodgeable: fixed with the fair-window rule and a sharper timing cue (above).
+  (2) More lanes made it *easier*, not harder: each bag keeps its own pace, so a new lane
+  is just more room. Open, see below.
+
 ## Open questions
+
+- **Difficulty structure (playtest 1):** how should the ramp work so it gets harder?
+  Options proposed to the user.
 
 - Pacing: the bot clears tiers fast late on (tier ~20 at 4 minutes). Probably fine for
   humans, but check in the playtest whether tiers should need more dodges.

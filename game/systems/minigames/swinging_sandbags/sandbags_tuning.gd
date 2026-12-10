@@ -20,8 +20,9 @@ extends Resource
 @export var invulnerable_after_hit: float = 0.8
 ## Seconds before the first pass.
 @export var start_delay: float = 2.0
-## Passes closer together than this count as simultaneous for the always-a-safe-lane rule.
-@export var block_window: float = 0.35
+## Fairness: within any window this long, passes never cover every lane, so there is always
+## a lane you can stand in long enough to react. TODO(tuning)
+@export var fair_window: float = 0.8
 ## How long the coach holds a bag back when releasing it would block every lane.
 @export var hold_step: float = 0.4
 

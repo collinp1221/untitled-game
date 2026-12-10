@@ -101,7 +101,40 @@ func test_never_every_lane_at_once() -> void:
 	for b: Sandbag in g.bags:
 		times.append(b.next_pass)
 	times.sort()
-	assert_true(times[-1] - times[0] >= _tuning().block_window, "the coach held one back: %s" % [times])
+	assert_true(times[-1] - times[0] >= _tuning().fair_window, "the coach held one back: %s" % [times])
+
+
+var _pass_log: Array[Dictionary] = []
+
+
+func _log_pass(bag: Sandbag, _result: SandbagsGame.Result, g: SandbagsGame) -> void:
+	_pass_log.append({"t": bag.next_pass, "lanes": bag.lanes(), "count": g.lane_count()})
+
+
+func test_always_a_lane_to_rest_in() -> void:
+	# Fairness for humans: no fair_window-long stretch of passes hits every lane.
+	var w := _tuning().fair_window - 0.001
+	for seed_value: int in [1, 2, 3, 4]:
+		_pass_log.clear()
+		var g := SandbagsGame.new(_tuning(), seed_value)
+		g.pass_resolved.connect(_log_pass.bind(g))
+		var t := 0.0
+		while t < 300.0 and not g.run.is_over:
+			g.autoplay_step(t)
+			g.update(t)
+			t += 1.0 / 60.0
+		g.pass_resolved.disconnect(_log_pass)
+		for i in _pass_log.size():
+			var hit: Dictionary[int, bool] = {}
+			var j := i
+			while j < _pass_log.size() and float(_pass_log[j]["t"]) - float(_pass_log[i]["t"]) <= w:
+				for l: int in _pass_log[j]["lanes"]:
+					hit[l] = true
+				j += 1
+			assert_true(hit.size() < int(_pass_log[i]["count"]),
+				"seed %d: every lane hit within %.2f s from t=%.2f" % [seed_value, w, float(_pass_log[i]["t"])])
+			if hit.size() >= int(_pass_log[i]["count"]):
+				return
 
 
 func test_bot_survives_a_long_run_and_climbs_tiers() -> void:

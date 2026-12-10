@@ -11,6 +11,8 @@ var period: float
 var next_pass: float
 ## Time of the previous pass (for drawing the swing back).
 var last_pass: float = -INF
+## Lanes the previous pass covered (a tier change can turn a bag into a side-swinger after it).
+var last_lanes: Array[int] = []
 
 
 func _init(p_lane: int, p_period: float, p_next_pass: float) -> void:
@@ -20,7 +22,10 @@ func _init(p_lane: int, p_period: float, p_next_pass: float) -> void:
 
 
 func lanes() -> Array[int]:
-	return [lane, lane + 1] if side_swinger else [lane]
+	var result: Array[int] = [lane]
+	if side_swinger:
+		result.append(lane + 1)
+	return result
 
 
 func hits_lane(l: int) -> bool:
@@ -34,12 +39,13 @@ func approach(now: float) -> float:
 
 ## How far out toward the hero the bag is: 1 at a pass, 0 back at the beam line.
 ## Swings back for half a period after a pass, waits while held, swings in for half a period.
+## Fastest at the pass (like a pendulum at the bottom), so the moment of impact is sharp.
 func reach(now: float) -> float:
 	var half := period / 2.0
 	var since := now - last_pass
 	if since < half:
-		return (1.0 + cos(PI * since / half)) / 2.0
+		return pow(1.0 - since / half, 2.0)
 	var until := next_pass - now
 	if until < half:
-		return (1.0 + cos(PI * until / half)) / 2.0
+		return pow(1.0 - until / half, 2.0)
 	return 0.0
