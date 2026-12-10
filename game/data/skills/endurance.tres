@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="Resource_7omms"]
 script = ExtResource("2_uajt5")
 stat = &"hp"
-per_level = 5.0
+per_level = 0.25
 
 [sub_resource type="Resource" id="Resource_pjoen"]
 script = ExtResource("4_cmi5u")

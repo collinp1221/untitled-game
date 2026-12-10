@@ -8,6 +8,8 @@ extends Resource
 @export var skills: Array[SkillDef] = []
 ## Gear the hero starts with, equipped.
 @export var starting_equipment: Array[ItemDef] = []
+## Stat id → hard upper limit, e.g. dodge_chance 0.6 (D-047).
+@export var stat_ceilings: Dictionary[StringName, float] = {}
 ## Stat id → flat bonus per hero level above 1.
 @export var level_growth: Dictionary[StringName, float] = {}
 ## Combat XP to go from hero level L to L+1 = level_xp_base * L ^ level_xp_growth.
@@ -19,6 +21,8 @@ func create_hero() -> Hero:
 	var hero := Hero.new()
 	for id: StringName in base_stats:
 		hero.stats.add_stat(id, base_stats[id])
+	for id: StringName in stat_ceilings:
+		hero.stats.get_stat(id).ceiling = stat_ceilings[id]
 	for def: SkillDef in skills:
 		hero.add_skill(def)
 	hero.level_growth = level_growth.duplicate()

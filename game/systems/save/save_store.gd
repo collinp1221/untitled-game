@@ -6,7 +6,7 @@ extends RefCounted
 
 const SLOT_COUNT := 3
 ## 1: hero + world. 2: hero.inventory (items, D-034).
-const VERSION := 2
+const VERSION := 3
 const DEFAULT_DIR := "user://saves"
 
 var dir: String
@@ -91,4 +91,15 @@ func _migrate(data: Dictionary) -> Dictionary:
 	if int(data.get("version", 0)) <= 1:
 		# v1 → v2: no inventory yet. Hero.load_save keeps the starting gear when it's missing.
 		data["version"] = 2
+	if int(data.get("version", 0)) == 2:
+		# v2 → v3 (D-047): skills have ~20x the levels and no caps. Scale levels, drop caps and
+		# in-level XP. Guardian cap bonuses from v2 are not converted to XP multipliers.
+		var hero: Dictionary = data.get("hero", {})
+		var skills: Dictionary = hero.get("skills", {})
+		for id: String in skills:
+			var s: Dictionary = skills[id]
+			s["level"] = int(s.get("level", 0)) * 20
+			s["xp"] = 0.0
+			s.erase("cap")
+		data["version"] = 3
 	return data

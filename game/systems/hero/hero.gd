@@ -24,14 +24,29 @@ var level_xp_base: float = 50.0
 var level_xp_growth: float = 1.5
 
 const LEVEL_SOURCE := &"level"
+## Multiplies XP for every TRAINING skill. Guardians raise it (D-047).
+const TRAINING_XP := &"training_xp"
 
 var _skills: Dictionary[StringName, Skill] = {}
+## Permanent XP bonuses, source → {stat, factor}. Saved, re-applied on load.
+var _xp_bonuses: Dictionary[StringName, Dictionary] = {}
+
+
+func _init() -> void:
+	stats.add_stat(TRAINING_XP, 1.0)
+
+
+## The stat that multiplies one skill's XP (shrines raise it).
+static func skill_xp_stat(skill_id: StringName) -> StringName:
+	return StringName("training_xp:%s" % skill_id)
 
 
 func add_skill(def: SkillDef) -> Skill:
 	assert(not _skills.has(def.id), "Duplicate skill: %s" % def.id)
 	var skill := Skill.new(def)
 	_skills[def.id] = skill
+	if not stats.has_stat(skill_xp_stat(def.id)):
+		stats.add_stat(skill_xp_stat(def.id), 1.0)
 	# Bind the id, not the skill: binding/capturing the skill would form a reference cycle.
 	skill.leveled_up.connect(_on_skill_leveled_up.bind(def.id))
 	skill.apply_to(self)
@@ -59,11 +74,33 @@ func skill_ids() -> Array[StringName]:
 	return out
 
 
-## Gives XP to a skill. Returns levels gained.
+## Gives XP to a skill, times its XP multiplier. Returns levels gained.
 func train(skill_id: StringName, xp: float) -> int:
 	var skill := get_skill(skill_id)
 	assert(skill != null, "Unknown skill: %s" % skill_id)
-	return skill.add_xp(xp) if skill else 0
+	return skill.add_xp(xp * xp_multiplier(skill_id)) if skill else 0
+
+
+## What XP for this skill is multiplied by: its def's own rate, its shrine bonuses, and
+## (training skills only) the global training multiplier from guardians.
+func xp_multiplier(skill_id: StringName) -> float:
+	var skill := get_skill(skill_id)
+	if skill == null:
+		return 1.0
+	var m := skill.def.xp_multiplier * stats.get_value(skill_xp_stat(skill_id))
+	if skill.def.source == SkillDef.Source.TRAINING:
+		m *= stats.get_value(TRAINING_XP)
+	return m
+
+
+## Grants a permanent XP bonus once per source (e.g. &"guardian:overworld:5,3"): the stat
+## (TRAINING_XP or skill_xp_stat(id)) is multiplied by `factor`. Returns false if already had.
+func grant_xp_bonus(source: StringName, stat_id: StringName, factor: float) -> bool:
+	if _xp_bonuses.has(source) or not stats.has_stat(stat_id):
+		return false
+	_xp_bonuses[source] = {"stat": String(stat_id), "factor": factor}
+	stats.get_stat(stat_id).add_modifier(StatModifier.new(StatModifier.Type.PERCENT_MULT, factor - 1.0, source))
+	return true
 
 
 func max_hp() -> float:
@@ -112,8 +149,12 @@ func to_save() -> Dictionary:
 	var skills := {}
 	for id: StringName in _skills:
 		var s := _skills[id]
-		skills[String(id)] = {"level": s.level, "xp": s.xp, "cap": s.cap, "discovered": s.discovered}
-	return {"hp": hp, "level": level, "combat_xp": combat_xp, "skills": skills, "inventory": inventory.to_save()}
+		skills[String(id)] = {"level": s.level, "xp": s.xp, "discovered": s.discovered}
+	var bonuses := {}
+	for source: StringName in _xp_bonuses:
+		bonuses[String(source)] = _xp_bonuses[source].duplicate()
+	return {"hp": hp, "level": level, "combat_xp": combat_xp, "skills": skills,
+		"xp_bonuses": bonuses, "inventory": inventory.to_save()}
 
 
 ## Applies saved progress to a fresh hero (from HeroDef.create_hero()). Skills in the
@@ -129,8 +170,12 @@ func load_save(data: Dictionary) -> void:
 			push_warning("Save has unknown skill %s, skipped" % key)
 			continue
 		var s: Dictionary = skills[key]
-		skill.restore(int(s.get("level", 0)), float(s.get("xp", 0.0)), int(s.get("cap", 0)), bool(s.get("discovered", true)))
+		skill.restore(int(s.get("level", 0)), float(s.get("xp", 0.0)), bool(s.get("discovered", true)))
 		skill.apply_to(self)
+	var bonuses: Dictionary = data.get("xp_bonuses", {})
+	for source: String in bonuses:
+		var b: Dictionary = bonuses[source]
+		grant_xp_bonus(StringName(source), StringName(str(b.get("stat", ""))), float(b.get("factor", 1.0)))
 	if data.has("inventory"):  # saves before version 2 keep the starting gear
 		inventory.load_save(data["inventory"], self)
 	hp = clampf(float(data.get("hp", max_hp())), 1.0, max_hp())

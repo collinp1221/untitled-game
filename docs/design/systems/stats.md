@@ -29,6 +29,10 @@ final = (base + Σ FLAT) × (1 + Σ PERCENT_ADD) × Π (1 + PERCENT_MULT)
 
 `remove_modifiers_from(source)` strips everything one source applied.
 
+**Ceilings (D-047):** a stat can have a hard `ceiling`: the final value is clamped to it.
+`dodge_chance` and `parry_chance` stop at 60% (placeholder, `HeroDef.stat_ceilings`).
+`get_uncapped_value()` gives the value before the ceiling, so the UI can show "(max)".
+
 A `StatBlock` is a named set of stats (e.g. the hero's), keyed by StringName id.
 It can strip a source's modifiers across all of its stats at once.
 
@@ -48,6 +52,7 @@ Every progression system will feed this one. Skills already do (source `skill:<i
 ## Open questions
 
 - Primary vs derived stats (e.g. ATK derived from STR)? The starter set has no derived stats.
-- Is there a stat cap? How big should numbers get? (affects D-006)
+- How big should numbers get? (affects D-006) Hard ceilings exist for chance stats (D-047).
+- What should levels past a stat's ceiling do? See open-questions.md.
 - Do we need more modifier types (e.g. overrides, caps, "per level" scaling)?
 - Should the formula order be data-configurable per stat?

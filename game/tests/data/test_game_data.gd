@@ -40,7 +40,8 @@ func test_every_skill_file_is_valid() -> void:
 		assert_false(String(def.id).is_empty(), "skill with empty id")
 		assert_false(seen_ids.has(def.id), "duplicate skill id %s" % def.id)
 		seen_ids[def.id] = true
-		assert_true(def.starting_cap > 0, "%s: starting_cap must be > 0" % def.id)
+		assert_true(def.xp_base > 0.0 and def.xp_growth >= 1.0, "%s: bad XP curve" % def.id)
+		assert_true(def.xp_multiplier > 0.0, "%s: xp_multiplier must be > 0" % def.id)
 		assert_true(def.effects.size() > 0, "%s: has no effects" % def.id)
 		for effect: SkillEffect in def.effects:
 			assert_true(effect != null, "%s: null effect" % def.id)
@@ -48,6 +49,14 @@ func test_every_skill_file_is_valid() -> void:
 			if grant:
 				assert_true(known_stats.has(grant.stat),
 					"%s grants unknown stat %s (add it to starting_hero base_stats)" % [def.id, grant.stat])
+
+
+func test_stat_ceilings_name_known_stats() -> void:
+	var hero_def := _hero_def()
+	for id: StringName in hero_def.stat_ceilings:
+		assert_true(hero_def.base_stats.has(id), "ceiling on unknown stat %s" % id)
+	var hero := hero_def.create_hero()
+	assert_almost_eq(hero.stats.get_stat(&"dodge_chance").ceiling, 0.6)
 
 
 func test_starting_hero_has_all_skills() -> void:

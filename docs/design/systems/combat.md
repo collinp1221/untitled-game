@@ -11,7 +11,7 @@
 ## Purpose
 
 The reason to train (D-008). Fights test the hero's build, and they pay out
-gold, loot, hero levels, cap progress, and XP for combat-only skills.
+gold, loot, hero levels, training XP multipliers (D-047), and XP for combat-only skills.
 
 ## Agreed
 
@@ -22,8 +22,8 @@ gold, loot, hero levels, cap progress, and XP for combat-only skills.
   SPD means more frequent turns (like FF10's CTB).
 - **Focus = trigger abilities manually (D-029):** spend Focus to make the hero use
   a chosen ability right away, overriding tactics.
-- **Rewards (D-030):** gold and loot, **hero level** (the grinding path), and **cap
-  progress** from bosses and guardians.
+- **Rewards (D-030):** gold and loot, **hero level** (the grinding path), and **training XP
+  multipliers** from guardians (D-047, formerly cap progress).
 - **Combat-only skills (D-030):** some skills gain XP *only* from combat and
   can't be trained with minigames. Training skills get **no** XP from combat.
 - **Learn by doing (D-031):** FF2-style. Things that happen in a fight have a
@@ -81,7 +81,7 @@ Enemies give combat XP. Hero level grants stat modifiers (source `level`, e.g.
 path, separate from capped skills.
 
 ### Combat-only skills and learning by doing (D-030, D-031)
-Same skill system (levels, caps, effects), but XP comes from **combat events**.
+Same skill system (uncapped levels, effects, D-047), but XP comes from **combat events**.
 Each combat-only skill lists **XP triggers**:
 ```
 trigger = <event> [filter] → chance, xp
@@ -101,7 +101,8 @@ trigger = <event> [filter] → chance, xp
   screen. The first time one gains XP it's revealed ("Your skin hardens against
   the flames... *Fire Resistance* discovered!"). This adds to the mystery: there
   are always skills you haven't found yet.
-- Caps (D-011) apply to these skills too.
+- No caps (D-047). The guardians' training multiplier doesn't apply to these skills: how
+  often their events happen is their pacing. Shrines and a skill's own `xp_multiplier` do.
 - A `source` field on `SkillDef` (training / combat) keeps the two kinds apart, and
   `xp_triggers` is just more data on the skill.
 
@@ -140,7 +141,7 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 1. Timeline, Attack and Cleave, and the Dodge / Parry / Riposte traits.
 2. Enemies: slime, bat, wolf (weapon-less), and the stone warden guardian. Groups of 1–3.
 3. Fixed default tactics, plus Focus via number keys.
-4. Gold and hero XP/levels as rewards. Guardians keep raising caps.
+4. Gold and hero XP/levels as rewards. Guardians multiply training XP (D-047).
 5. HP persists, inns heal, defeat sends you to the inn.
 6. Learning by doing: Endurance and Fire Resistance, discovered in combat. Add a
    fire-breathing enemy to the cave (e.g. an ember bat) so fire damage exists.

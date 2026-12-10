@@ -13,7 +13,7 @@ static func on_event(hero: Hero, event: String, element: StringName, significanc
 	var out: Array[Dictionary] = []
 	for id: StringName in hero.skill_ids():
 		var skill := hero.get_skill(id)
-		if skill.def.source != SkillDef.Source.COMBAT or skill.is_capped():
+		if skill.def.source != SkillDef.Source.COMBAT:
 			continue
 		var xp := 0.0
 		for t: XpTrigger in skill.def.xp_triggers:
@@ -23,7 +23,7 @@ static func on_event(hero: Hero, event: String, element: StringName, significanc
 			continue
 		var discovered_now := not skill.discovered
 		skill.discovered = true
-		var levels := skill.add_xp(xp)
+		var levels := hero.train(id, xp)
 		out.append({
 			"skill": id, "name": skill.def.display_name, "xp": xp, "levels": levels,
 			"discovered": discovered_now, "text": _describe(skill, discovered_now, levels),

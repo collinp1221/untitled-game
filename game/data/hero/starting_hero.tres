@@ -13,6 +13,10 @@
 
 [resource]
 script = ExtResource("1_cwhsw")
+stat_ceilings = Dictionary[StringName, float]({
+&"dodge_chance": 0.6,
+&"parry_chance": 0.6
+})
 base_stats = Dictionary[StringName, float]({
 &"atk": 10.0,
 &"def": 5.0,

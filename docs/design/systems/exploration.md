@@ -8,7 +8,7 @@
 ## Purpose
 
 The third pillar. A mysterious, *full* world with valuable rewards hidden everywhere.
-Exploring feeds training (new minigames, cap-raising shrines, gear) and leads to
+Exploring feeds training (new minigames, XP shrines, gear) and leads to
 fights. See [../core-loop.md](../core-loop.md).
 
 ## Agreed (2026-12-09)
@@ -19,7 +19,7 @@ fights. See [../core-loop.md](../core-loop.md).
 - **Encounters: both kinds (D-024).** Visible enemies in some places, random encounters in others.
 - **Exploration rewards that feed training (D-025):**
   - **New minigames / trainers:** trainers, training equipment, harder minigame variants.
-  - **Cap-raising shrines:** hidden shrines or relics that raise skill caps (D-011).
+  - **XP shrines:** hidden shrines or relics that multiply one skill's XP for good (D-047).
   - **Gear and items:** chests and secret spots.
 - Field skills gate some spots, sparingly (D-012).
 - Region-wide discovery records ("12/15 secrets found") are **not** wanted for now.
@@ -32,7 +32,7 @@ fights. See [../core-loop.md](../core-loop.md).
 - **Dungeons and wild zones** (deep forest, caves): random encounters, which
   bring the classic "push deeper" tension. Each area has a danger level that sets enemy strength.
 - **Bosses and guardians:** always visible, fixed fights. Beating them opens paths
-  and counts as combat progress for caps.
+  and gives a training XP multiplier (guardians, D-047).
 
 ### Making the world feel mysterious and full
 - **Fog of war:** unexplored map is dark and reveals as you walk, so there's always
@@ -65,7 +65,7 @@ easy to review in diffs. A visual editor can come later if needed. Map logic
 Placeholder coloured tiles throughout:
 1. Overworld, about 40×30 tiles, with fog of war.
 2. A starting town: a trainer (opens Strike Calls), an inn, one rumor NPC.
-3. One cave dungeon: random encounters, a chest, a hidden shrine that raises the Swordplay cap.
+3. One cave dungeon: random encounters, a chest, a hidden shrine that multiplies Swordplay XP.
 4. A few visible enemies and one guardian on the overworld.
 5. Fights are **stubbed** (instant placeholder result) until combat exists, which is designed next.
 
@@ -102,9 +102,9 @@ S = shrine swordplay 5 hidden
 | `door` | `<map> [<symbol>]` | Step on it to go to that map, arriving on `<symbol>` |
 | `enemy` | `<enemy id> [<enemy id>...]` | Visible. Bump to fight that group. Gone once beaten, back when you next enter the map (D-040) |
 | `elite` | `<enemy id> [<enemy id>...]` | Like enemy, but never respawns. Guards treasure and paths |
-| `guardian` | `<id> <cap bonus>` | Like enemy. Beating it raises all skill caps by the bonus |
+| `guardian` | `<id> <xp factor>` | Like enemy. Beating it multiplies all training XP by the factor, once (D-047) |
 | `chest` | `gold <n>` or `item <item id> [<count>]` | Bump to open once |
-| `shrine` | `<skill> <bonus>` | Bump once to raise that skill's cap |
+| `shrine` | `<skill> <xp factor>` | Bump once to multiply that skill's XP by the factor (default 2) |
 | `trainer` | `<minigame id>` | Bump to open the minigame |
 | `shop` | `<shop id>` | Bump to open that shop (`data/shops/`) |
 | `smith` | none | Bump to craft and upgrade |

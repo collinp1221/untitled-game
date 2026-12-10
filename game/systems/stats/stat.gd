@@ -1,7 +1,8 @@
 class_name Stat
 extends RefCounted
 ## A numeric stat: base value plus modifiers from any number of sources.
-## final = (base + sum FLAT) * (1 + sum PERCENT_ADD) * product(1 + PERCENT_MULT)
+## final = (base + sum FLAT) * (1 + sum PERCENT_ADD) * product(1 + PERCENT_MULT),
+## then clamped to `ceiling` (a hard limit, e.g. 60% dodge chance, D-047).
 ## See docs/design/systems/stats.md.
 
 signal changed
@@ -12,6 +13,9 @@ var base: float:
 			return
 		base = v
 		changed.emit()
+
+## Hard upper limit on the final value. INF = none.
+var ceiling: float = INF
 
 var _modifiers: Array[StatModifier] = []
 
@@ -50,6 +54,11 @@ func get_modifiers() -> Array[StatModifier]:
 
 
 func get_value() -> float:
+	return minf(get_uncapped_value(), ceiling)
+
+
+## The value before the ceiling (for showing how far past it a stat is).
+func get_uncapped_value() -> float:
 	var flat := 0.0
 	var pct_add := 0.0
 	var mult := 1.0

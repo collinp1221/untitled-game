@@ -16,9 +16,10 @@ func _def() -> HeroDef:
 
 func _played_hero() -> Hero:
 	var hero := _def().create_hero()
-	hero.train(&"swordplay", 1_000_000)  # level 10: +20 ATK, Cleave
-	hero.get_skill(&"swordplay").raise_cap(15)
-	hero.train(&"footwork", 150)  # level 1 + 50 XP
+	hero.get_skill(&"swordplay").restore(250, 0.0, true)  # past Cleave (200)
+	hero.get_skill(&"swordplay").apply_to(hero)
+	hero.train(&"footwork", 7.0)  # level 1 + 2 XP (5 per level at first)
+	hero.grant_xp_bonus(&"guardian:overworld:5,3", Hero.TRAINING_XP, 2.0)
 	hero.get_skill(&"fire_resistance").discovered = true
 	hero.add_combat_xp(hero.xp_to_next_level())  # hero level 2
 	hero.hp = 42.0
@@ -50,10 +51,10 @@ func test_round_trip() -> void:
 	var w: WorldState = loaded["world"]
 	assert_eq(h.level, 2)
 	assert_almost_eq(h.hp, 42.0)
-	assert_eq(h.get_skill(&"swordplay").level, 10)
-	assert_eq(h.get_skill(&"swordplay").cap, 15)
+	assert_eq(h.get_skill(&"swordplay").level, 250)
 	assert_eq(h.get_skill(&"footwork").level, 1)
-	assert_almost_eq(h.get_skill(&"footwork").xp, 50.0)
+	assert_almost_eq(h.get_skill(&"footwork").xp, 2.0)
+	assert_almost_eq(h.xp_multiplier(&"swordplay"), 2.0, 0.0001, "guardian bonus kept")
 	assert_true(h.get_skill(&"fire_resistance").discovered)
 	assert_false(h.get_skill(&"endurance").discovered)
 	assert_almost_eq(h.stats.get_value(&"atk"), hero.stats.get_value(&"atk"), 0.0001, "skill + level bonuses re-applied")
@@ -105,9 +106,21 @@ func test_corrupt_and_future_saves_are_rejected() -> void:
 
 func test_unknown_and_missing_skills_are_tolerated() -> void:
 	var hero := _def().create_hero()
-	hero.load_save({"level": 1, "skills": {"no_such_skill": {"level": 3}, "parry": {"level": 2, "cap": 10}}})
+	hero.load_save({"level": 1, "skills": {"no_such_skill": {"level": 3}, "parry": {"level": 2}}})
 	assert_eq(hero.get_skill(&"parry").level, 2)
 	assert_eq(hero.get_skill(&"swordplay").level, 0, "skills missing from the save keep defaults")
+
+
+func test_v2_saves_scale_skill_levels_and_drop_caps() -> void:
+	var store := _store()
+	var data := {"version": 2, "hero": {"level": 3, "skills": {
+		"swordplay": {"level": 7, "xp": 120.0, "cap": 15, "discovered": true}}}, "world": {}}
+	var migrated := store._migrate(data)
+	assert_eq(int(migrated["version"]), SaveStore.VERSION)
+	var s: Dictionary = migrated["hero"]["skills"]["swordplay"]
+	assert_eq(int(s["level"]), 140)
+	assert_almost_eq(float(s["xp"]), 0.0)
+	assert_false(s.has("cap"))
 
 
 func test_saving_is_world_map_only() -> void:

@@ -9,7 +9,6 @@ enum Source { TRAINING, COMBAT }
 @export var display_name: String
 ## What the skill grants: StatGrant, TraitUnlock, AbilityUnlock, ... (D-016).
 @export var effects: Array[SkillEffect] = []
-@export var starting_cap: int = 10  # TODO(tuning)
 ## TRAINING skills get XP from minigames. COMBAT skills only from combat events (D-030, D-031).
 @export var source: Source = Source.TRAINING
 ## Hidden from the player until it first gains XP (combat-only skills, D-031).
@@ -18,10 +17,14 @@ enum Source { TRAINING, COMBAT }
 @export var xp_triggers: Array[XpTrigger] = []
 ## Shown when a hidden skill is discovered.
 @export_multiline var discovery_text: String = ""
-## XP needed to go from level L to L+1 = xp_base * (L + 1) ^ xp_growth
-@export var xp_base: float = 100.0  # TODO(tuning)
-@export var xp_growth: float = 1.5  # TODO(tuning)
+## XP needed to go from level L to L+1 = xp_base * xp_growth ^ L. No cap (D-047): each level
+## costs ~1% more, so returns diminish (a soft cap) until training multipliers catch up.
+@export var xp_base: float = 5.0  # TODO(tuning)
+@export var xp_growth: float = 1.01  # TODO(tuning)
+## Multiplies all XP this skill gets. Rare skills can level fast once found (open question).
+@export var xp_multiplier: float = 1.0
 
 
 func xp_to_next(level: int) -> float:
-	return xp_base * pow(float(level + 1), xp_growth)
+	# Guarded: a growth below 1 or a zero base would make levels free (an endless level-up loop).
+	return maxf(xp_base, 0.001) * pow(maxf(xp_growth, 1.0), level)

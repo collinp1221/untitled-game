@@ -31,8 +31,8 @@ Each pillar must produce something the other two need:
 | From ↓ / To → | Training | Combat | Exploration |
 |---|---|---|---|
 | **Training** | — | Stats, abilities | Field skills that open some hidden or blocked places |
-| **Combat** | Progress that raises skill caps. Gold/materials | — | Bosses and guardians unlock new regions |
-| **Exploration** | Progress that raises skill caps. New minigames, trainers, gear | Equipment, consumables, optional tough fights | — |
+| **Combat** | Guardians multiply training XP (D-047). Gold/materials | — | Bosses and guardians unlock new regions |
+| **Exploration** | Shrines multiply a skill's XP (D-047). New minigames, trainers, gear | Equipment, consumables, optional tough fights | — |
 
 ### Skills are the unit of training (D-010)
 Minigames train **Skills** (levelled, with XP). There are combat skills
@@ -40,11 +40,11 @@ Minigames train **Skills** (levelled, with XP). There are combat skills
 Skills are diverse (D-015): besides stat bonuses they can grant behaviors such
 as chances to parry, dodge or counter, and abilities. See `systems/skills.md`.
 
-### Training pacing: skill caps raised by progress (D-011)
-Training is never rationed (no energy or timers), but each skill has a **cap**.
-Caps go up through combat and exploration progress (beating bosses, reaching
-regions, finding things). Training stays unlimited, while its ceiling comes from
-the other two pillars.
+### Training pacing: a soft cap lifted by progress (D-047, supersedes D-011)
+Training is never rationed (no energy or timers), and skills have **no cap**. Each
+level costs ~1% more XP than the last, so returns diminish: a **soft cap**. Progress
+in the other pillars gives **XP multipliers** (guardians: all training XP; shrines: one
+skill), so after a milestone, going back to train old skills is efficient again.
 
 ### Field skills as world keys, used sparingly (D-012)
 Some places and secrets need a trained skill level (Climbing 10 for a cliff,
@@ -61,11 +61,11 @@ Turns resolve automatically. The player shapes the fight through:
 Details will be refined when combat is designed.
 
 ### Exploration feeds training (D-025)
-New minigames/trainers, cap-raising shrines, and gear are found in the world.
+New minigames/trainers, XP shrines, and gear are found in the world.
 See `systems/exploration.md`.
 
 ### Combat rewards (D-030)
-Gold and loot, hero levels, cap progress, and XP for combat-only skills.
+Gold and loot, hero levels, training XP multipliers (guardians), and XP for combat-only skills.
 See `systems/combat.md`.
 
 ## Proposed (not agreed)
@@ -75,6 +75,5 @@ See `systems/combat.md`.
 
 ## Open questions
 
-- How are caps raised exactly? Per-skill, global "rank", or per region?
 - Do abilities come from skill levels, combat, or both?
 - Is the world map tile-based (FF-style), free-roam, or node-based?

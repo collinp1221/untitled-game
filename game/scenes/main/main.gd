@@ -63,13 +63,20 @@ func _describe_hero() -> String:
 		int(hero.xp_to_next_level()), ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold])
 	lines.append("")
 	for id: StringName in hero.stats.ids():
-		lines.append("%-14s %s" % [id, _fmt(hero.stats.get_value(id))])
+		if String(id).begins_with("training_xp"):
+			continue
+		var stat := hero.stats.get_stat(id)
+		var at_ceiling := stat.get_uncapped_value() > stat.ceiling
+		lines.append("%-14s %s%s" % [id, _fmt(stat.get_value()), "  (max)" if at_ceiling else ""])
+	lines.append("Training XP    x%s" % _fmt(hero.stats.get_value(Hero.TRAINING_XP)))
 	lines.append("")
 	for id: StringName in hero.skill_ids():
 		var s := hero.get_skill(id)
 		if not s.discovered:
 			continue
-		lines.append("%-16s Lv %d / %d   (%d / %d XP)" % [s.def.display_name, s.level, s.cap, int(s.xp), int(s.def.xp_to_next(s.level))])
+		var mult := hero.xp_multiplier(id)
+		lines.append("%-16s Lv %d   (%d / %d XP)%s" % [s.def.display_name, s.level, int(s.xp),
+			int(s.def.xp_to_next(s.level)), "   XP x%s" % _fmt(mult) if not is_equal_approx(mult, 1.0) else ""])
 	lines.append("")
 	lines.append("Traits: %s" % ", ".join(hero.traits.ids()))
 	lines.append("Abilities: %s" % ", ".join(hero.abilities.ids()))
@@ -77,4 +84,4 @@ func _describe_hero() -> String:
 
 
 func _fmt(v: float) -> String:
-	return "%.1f%%" % (v * 100.0) if v < 1.0 and v != 0.0 else str(snappedf(v, 0.01))
+	return "%.2f%%" % (v * 100.0) if absf(v) < 1.0 and v != 0.0 else str(snappedf(v, 0.01))

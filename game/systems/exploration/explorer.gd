@@ -9,7 +9,7 @@ signal map_changed(map: MapData)
 signal moved(pos: Vector2i)
 signal message(text: String)
 ## fight = {enemies: Array[String] (enemy ids), enemy: first id, kind: "enemy"|"elite"|"guardian"|"random",
-## key: String, cap_bonus: int}
+## key: String, xp_bonus: float}
 signal fight_started(fight: Dictionary)
 signal minigame_requested(minigame_id: String)
 ## A town service: kind "shop" (arg = shop id) or "smith" (arg unused).
@@ -113,11 +113,13 @@ func resolve_fight(won: bool, gold: int = 0) -> void:
 		# Normal enemies come back when their map is entered again (D-040). Elites and guardians don't.
 		world.set_flag(("cleared:" if fight["kind"] == "enemy" else "defeated:") + key)
 	if fight["kind"] == "guardian":
-		var bonus := int(fight.get("cap_bonus", 0))
-		for id: StringName in hero.skill_ids():
-			var skill := hero.get_skill(id)
-			skill.raise_cap(skill.cap + bonus)
-		message.emit("The %s falls! The way is open. All skill caps +%d." % [enemy_name, bonus])
+		# A guardian multiplies all training XP for good (D-047): old skills grow fast again.
+		var factor := float(fight.get("xp_bonus", 1.0))
+		if factor > 1.0 and hero.grant_xp_bonus(StringName("guardian:" + key), Hero.TRAINING_XP, factor):
+			message.emit("The %s falls! The way is open. Training XP x%s (now x%s)." % [
+				enemy_name, _fmt(factor), _fmt(hero.stats.get_value(Hero.TRAINING_XP))])
+		else:
+			message.emit("The %s falls! The way is open." % enemy_name)
 	else:
 		message.emit("Defeated the %s." % enemy_name)
 
@@ -155,7 +157,7 @@ func _interact(m: MapMarker) -> void:
 			group.assign(m.args if not m.args.is_empty() else PackedStringArray(["slime"]))
 			_start_fight(group, m.kind, _key(m))
 		"guardian":
-			_start_fight([m.arg(0, "guardian")] as Array[String], "guardian", _key(m), m.arg(1, "0").to_int())
+			_start_fight([m.arg(0, "guardian")] as Array[String], "guardian", _key(m), m.arg(1, "1").to_float())
 		"npc", "sign":
 			message.emit(m.text())
 		"trainer":
@@ -206,9 +208,16 @@ func _use_shrine(m: MapMarker) -> void:
 		message.emit("The %s shrine is quiet now." % skill.def.display_name)
 		return
 	world.set_flag("opened:" + _key(m))
-	var bonus := m.arg(1, "5").to_int()
-	skill.raise_cap(skill.cap + bonus)
-	message.emit("An old shrine of %s! Its cap rises to %d." % [skill.def.display_name, skill.cap])
+	# A shrine multiplies one skill's XP for good (D-047).
+	var factor := m.arg(1, "2").to_float()
+	hero.grant_xp_bonus(StringName("shrine:" + _key(m)), Hero.skill_xp_stat(skill.def.id), factor)
+	message.emit("An old shrine of %s! Its XP x%s (now x%s)." % [skill.def.display_name, _fmt(factor),
+		_fmt(hero.stats.get_value(Hero.skill_xp_stat(skill.def.id)))])
+
+
+## 2.0 → "2", 1.5 → "1.5".
+static func _fmt(x: float) -> String:
+	return String.num(x, 2).trim_suffix(".0")
 
 
 func _use_door(m: MapMarker) -> void:
@@ -243,8 +252,8 @@ func _enter_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:
 	moved.emit(pos)
 
 
-func _start_fight(enemies: Array[String], kind: String, key: String, cap_bonus: int = 0) -> void:
-	_fight = {"enemies": enemies, "enemy": enemies[0], "kind": kind, "key": key, "cap_bonus": cap_bonus}
+func _start_fight(enemies: Array[String], kind: String, key: String, xp_bonus: float = 1.0) -> void:
+	_fight = {"enemies": enemies, "enemy": enemies[0], "kind": kind, "key": key, "xp_bonus": xp_bonus}
 	fight_started.emit(_fight.duplicate())
 
 

@@ -177,11 +177,12 @@ func _on_run_ended(final_score: float) -> void:
 	_state = State.OVER
 	var skill := Game.hero.get_skill(SKILL)
 	var level_before := skill.level
+	var mult := Game.hero.xp_multiplier(SKILL)
 	var xp := _game.run.get_xp()
 	Game.hero.train(SKILL, xp)
-	_result_text = "Training over!\n\nScore: %d    Reached tier %d\nSwordplay XP +%d\nSwordplay Lv %d → %d  (cap %d)%s\n\nSpace: train again    Esc: back" % [
-		int(final_score), _game.run.tier, int(xp), level_before, skill.level, skill.cap,
-		"  CAPPED" if skill.is_capped() else ""]
+	_result_text = "Training over!\n\nScore: %d    Reached tier %d\nSwordplay XP +%d%s\nSwordplay Lv %d → %d\n\nSpace: train again    Esc: back" % [
+		int(final_score), _game.run.tier, int(xp * mult),
+		"  (x%s)" % String.num(mult, 2) if not is_equal_approx(mult, 1.0) else "", level_before, skill.level]
 
 
 func _popup(text: String, pos: Vector2, color: Color) -> void:

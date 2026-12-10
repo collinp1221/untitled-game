@@ -24,7 +24,8 @@ One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
 
 ```
 { version, saved_at, summary: {level, map_id, gold},
-  hero:  {hp, level, combat_xp, skills: {<id>: {level, xp, cap, discovered}},
+  hero:  {hp, level, combat_xp, skills: {<id>: {level, xp, discovered}},
+         xp_bonuses: {<source>: {stat, factor}},
          inventory: {stacks: {<id>: n}, gear: [{id, upgrade, slot}]}},
   world: {map_id, pos, flags[], gold, inn_map_id, inn_pos, explored: {<map>: base64}} }
 ```

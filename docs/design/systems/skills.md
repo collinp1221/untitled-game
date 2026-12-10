@@ -8,8 +8,9 @@
 
 ## Purpose
 
-Skills are the unit of training (D-010). Minigames give skill XP. Caps on skill
-levels are the training pacing mechanism (D-011): combat and exploration progress raises them.
+Skills are the unit of training (D-010). Minigames give skill XP. Skills have **big
+numbers** (D-047): hundreds or thousands of levels, each worth a little. There is **no
+cap**: rising XP costs make a soft cap, and progress gives XP multipliers that lift it.
 
 **Skills are diverse (D-015).** A skill isn't just a stat booster. Some skills
 give stat bonuses, while others give behaviors: a Parry skill that can deflect
@@ -36,20 +37,32 @@ active at `min_level` (default 1), and it can scale with level from there. Kinds
   is a one-off bonus at level N.
 
 Example, a **Parry** skill (placeholder numbers):
-- `StatGrant(parry_chance, +0.005 per level)`
+- `StatGrant(parry_chance, +0.00025 per level)` (0.025%, D-047)
 - `TraitUnlock(parry, min_level 1)`
-- `TraitUnlock(riposte, min_level 25)`: counterattack after a successful parry.
+- `TraitUnlock(riposte, min_level 200)`: counterattack after a successful parry.
 
 ## Rules
 
-- A skill starts at **level 0** with a cap of `starting_cap`. Nothing is active at level 0.
-- XP to go from level L to L+1:
+- A skill starts at **level 0**. Nothing is active at level 0. **No cap** (D-047).
+- XP to go from level L to L+1 grows ~1% per level:
   ```
-  xp_to_next(L) = xp_base × (L + 1) ^ xp_growth      # placeholder: 100 × (L+1)^1.5
+  xp_to_next(L) = xp_base × xp_growth ^ L        # placeholder: 5 × 1.01^L
   ```
-- XP carries over between levels, and one big XP gain can give several levels.
-- At the cap, leveling stops and **extra XP is discarded** (placeholder rule, see open questions).
-- `raise_cap(n)` only ever raises the cap.
+  Level 100 costs ~14 XP, level 500 ~720, level 1000 ~105,000. That steepness is the
+  **soft cap**: doubling your XP buys roughly 70 more levels, not double the levels.
+- XP carries over between levels, and one big XP gain can give many levels.
+- **XP multipliers (D-047).** `Hero.train()` multiplies XP by `Hero.xp_multiplier(skill)`:
+  ```
+  multiplier = def.xp_multiplier × stat(training_xp:<skill>) × stat(training_xp)   # last one: training skills only
+  ```
+  - `training_xp`: guardians multiply it (x2 each, placeholder). Going back to old skills
+    after a guardian is fast again.
+  - `training_xp:<skill>`: that skill's shrines multiply it (x2, placeholder).
+  - `def.xp_multiplier`: per-skill data, for rare skills that grow fast.
+  Bonuses are `PERCENT_MULT` modifiers tagged with their source (`guardian:<key>`,
+  `shrine:<key>`), granted once per source, saved with the hero (`xp_bonuses`).
+- **Chance stats have hard ceilings** (`dodge_chance`, `parry_chance`: 60%, placeholder,
+  see `stats.md`). Levels past it add nothing to that stat (open question).
 - Everything a skill grants is tagged with source `skill:<id>`. On level-up the Hero
   clears that source (stat modifiers, traits, abilities) and re-applies every
   active effect, so grants are replaced, never stacked.
@@ -60,7 +73,7 @@ grants it, so a trait from both a skill and an item survives losing one of them.
 
 ## Data
 
-`SkillDef` resources (id, name, effects, starting cap, XP curve) in
+`SkillDef` resources (id, name, effects, XP curve, `xp_multiplier`) in
 `game/data/skills/*.tres`. Combat-only skills (D-030, D-031) set `source = COMBAT`,
 `starts_hidden`, a `discovery_text`, and `xp_triggers` (see `combat.md`). Training
 skills have no triggers. The data test enforces this. `HeroDef` (base stats + starting skills) in `game/data/hero/`.
@@ -73,12 +86,13 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 
 | Skill | File | Effects (placeholder numbers) | Training minigame idea |
 |---|---|---|---|
-| Swordplay | `data/skills/swordplay.tres` | +2 ATK/level. Cleave ability at 10 | Slash targets as they appear |
-| Parry | `data/skills/parry.tres` | +0.5% parry_chance/level. Parry trait at 1, Riposte at 10 | Deflect incoming strikes with good timing |
-| Footwork | `data/skills/footwork.tres` | +1 SPD and +0.4% dodge_chance/level. Dodge trait at 1 | Dodge / rhythm |
+| Swordplay | `data/skills/swordplay.tres` | +0.1 ATK/level. Cleave ability at 200 | Strike Calls |
+| Parry | `data/skills/parry.tres` | +0.025% parry_chance/level (max 60%). Parry trait at 1, Riposte at 200 | not built |
+| Footwork | `data/skills/footwork.tres` | +0.05 SPD and +0.02% dodge_chance/level (max 60%). Dodge trait at 1 | Swinging Sandbags |
 
-All start with cap 10 and the default XP curve. M1 needs only **one** minigame
-working end to end (proposed: Swordplay).
+Combat-only: Endurance +0.25 HP/level, Fire Resistance +0.1% fire_resist/level (100% at
+level 1000; past that it absorbs, D-038). All numbers are placeholders (D-047: ~20x the
+levels of the first version, each worth 1/20).
 
 ## Interactions
 
@@ -86,10 +100,10 @@ working end to end (proposed: Swordplay).
 - **Combat:** reads `hero.traits`, `hero.abilities` and trait stats (not built).
 - **Exploration:** reads skill levels for field checks (not built).
 - **Training minigames:** a score becomes XP for one or more skills (not built).
-- **Combat / exploration progress** raises caps (not built). How exactly is an open question.
+- **Combat / exploration progress** gives XP multipliers: guardians (all training XP), shrines (one skill).
 
 ## Open questions
 
-- XP earned while at the cap: discard it, bank it for later, or convert it to something else?
-- Are caps raised per skill, through a global rank, or per region?
+- What do levels past a stat ceiling do? (open-questions.md)
+- Tuning: curve, per-level effects, multiplier sizes.
 - Does a skill's XP curve differ per skill, or is there one shared curve?

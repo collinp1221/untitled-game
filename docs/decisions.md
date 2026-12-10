@@ -232,3 +232,21 @@ In all training minigames, a perfect hit (Strike Calls' Perfect, Swinging Sandba
 close call) counts 2 toward the streak (so the multiplier) and 2 toward the next tier
 (shared `MinigameRules.perfect_weight`, placeholder). Overshoot carries into the next
 tier. User's idea: clean play should ramp faster.
+
+### D-047: Big skill numbers, soft cap with XP multipliers, chance ceilings (2026-12-10)
+Supersedes D-011 (caps raised by progress).
+- **Big numbers:** skills have ~20x the levels, each worth 1/20 as much (Swordplay
+  +0.1 ATK, Fire Resistance +0.1%, Footwork +0.02% dodge per level), so early power is
+  unchanged but the player gains far more levels. Milestones moved accordingly (Cleave
+  and Riposte at 200).
+- **No skill caps.** XP per level grows ~1% per level (5 × 1.01^L), so returns diminish:
+  a soft cap.
+- **Progress gives XP multipliers** instead of caps: guardians multiply all *training*
+  XP (x2 each, placeholder), shrines multiply one skill's XP (x2). They are compounding
+  stat modifiers on `training_xp` / `training_xp:<skill>`, saved with the hero. Combat-only
+  skills don't get the guardian multiplier. A skill can have its own `xp_multiplier`
+  (the hook for rare fast-growing skills).
+- **Hard ceilings for chance stats:** dodge_chance and parry_chance stop at 60%
+  (placeholder). What extra levels past the ceiling should do is an open question.
+- Saves go to version 3: skill levels x20, caps dropped. Guardian cap bonuses in old
+  saves are not converted.

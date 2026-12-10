@@ -9,7 +9,7 @@ func _parry_hero() -> Hero:
 	var d := SkillDef.new()
 	d.id = &"parry"
 	d.xp_base = 100.0
-	d.xp_growth = 0.0  # flat 100 XP per level, for easy maths
+	d.xp_growth = 1.0  # flat 100 XP per level, for easy maths
 	d.effects = [
 		StatGrant.make(&"parry_chance", 0.005),
 		TraitUnlock.make(&"parry", 1),
@@ -49,7 +49,8 @@ func test_ability_unlock() -> void:
 	hero.stats.add_stat(&"atk")
 	var d := SkillDef.new()
 	d.id = &"swordplay"
-	d.xp_growth = 0.0
+	d.xp_base = 100.0
+	d.xp_growth = 1.0
 	d.effects = [AbilityUnlock.make(&"cleave", 2)] as Array[SkillEffect]
 	hero.add_skill(d)
 	hero.train(&"swordplay", 100.0)

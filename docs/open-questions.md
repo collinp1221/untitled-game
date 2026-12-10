@@ -7,12 +7,18 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Core loop leftovers:** P6 (escalation layers) in `design/core-loop.md`, for later.
 - **Rare skills that grow fast (idea from the user, for later):** some skills are rare to
   unlock (tiny trigger chance, unusual conditions), but once discovered they level faster
-  than their unlock rate suggests. Needs: a per-skill XP-gain multiplier or a split
-  between "discovery chance" and "XP chance after discovery". See `systems/combat.md`.
+  than their unlock rate suggests. The hook exists: `SkillDef.xp_multiplier` (D-047).
+  Still open: a split between "discovery chance" and "XP chance after discovery".
+- **Levels past a stat ceiling (D-047):** dodge and parry chance stop at 60%, so Footwork
+  and Parry levels past that add nothing to them. Ideas: (a) overflow converts into a
+  related stat (extra dodge → counter chance or SPD); (b) high-level milestones grant new
+  behaviors instead (e.g. a perfect-dodge trait at Footwork 3000); (c) overflow reduces
+  enemies' ways around it (e.g. a "true strike" attack that ignores dodge); (d) nothing,
+  and the other effects of the skill (SPD) keep it worth training.
 - **Item tuning:** prices, drop rates, upgrade cost curve and gear numbers are placeholders.
 - **Combat tuning:** every number in `data/enemies/`, the damage formula, Focus gain and learning chances are placeholders. Revisit after playtesting.
-- **Skill caps:** raised per skill, by a global rank, or per region? What raises them exactly?
-- **XP at cap:** discard it (current placeholder), bank it, or convert it to something else?
+- **Skill numbers tuning (D-047):** XP curve (5 XP, +1% per level), per-level effects,
+  multiplier sizes (guardians x2, shrines x2) and the 60% ceiling are placeholders.
 - **Abilities:** do they come from skill levels, combat, or both?
 - **Perspective:** top-down is implied by the tile world map (D-022, D-023). Confirm, including for towns and dungeons?
 - **Stats:** primary vs derived stats? (starter set agreed in D-017)

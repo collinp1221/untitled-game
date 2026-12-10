@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="Resource_sgrh6"]
 script = ExtResource("2_ify6t")
 stat = &"fire_resist"
-per_level = 0.02
+per_level = 0.001
 
 [sub_resource type="Resource" id="Resource_qnira"]
 script = ExtResource("4_p2cjk")

@@ -9,10 +9,10 @@ fog = true
 @ = spawn
 D = door b @
 e = enemy slime bat
-G = guardian boss 5
+G = guardian boss 2
 $ = chest gold 10
 h = chest gold 99 hidden
-S = shrine swordplay 5 hidden
+S = shrine swordplay 2 hidden
 N = npc hello there
 L = elite wolf
 
@@ -71,7 +71,7 @@ func test_parse_map() -> void:
 	assert_false(m.is_walkable(Vector2i(0, 3)))
 	var shrine := m.find_symbol("S")
 	assert_true(shrine.hidden)
-	assert_eq(shrine.args, PackedStringArray(["swordplay", "5"]))
+	assert_eq(shrine.args, PackedStringArray(["swordplay", "2"]))
 
 
 func test_parse_errors() -> void:
@@ -135,14 +135,14 @@ func test_enemy_bump_fight_then_gone() -> void:
 	assert_eq(ex.world.pos, Vector2i(0, 1))
 
 
-func test_guardian_raises_all_caps() -> void:
+func test_guardian_multiplies_training_xp() -> void:
 	var ex := _explorer()
 	ex.world.pos = Vector2i(1, 2)
 	ex.try_move(Vector2i.DOWN)
 	assert_eq(_fights[0]["kind"], "guardian")
 	ex.resolve_fight(true)
-	for id: StringName in ex.hero.skill_ids():
-		assert_eq(ex.hero.get_skill(id).cap, 15, "%s cap" % id)
+	assert_almost_eq(ex.hero.stats.get_value(Hero.TRAINING_XP), 2.0)
+	assert_almost_eq(ex.hero.xp_multiplier(&"swordplay"), 2.0)
 
 
 func test_chest_opens_once() -> void:
@@ -167,16 +167,17 @@ func test_hidden_chest_needs_search() -> void:
 	assert_eq(ex.world.gold, 99)
 
 
-func test_hidden_shrine_raises_cap_once() -> void:
+func test_hidden_shrine_multiplies_one_skill_once() -> void:
 	var ex := _explorer()
 	ex.world.pos = Vector2i(2, 4)
 	ex.try_move(Vector2i.LEFT)  # walks onto the unseen shrine tile
 	ex.try_move(Vector2i.RIGHT)
 	ex.search()
 	ex.try_move(Vector2i.LEFT)
-	assert_eq(ex.hero.get_skill(&"swordplay").cap, 15)
+	assert_almost_eq(ex.hero.xp_multiplier(&"swordplay"), 2.0)
 	ex.try_move(Vector2i.LEFT)
-	assert_eq(ex.hero.get_skill(&"swordplay").cap, 15)
+	assert_almost_eq(ex.hero.xp_multiplier(&"swordplay"), 2.0, 0.0001, "only once")
+	assert_almost_eq(ex.hero.xp_multiplier(&"footwork"), 1.0, 0.0001, "other skills unchanged")
 
 
 func test_search_with_nothing_nearby() -> void:
