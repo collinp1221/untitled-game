@@ -78,7 +78,7 @@ Inventory and equipment are added to saves, as save **version 2** (the first rea
 the migration hook: version 1 saves load with an empty inventory and starter gear).
 
 ### How the rough slice plays
-- **I** (or the status screen) opens the inventory (D-039): equipment slots on the left, the bag as
+- **I** (or the status screen) opens the inventory (D-039, D-041): equipment slots on the left, the bag as
   a list with an icon per row in the middle, details on the right. Arrows move, Tab switches,
   Enter equips / unequips / uses, double-click works too. Focusing a slot highlights bag items
   that fit it. `ItemDef.icon` will hold sprites.

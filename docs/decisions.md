@@ -187,10 +187,13 @@ hero and enemies alike. It should be possible but very rare and hard to reach.
 The inventory screen shows equipped gear in dedicated slots (weapon, armor,
 2 accessories), separate from the bag. The bag is a grid of item cells. Items
 will have sprites (`ItemDef.icon`). Until then, placeholders are drawn from kind and name.
-Amended the same day: the bag is a **list** with an icon per row, not a grid (user feedback).
 
 ### D-040: Normal enemies respawn; elites and guardians don't (2026-12-09)
 Normal visible enemies are a renewable resource: once beaten they stay gone
 until the hero next enters that map (through a door, or waking at an inn).
 Returning from a battle or menu doesn't count. New `elite` marker kind: a fixed
 fight that never respawns and gives no cap bonus. Guardians never respawn either.
+
+### D-041: The bag is an icon list (2026-12-09)
+Supersedes D-039's bag grid: the bag is a list with an icon on each row. The
+separate equipment slot panel from D-039 stays as it is.
