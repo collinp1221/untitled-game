@@ -226,3 +226,9 @@ Amends D-044's 2-lane gap limit: the limit is per tier (`max_gap_distance`). Fro
 the nearest gap can be up to 4 lanes away. A gap more than 2 lanes away gets extra time:
 the wave comes later and its bags swing in earlier, 0.25 s per extra lane (placeholder).
 User's idea, to try in the next playtest.
+
+### D-046: Perfects count double for streak and tier (2026-12-10)
+In all training minigames, a perfect hit (Strike Calls' Perfect, Swinging Sandbags'
+close call) counts 2 toward the streak (so the multiplier) and 2 toward the next tier
+(shared `MinigameRules.perfect_weight`, placeholder). Overshoot carries into the next
+tier. User's idea: clean play should ramp faster.

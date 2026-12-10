@@ -36,7 +36,8 @@ hitting, which fits Footwork.
 - Each wave **always leaves at least one lane open**, at most `max_gap_distance` lanes from
   the hero (per tier: 2 until tier 6, then 4). A gap more than 2 lanes away gets **extra time**:
   the wave comes 0.25 s later per extra lane and its bags start swinging that much earlier
-  (`extra_time_per_far_lane`, TODO(tuning), D-045).
+  (`extra_time_per_far_lane`, TODO(tuning), D-045). The red shadow and ring appear that much
+  earlier too, so the extra warning is visible.
 - The tempo never drops below `min_interval` (0.7 s), so there's always time to read the
   next wave and move.
 
@@ -44,7 +45,8 @@ hitting, which fits Footwork.
 - A **dodge** = a bag passes through a lane you stood in within the last 1.0 s.
   Passing through a lane counts: sweeping across three lanes just before a three-bag
   wave scores three dodges. Kept on purpose (D-044): it feels good.
-- **Close call** (perfect) = you left that lane within the last 0.3 s. Worth double.
+- **Close call** (perfect) = you left that lane within the last 0.3 s. Worth double points,
+  and counts double toward the streak and the next tier (shared rule, D-046).
 - Points use the shared multiplier (streak of dodges, a hit drops it).
 - **Hit** = lose a life (3 lives, shared rules). Brief invulnerability after a hit.
 
@@ -86,6 +88,9 @@ A second **trainer** in the starting town: `trainer swinging_sandbags`.
   reach in time: the gap is now always within 2 lanes (D-044).
 - **Playtest 3 (2026-12-10):** better. Far gaps could work as a harder pattern if the
   player gets more time for the distance: tier 7 "long dashes" (D-045), to try.
+- **Playtest 4 (2026-12-10):** the extra time for far gaps was invisible, because the ring
+  appeared with the same 0.6 s notice. It now appears earlier by the extra time. Close calls
+  (and Strike Calls Perfects) now count double for streak and tier (D-046).
 
 ## Open questions
 

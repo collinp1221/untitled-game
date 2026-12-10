@@ -31,6 +31,9 @@ So every minigame plays and pays out consistently, and new ones are cheap to add
   Each minigame supplies only its own gameplay and difficulty curve.
 - **Multiplier** grows with a streak of clean hits, and a miss resets it
   (proposed). Alternative: it grows with time survived and a miss doesn't reset it.
+- **Perfects count double** (D-046): a perfect hit (Strike Calls' Perfect, Sandbags' close
+  call) adds 2 to the streak and 2 toward the next tier (`MinigameRules.perfect_weight`,
+  placeholder). Clean play climbs the multiplier and the tiers twice as fast.
 - **Difficulty tier** rises after a per-tier number of successes (a list, so early tiers can be short). Each tier speeds things up and/or
   introduces a new element, so ramp-ups feel like "level ups" within a run.
 - **XP = final score × a per-minigame rate** (placeholder). Because the

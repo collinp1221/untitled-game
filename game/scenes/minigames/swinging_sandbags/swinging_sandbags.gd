@@ -220,7 +220,8 @@ func _reach(bag: Sandbag, now: float) -> float:
 func _draw_shadow(bag: Sandbag, now: float) -> void:
 	var r := _reach(bag, now)
 	var w := LANE_WIDTH * 0.8 * (0.3 + 0.7 * r)
-	var danger := bag.next_pass - now < DANGER_TIME
+	var lead := DANGER_TIME + bag.extra_time
+	var danger := bag.next_pass - now < lead
 	var c := Color(0.8, 0.1, 0.1, 0.25 + 0.4 * r) if danger else Color(0, 0, 0, 0.15 + 0.35 * r)
 	var center := Vector2(_bag_x(bag), FLOOR_Y + 30)
 	var full := LANE_WIDTH * 0.8 / 2.0
@@ -228,7 +229,7 @@ func _draw_shadow(bag: Sandbag, now: float) -> void:
 	draw_circle(Vector2.ZERO, w / 2.0, c)
 	var until := bag.next_pass - now
 	if danger and until >= 0.0:
-		var progress := 1.0 - until / DANGER_TIME
+		var progress := 1.0 - until / lead
 		draw_arc(Vector2.ZERO, lerpf(full + 70.0, full, progress), 0, TAU, 48, Color(1, 0.85, 0.2, 0.4 + 0.6 * progress), 5.0)
 	draw_set_transform(Vector2.ZERO)
 

@@ -37,23 +37,25 @@ func get_tier_value() -> float:
 
 
 ## Records a success worth `base_points` before tier value and the current multiplier.
+## A perfect one counts rules.perfect_weight times toward the streak and the tier.
 ## Returns the points awarded.
-func record_hit(base_points: float) -> float:
+func record_hit(base_points: float, perfect: bool = false) -> float:
 	if is_over:
 		return 0.0
+	var weight := rules.perfect_weight if perfect else 1
 	var old_multiplier := get_multiplier()
 	var points := base_points * get_tier_value() * old_multiplier
 	score += points
-	streak += 1
+	streak += weight
 	hits += 1
-	tier_hits += 1
+	tier_hits += weight
 	scored.emit(points)
 	if get_multiplier() != old_multiplier:
 		multiplier_changed.emit(get_multiplier())
 	var needed := rules.hits_for_tier(tier)
 	if needed > 0 and tier_hits >= needed:
 		tier += 1
-		tier_hits = 0
+		tier_hits -= needed  # a perfect that overshoots carries over
 		tier_changed.emit(tier)
 		if rules.regains_life_at(tier) and lives < rules.max_lives:
 			lives += 1

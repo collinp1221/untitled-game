@@ -62,6 +62,7 @@ multiplier:    x1 → x2 at streak 10 → x3 at 25 → x4 at 50 → x5 at 100 ..
 ```
 - A Miss **drops the multiplier one step** instead of resetting it, which hurts
   without wiping out a long run.
+- A Perfect counts **double** toward the streak and the next tier (shared rule, D-046).
 - `tier_value` rewards surviving longer even if you miss sometimes.
 - Final score → Swordplay XP: `xp = score × 0.1` (placeholder).
 

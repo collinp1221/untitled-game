@@ -19,6 +19,8 @@ func regains_life_at(tier: int) -> bool:
 ## Streak needed for x2, x3, ... After the last entry, one more step every multiplier_step_after_last hits.
 @export var multiplier_thresholds: PackedInt32Array = PackedInt32Array([10, 25, 50, 100])  # TODO(tuning)
 @export var multiplier_step_after_last: int = 100  # TODO(tuning)
+## A perfect hit counts this many times toward the streak (so the multiplier) and the tier.
+@export var perfect_weight: int = 2  # TODO(tuning)
 ## Final score × xp_rate = skill XP.
 @export var xp_rate: float = 0.1  # TODO(tuning)
 

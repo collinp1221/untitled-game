@@ -66,6 +66,20 @@ func test_lives_come_back_only_every_few_tiers() -> void:
 	assert_false(r.regains_life_at(4))
 
 
+func test_perfect_counts_double_for_streak_and_tier() -> void:
+	var r := _rules()
+	r.perfect_weight = 2
+	var run := MinigameRun.new(r)
+	run.record_hit(1.0, true)
+	assert_eq(run.streak, 2)
+	assert_eq(run.get_multiplier(), 2, "a perfect reaches the first threshold (2)")
+	run.record_hit(1.0, true)
+	run.record_hit(1.0, true)  # 6 tier hits, 5 needed for tier 2
+	assert_eq(run.tier, 2)
+	assert_eq(run.tier_hits, 1, "the overshoot carries over")
+	assert_eq(run.hits, 3)
+
+
 func test_hits_per_tier_list_repeats_last() -> void:
 	var r := _rules()
 	assert_eq(r.hits_for_tier(1), 5)

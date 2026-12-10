@@ -10,6 +10,8 @@ var next_pass: float = INF
 var last_pass: float = -INF
 ## Seconds it takes to swing in (and back out).
 var swing: float = 1.0
+## Extra warning this pass gets (a far gap, D-045). The scene shows the ring that much earlier.
+var extra_time: float = 0.0
 
 
 func _init(p_lane: int) -> void:

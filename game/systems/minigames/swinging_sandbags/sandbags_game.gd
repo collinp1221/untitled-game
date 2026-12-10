@@ -121,7 +121,7 @@ func _resolve(bag: Sandbag, t: float) -> void:
 	var since := t - float(_last_in_lane.get(bag.lane, -INF))
 	if since <= tuning.perfect_window:
 		pass_resolved.emit(bag, Result.PERFECT)
-		run.record_hit(tuning.points_perfect)
+		run.record_hit(tuning.points_perfect, true)
 	elif since <= tuning.dodge_window:
 		pass_resolved.emit(bag, Result.DODGE)
 		run.record_hit(tuning.points_dodge)
@@ -176,6 +176,7 @@ func _set_wave(t: float, lanes: Array[int], extra: float = 0.0) -> void:
 	for l: int in lanes:
 		bags[l].next_pass = t
 		bags[l].swing = swing
+		bags[l].extra_time = extra
 	wave_planned.emit(t, _wave_lanes.duplicate())
 
 

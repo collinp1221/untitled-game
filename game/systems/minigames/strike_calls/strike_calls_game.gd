@@ -99,7 +99,7 @@ func press(zone: StrikeCall.Zone, now: float) -> void:
 	var perfect := best_dt <= tuning.perfect_window
 	best.result = StrikeCall.Result.PERFECT if perfect else StrikeCall.Result.GOOD
 	call_judged.emit(best)
-	run.record_hit(tuning.points_perfect if perfect else tuning.points_good)
+	run.record_hit(tuning.points_perfect if perfect else tuning.points_good, perfect)
 
 
 func _plan_beat(time: float) -> void:
