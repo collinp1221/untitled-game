@@ -1,6 +1,6 @@
 # Training minigames
 
-**Status:** Designed (shared rules). The first minigame is not chosen yet.
+**Status:** Designed (shared rules). Swordplay uses Strike Calls (D-019).
 **Code:** none yet
 **Tests:** none yet
 
@@ -34,7 +34,14 @@ So every minigame plays and pays out consistently, and new ones are cheap to add
 - **XP = final score × a per-minigame rate** (placeholder). Because the
   multiplier ramps, XP grows faster than linearly with run length.
 
-## Swordplay minigame ideas (pick one, or mix)
+## Minigame roster
+
+| Minigame | Skill | Status | Doc |
+|---|---|---|---|
+| Strike Calls | Swordplay | Chosen (D-019), design drafted | [../minigames/strike-calls.md](../minigames/strike-calls.md) |
+| Swinging Sandbags | TBD (likely Parry or Footwork) | **Kept in reserve.** The user likes it, but not for Swordplay | idea C below |
+
+## Original Swordplay ideas (2026-12-09)
 
 ### A. Strike Calls (rhythm, keyboard or mouse)
 A training dummy in the yard, with a coach beating a drum. On each beat a spot on
@@ -69,7 +76,6 @@ Ideas not used for Swordplay can serve other skills.
 
 ## Open questions
 
-- Which idea for Swordplay?
 - Multiplier rule: streak-based (miss resets) or time-based?
 - Does the trained skill's level change the minigame (e.g. slightly wider timing
   windows), or is the minigame purely player skill?

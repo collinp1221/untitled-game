@@ -90,3 +90,8 @@ Endless: play until you fail a set number of times. Starts easy, then gets faste
 and more intense. Lasting longer pays more (growing multiplier or point values).
 Final score becomes skill XP. Should feel like training. Input (mouse, keyboard,
 or both) is chosen per minigame. See `design/systems/training-minigames.md`.
+
+### D-019: Swordplay minigame is Strike Calls (2026-12-09)
+A rhythm drill: the coach drums, spots on a dummy are called, and you strike
+them on the beat. Swinging Sandbags is kept in reserve for another skill
+(likely Parry or Footwork). Design in `design/minigames/strike-calls.md`.

@@ -3,7 +3,8 @@
 ## Current focus
 
 **Milestone 1: Core loop prototype.** Skills, hero and starter data are done.
-Next step: design the first training minigame (Swordplay) with the user.
+Swordplay minigame chosen: Strike Calls (D-019). Next step: the user approves
+the detailed design in `design/minigames/strike-calls.md`, then we build it.
 
 ## Milestones
 
