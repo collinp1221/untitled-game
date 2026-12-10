@@ -1,0 +1,82 @@
+class_name MinigameRun
+extends RefCounted
+## Shared core of every training minigame (D-018): lives, score, streak multiplier,
+## difficulty tiers. The minigame reports hits and misses, and this does the bookkeeping.
+## See docs/design/systems/training-minigames.md.
+
+signal scored(points: float)
+signal life_lost(lives_left: int)
+signal life_gained(lives: int)
+signal multiplier_changed(multiplier: int)
+signal tier_changed(tier: int)
+signal ended(final_score: float)
+
+var rules: MinigameRules
+var score: float = 0.0
+var lives: int
+var streak: int = 0
+var hits: int = 0
+var misses: int = 0
+var tier: int = 1
+var is_over: bool = false
+
+
+func _init(p_rules: MinigameRules) -> void:
+	rules = p_rules
+	lives = rules.starting_lives
+
+
+func get_multiplier() -> int:
+	return rules.multiplier_for_streak(streak)
+
+
+func get_tier_value() -> float:
+	return 1.0 + rules.tier_value_step * (tier - 1)
+
+
+## Records a success worth `base_points` before tier value and the current multiplier.
+## Returns the points awarded.
+func record_hit(base_points: float) -> float:
+	if is_over:
+		return 0.0
+	var old_multiplier := get_multiplier()
+	var points := base_points * get_tier_value() * old_multiplier
+	score += points
+	streak += 1
+	hits += 1
+	scored.emit(points)
+	if get_multiplier() != old_multiplier:
+		multiplier_changed.emit(get_multiplier())
+	if rules.hits_per_tier > 0 and hits % rules.hits_per_tier == 0:
+		tier += 1
+		tier_changed.emit(tier)
+		if rules.regain_life_per_tier and lives < rules.max_lives:
+			lives += 1
+			life_gained.emit(lives)
+	return points
+
+
+func record_miss() -> void:
+	if is_over:
+		return
+	var old_multiplier := get_multiplier()
+	streak = rules.streak_after_miss(streak)
+	misses += 1
+	lives -= 1
+	life_lost.emit(lives)
+	if get_multiplier() != old_multiplier:
+		multiplier_changed.emit(get_multiplier())
+	if lives <= 0:
+		end()
+
+
+## Ends the run (out of lives, or the player quit).
+func end() -> void:
+	if is_over:
+		return
+	is_over = true
+	ended.emit(score)
+
+
+func get_xp() -> float:
+	return score * rules.xp_rate

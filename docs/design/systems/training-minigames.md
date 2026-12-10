@@ -1,8 +1,8 @@
 # Training minigames
 
-**Status:** Designed (shared rules). Swordplay uses Strike Calls (D-019).
-**Code:** none yet
-**Tests:** none yet
+**Status:** Prototype. Shared core built. Strike Calls is a rough first pass (D-021).
+**Code:** `game/systems/minigames/` (`minigame_rules.gd`, `minigame_run.gd`)
+**Tests:** `game/tests/systems/test_minigame_run.gd`
 
 ## Purpose
 
@@ -22,7 +22,7 @@ These apply to every training minigame unless its doc says otherwise:
 - **Should *feel* like training:** a dojo or training yard, with a coach, dummies, targets.
 - **Input is chosen per minigame:** mouse, keyboard, or both.
 
-### Proposed shared structure (not agreed)
+### Shared structure (built, numbers provisional per D-020)
 
 So every minigame plays and pays out consistently, and new ones are cheap to add:
 - A common logic core: lives, score, multiplier, difficulty level, and an `ended(score)` signal.
@@ -38,7 +38,7 @@ So every minigame plays and pays out consistently, and new ones are cheap to add
 
 | Minigame | Skill | Status | Doc |
 |---|---|---|---|
-| Strike Calls | Swordplay | Chosen (D-019), design drafted | [../minigames/strike-calls.md](../minigames/strike-calls.md) |
+| Strike Calls | Swordplay | Rough prototype (D-021) | [../minigames/strike-calls.md](../minigames/strike-calls.md) |
 | Swinging Sandbags | TBD (likely Parry or Footwork) | **Kept in reserve.** The user likes it, but not for Swordplay | idea C below |
 
 ## Original Swordplay ideas (2026-12-09)

@@ -1,8 +1,14 @@
 # Strike Calls (Swordplay)
 
-**Status:** Chosen (D-019). The detailed design below is a **proposal, not agreed**.
+**Status:** Rough prototype, playable (D-020, D-021). Fine details revisited after playtesting.
 **Trains:** Swordplay
-**Code:** none yet
+**Code:** `game/systems/minigames/strike_calls/` (logic), `game/scenes/minigames/strike_calls/` (scene)
+**Data:** `game/data/minigames/strike_calls.tres`
+**Tests:** `game/tests/systems/test_strike_calls_game.gd`
+
+**Built so far:** tiers 1-4 (every-other-beat → every beat → centre zone → feints),
+endless after that with +8 BPM per tier. Placeholder shapes and generated sounds.
+Not built: doubles, holds, combos, mouse input, audio latency calibration.
 
 Follows the shared minigame rules (D-018): endless, ramps up, lasting longer pays more, score → XP.
 
@@ -75,7 +81,7 @@ The tier rises every 16 hits (≈ 4 bars). Each tier is a small "level up" withi
 
 Calls are generated procedurally from a seed, with rules per tier (no hand-made charts).
 
-## Build plan (once agreed)
+## Build plan
 1. Shared minigame core (lives, score, multiplier, tiers, `ended(score)` → XP). Pure logic + tests.
 2. Strike Calls logic: beat clock, call generation, judgment. Pure logic, tested with simulated input.
 3. Playable placeholder scene: simple shapes, a generated drum sound, keyboard input.
@@ -83,7 +89,7 @@ Calls are generated procedurally from a seed, with rules per tier (no hand-made 
 
 Tiers 1–4 are enough for the first playable version. Doubles, holds and combos come after.
 
-## Open questions
+## Open questions (revisit after playtesting, D-020)
 - Is the keyboard layout right? Should mouse be an option from the start?
 - Is "a miss drops the multiplier one step" the right amount of punishment?
 - Regain a life per tier?

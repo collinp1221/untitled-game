@@ -95,3 +95,14 @@ or both) is chosen per minigame. See `design/systems/training-minigames.md`.
 A rhythm drill: the coach drums, spots on a dummy are called, and you strike
 them on the beat. Swinging Sandbags is kept in reserve for another skill
 (likely Parry or Footwork). Design in `design/minigames/strike-calls.md`.
+
+### D-020: Strike Calls design tentatively approved (2026-12-09)
+Build the design in `design/minigames/strike-calls.md` as proposed. The
+fine-grained details (keyboard layout, miss penalty, life regain, skill-level
+influence, all numbers) are provisional and get revisited after the user has
+playtested. See "Revisit after playtesting" in `open-questions.md`.
+
+### D-021: Breadth first: rough versions of every pillar before polishing any (2026-12-09)
+Get Training, Exploration and Combat into the game in a rough state first, then
+deepen once the game is more completely defined. Strike Calls stays a rough
+first pass (tiers 1-4, placeholder art and audio) until then.

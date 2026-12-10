@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="StrikeCallsTuning" format=3]
+
+[ext_resource type="Script" path="res://systems/minigames/minigame_rules.gd" id="1_l4bfl"]
+[ext_resource type="Script" path="res://systems/minigames/strike_calls/strike_calls_tuning.gd" id="2_16uiv"]
+[ext_resource type="Script" path="res://systems/minigames/strike_calls/strike_calls_tier.gd" id="3_6ap7a"]
+
+[sub_resource type="Resource" id="Resource_00hb8"]
+script = ExtResource("1_l4bfl")
+multiplier_thresholds = PackedInt32Array(10, 25, 50, 100)
+
+[sub_resource type="Resource" id="Resource_4fkqg"]
+script = ExtResource("3_6ap7a")
+call_every_beats = 2
+
+[sub_resource type="Resource" id="Resource_0pwy1"]
+script = ExtResource("3_6ap7a")
+bpm = 70.0
+
+[sub_resource type="Resource" id="Resource_pbs3h"]
+script = ExtResource("3_6ap7a")
+bpm = 80.0
+zone_count = 5
+
+[sub_resource type="Resource" id="Resource_ulnd3"]
+script = ExtResource("3_6ap7a")
+bpm = 90.0
+zone_count = 5
+feint_chance = 0.2
+
+[resource]
+script = ExtResource("2_16uiv")
+rules = SubResource("Resource_00hb8")
+tiers = Array[ExtResource("3_6ap7a")]([SubResource("Resource_4fkqg"), SubResource("Resource_0pwy1"), SubResource("Resource_pbs3h"), SubResource("Resource_ulnd3")])

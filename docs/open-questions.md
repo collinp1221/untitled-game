@@ -15,6 +15,16 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Setting / story / tone:** anything decided?
 - **Art style:** pixel art, hand-drawn, other? Who makes the art?
 
+## Revisit after playtesting
+
+The user wants to play first, then decide these (D-020):
+
+- **Strike Calls:** keyboard layout, and whether mouse is an option.
+- **Strike Calls:** a miss drops the multiplier one step. Is that the right punishment?
+- **Strike Calls:** regain a life on each new tier?
+- **Strike Calls:** should Swordplay level make the minigame easier (e.g. a wider Good window)?
+- **Strike Calls:** all numbers (timing windows, BPM curve, points, hits per tier, XP rate).
+
 ## Technical
 
 - **Save format:** Godot `ConfigFile` / JSON / custom `Resource`? Versioning for save migrations?

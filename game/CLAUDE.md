@@ -7,6 +7,8 @@ Godot 4, GDScript. `res://` = this `game/` folder.
 ```
 project.godot
 autoload/        global singletons (add only when really needed, and register them in project.godot)
+                 game.gd = "Game": session state, holds the Hero. No save yet
+scenes/common/   shared presentation helpers (e.g. SfxSynth placeholder sounds)
 systems/<name>/  pure game logic: RefCounted classes, no Nodes, no scene access
 scenes/<name>/   scenes + their scripts (presentation and input only)
 data/            content as .tres Resources (items, enemies, tuning)
@@ -37,6 +39,12 @@ tests/           test runner + tests, mirroring source paths (tests/systems/test
 - A new instance is made per test method, so tests don't share state.
 - Run with `./tools/test.ps1`. After adding a new `class_name`, run it with `-Import`
   so the global class cache picks it up (otherwise you get "Could not find type" errors).
+
+## Time-driven logic
+
+Real-time logic (minigames) takes explicit time: `update(now)` and `press(x, now)`, with
+times in seconds since start. That way tests can simulate a whole run without frames.
+Scenes use the wall clock, or frame time when Movie Maker is recording (`Engine.get_write_movie_path()`).
 
 ## Data (.tres)
 

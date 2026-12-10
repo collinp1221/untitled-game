@@ -25,7 +25,18 @@ the winget install folder) and forwards all arguments.
 ./tools/godot.ps1 --path game                    # run the game
 ./tools/godot.ps1 --path game -e                 # open the editor
 ./tools/godot.ps1 --headless --path game --quit-after 30   # smoke-test the main scene for script errors
+./tools/godot.ps1 --path game res://scenes/minigames/strike_calls/strike_calls.tscn   # run one scene directly
 ```
+
+**Seeing what a scene looks like (for Claude):** record frames with Movie Maker and
+read the PNGs. Write them to the scratchpad, never the repo. This opens a game
+window briefly. The user's keystrokes can reach it, so mention it before recording.
+```powershell
+./tools/godot.ps1 --path game <scene.tscn> --write-movie <dir>/f.png --fixed-fps 10 --quit-after 100 --autostart --autoplay
+```
+Scenes that support it take debug flags such as `--autostart`/`--autoplay`.
+Pass them as plain args: PowerShell strips a bare `--`, so scenes read both
+`OS.get_cmdline_args()` and `OS.get_cmdline_user_args()`.
 
 Run the tests after any change to game logic, and before saying the work is done.
 
