@@ -9,8 +9,9 @@ Save/load exists (3 slots, world map only). Items and gear exist in rough form (
 Two training minigames exist (Strike Calls, Swinging Sandbags), skills use big numbers with a
 soft cap (D-047), and result screens animate XP gains (D-048). The status screen breaks every
 stat down by source (D-049), which completes M1. The current maps (overworld, town, cave) are a
-sample to be replaced by newly designed areas (user, 2026-12-10). Next: M2, proposed in
-[design/m2-proposal.md](design/m2-proposal.md) (the real first region), waiting on the user's answers.
+sample to be replaced by newly designed areas (user, 2026-12-10). **Now: M2, the real first region** ([design/m2-plan.md](design/m2-plan.md), D-055).
+Region 1 is drafted on paper in [design/regions/region-1.md](design/regions/region-1.md),
+waiting on the user's review.
 
 ## Milestones
 
@@ -30,6 +31,16 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 - [x] **Loop hookups:** shrines and guardians raise caps; training makes the warden beatable: 2026-12-09
 - [x] Save / load of progression (3 slots, world map only): 2026-12-09
 - [x] Stat screen showing where numbers come from (per-source breakdown, D-049): 2026-12-10
+
+### M2: The real opening (D-055)
+The real first region, designed and tuned, replacing the sample maps. Plan: `design/m2-plan.md`.
+- [x] Plan agreed (answers to Q1–Q8): 2026-12-10
+- [ ] Region 1 on paper (draft written 2026-12-10, waiting on review)
+- [ ] New enemies, then the maps (overworld part, town, caves), then balance passes
+- [ ] Parry minigame (three concepts first)
+- [ ] Significant skill levels (proposal first)
+- [ ] Perception field skill (proposal first)
+- [ ] Playtest and tuning; sample maps removed
 
 ### Later (unordered)
 - Strike Calls: playtest pass (see "Revisit after playtesting"), then doubles, holds, combos, real art/audio.

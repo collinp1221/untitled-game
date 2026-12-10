@@ -39,5 +39,6 @@ _(Add more as they come up.)_
 
 ## Not decided yet
 
-Setting, story, tone, combat details, and much of the core loop. See
+The story's start is set (D-056): the hero wakes in a small starter town with no memories.
+Setting, the rest of the story, and tone are open. See
 [../open-questions.md](../open-questions.md).

@@ -20,9 +20,9 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   unlocks something specific. What they unlock, and which levels count (round numbers?
   per-skill milestones?), is undecided. Ties in with milestones already in the data
   (Cleave/Riposte at 200) and with "levels past a stat ceiling" above (idea (b)).
-- **Crit skills (user idea, D-051, D-052):** crit chance (1% base) and crit damage (+100% base)
-  are stats that skills should raise: at least one skill for crit damage, and for crit
-  chance maybe a trainable skill (a minigame?) plus a luck skill gained some other way.
+- **Crit skills (user idea, D-051, D-052, D-055):** crit chance gets a skill trained by a
+  precision minigame (agreed, a later wave), maybe plus a luck skill gained some other way.
+  **Crit damage: the next wave's topic** (at least one skill; how it trains is undecided).
   Also open: a ceiling for crit chance like dodge/parry.
 - **Magic (D-052, D-053):** MATK/MDEF exist; magic comes in a later area. Open: which skills
   and minigames train magic, how the hero casts (abilities? a weapon type?), and the final
@@ -35,7 +35,10 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Perspective:** top-down is implied by the tile world map (D-022, D-023). Confirm, including for towns and dungeons?
 - **Stats:** primary vs derived stats? (starter set agreed in D-017)
 - **Number ceiling:** how big should numbers get? (affects D-006)
-- **Setting / story / tone:** anything decided?
+- **Setting / story / tone:** the start is set (D-056: amnesiac hero wakes in a starter
+  town; intro sequence in a later wave). The rest is open.
+- **Region 1 review (M2):** questions R1–R8 in `design/regions/region-1.md`.
+- **One continuous overworld (D-055) is tentative:** revisit when region 2 is built.
 - **Art style:** pixel art, hand-drawn, other? Who makes the art?
 
 ## Revisit after playtesting

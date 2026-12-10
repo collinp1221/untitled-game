@@ -307,3 +307,19 @@ Built as: an optional `[zones]` grid on a map plus `[encounters]` lines
 (`<zone> <terrain> [rate] = groups`); roads have none; 6 grace steps after a fight or map
 change (placeholder). The sample overworld lost its plain visible enemies; the elite
 wolves and the Stone Warden stay fixed. The cave uses the same format.
+
+### D-055: M2 is the real first region (2026-12-10)
+User's answers to the M2 proposal (`design/m2-plan.md`):
+- **One continuous overworld**, tentatively; revisit when region 2 is built.
+- **Plan three regions in a line each, build only region 1.** Region 2 brings magic.
+- **Region 1 is a classic RPG starter area:** a small town with people to talk to, plains,
+  woods, some caves.
+- **Crit chance** will come from a precision minigame (a later wave). **Crit damage** is the
+  next wave's topic.
+- **The new minigame in M2 trains Parry.**
+- **M2 systems: significant skill levels and one field skill.** Tactics and the 60% ceiling come later.
+- **The sample maps are removed** once region 1 replaces them. **Art stays placeholder.**
+
+### D-056: The story starts with an amnesiac hero (2026-12-10)
+User's call: the game has somewhat of a story. It starts with the protagonist waking up in
+the starter town with no memories. The intro sequence is a later wave.
