@@ -5,7 +5,7 @@ extends RefCounted
 ## accelerate into a rush; the whole level-up part is capped, so 1,000 levels still
 ## take a few seconds. The last partial bar eases out. Pure logic, tested headless.
 
-const FIRST_FILL := 0.7  # seconds for the first full bar  # TODO(tuning)
+const FIRST_FILL := 0.5  # seconds for the first full bar  # TODO(tuning)
 const ACCEL := 0.8  # each next full bar takes this times as long  # TODO(tuning)
 const MIN_FILL := 0.07  # fastest a bar fills before the cap squeezes it  # TODO(tuning)
 const MAX_LEVEL_UP_TIME := 4.0  # all level-ups together  # TODO(tuning)

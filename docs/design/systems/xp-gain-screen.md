@@ -21,11 +21,12 @@ moment the game's core promise (absurd, stacking growth) pays off, so it gets ju
 - **Bars play one after another,** with a short gap between them.
 - **Pacing per bar** (`XpBarTimeline`, all placeholder):
   ```
-  full bar i takes max(0.07, 0.7 * 0.8^i) s     # each level-up faster: a rush
+  full bar i takes max(0.07, 0.5 * 0.8^i) s     # each level-up faster: a rush
   level-ups together capped at 4 s               # bars after the first 3 squeezed to fit
   final partial bar: max(0.25, 0.8 * fill) s, ease-out
   ```
-  So 1 level takes about 1.5 s, 20 levels about 4 s, and 5,000 levels still about 4 s.
+  So 1 level takes about 1.2 s, 20 levels about 3 s, and 5,000 levels still about 4 s.
+  Bars start 0.15 s after the screen opens (sped up after the first playtest).
 - **Each level-up:** the bar flashes white, a glow swells around it, sparks fly from the
   bar's end, "Lv N" pops (scale and gold) and "+N LEVELS" counts up and grows a little.
   A bell rings, rising one step of a major pentatonic scale per level and held at the top.

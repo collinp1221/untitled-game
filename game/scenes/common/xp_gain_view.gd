@@ -10,7 +10,7 @@ signal finished
 const ROW_HEIGHT := 96.0
 const BAR_Y := 34.0
 const BAR_HEIGHT := 20.0
-const PRE_DELAY := 0.35  # TODO(tuning)
+const PRE_DELAY := 0.15  # TODO(tuning)
 const GAP := 0.3  # between bars  # TODO(tuning)
 ## Semitones for consecutive level-ups (major pentatonic), held at the top once reached.
 const NOTES: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19]
