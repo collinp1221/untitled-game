@@ -1,0 +1,116 @@
+extends TestCase
+
+const DIR := "user://test_saves"
+
+
+func _store() -> SaveStore:
+	var store := SaveStore.new(DIR)
+	for slot in range(1, SaveStore.SLOT_COUNT + 1):
+		store.delete(slot)
+	return store
+
+
+func _def() -> HeroDef:
+	return load("res://data/hero/starting_hero.tres") as HeroDef
+
+
+func _played_hero() -> Hero:
+	var hero := _def().create_hero()
+	hero.train(&"swordplay", 1_000_000)  # level 10: +20 ATK, Cleave
+	hero.get_skill(&"swordplay").raise_cap(15)
+	hero.train(&"footwork", 150)  # level 1 + 50 XP
+	hero.get_skill(&"fire_resistance").discovered = true
+	hero.add_combat_xp(hero.xp_to_next_level())  # hero level 2
+	hero.hp = 42.0
+	return hero
+
+
+func _played_world() -> WorldState:
+	var w := WorldState.new()
+	w.map_id = "overworld"
+	w.pos = Vector2i(12, 7)
+	w.gold = 321
+	w.set_flag("opened:overworld:12,24")
+	w.inn_map_id = "start_town"
+	w.inn_pos = Vector2i(3, 4)
+	var bytes := PackedByteArray()
+	bytes.resize(10)
+	bytes[3] = 1
+	w.explored["overworld"] = bytes
+	return w
+
+
+func test_round_trip() -> void:
+	var store := _store()
+	var hero := _played_hero()
+	assert_eq(store.save(2, hero, _played_world()), OK)
+	var loaded := store.load_slot(2, _def())
+	assert_false(loaded.is_empty())
+	var h: Hero = loaded["hero"]
+	var w: WorldState = loaded["world"]
+	assert_eq(h.level, 2)
+	assert_almost_eq(h.hp, 42.0)
+	assert_eq(h.get_skill(&"swordplay").level, 10)
+	assert_eq(h.get_skill(&"swordplay").cap, 15)
+	assert_eq(h.get_skill(&"footwork").level, 1)
+	assert_almost_eq(h.get_skill(&"footwork").xp, 50.0)
+	assert_true(h.get_skill(&"fire_resistance").discovered)
+	assert_false(h.get_skill(&"endurance").discovered)
+	assert_almost_eq(h.stats.get_value(&"atk"), hero.stats.get_value(&"atk"), 0.0001, "skill + level bonuses re-applied")
+	assert_true(h.abilities.has(&"cleave"))
+	assert_eq(w.map_id, "overworld")
+	assert_eq(w.pos, Vector2i(12, 7))
+	assert_eq(w.gold, 321)
+	assert_true(w.has_flag("opened:overworld:12,24"))
+	assert_eq(w.inn_map_id, "start_town")
+	assert_eq(w.inn_pos, Vector2i(3, 4))
+	assert_eq(w.explored["overworld"][3], 1)
+	assert_eq(w.explored["overworld"].size(), 10)
+	store.delete(2)
+
+
+func test_slots_are_independent_and_overwritable() -> void:
+	var store := _store()
+	var w := _played_world()
+	store.save(1, _def().create_hero(), w)
+	w.gold = 5
+	store.save(3, _played_hero(), w)
+	assert_false(store.has_save(2))
+	assert_eq((store.load_slot(1, _def())["world"] as WorldState).gold, 321)
+	assert_eq((store.load_slot(3, _def())["world"] as WorldState).gold, 5)
+	w.gold = 77
+	assert_eq(store.save(1, _def().create_hero(), w), OK, "saving over a slot works")
+	assert_eq((store.load_slot(1, _def())["world"] as WorldState).gold, 77)
+	assert_true(store.describe(1).contains("77 gold"))
+	assert_eq(store.describe(2), "Empty")
+	store.delete(1)
+	store.delete(3)
+
+
+func test_corrupt_and_future_saves_are_rejected() -> void:
+	var store := _store()
+	DirAccess.make_dir_recursive_absolute(DIR)
+	var f := FileAccess.open(store.slot_path(1), FileAccess.WRITE)
+	f.store_string("{not json")
+	f.close()
+	assert_true(store.load_slot(1, _def()).is_empty())
+	assert_eq(store.describe(1), "Unreadable save")
+	f = FileAccess.open(store.slot_path(2), FileAccess.WRITE)
+	f.store_string(JSON.stringify({"version": SaveStore.VERSION + 1, "hero": {}, "world": {}}))
+	f.close()
+	assert_true(store.load_slot(2, _def()).is_empty())
+	store.delete(1)
+	store.delete(2)
+
+
+func test_unknown_and_missing_skills_are_tolerated() -> void:
+	var hero := _def().create_hero()
+	hero.load_save({"level": 1, "skills": {"no_such_skill": {"level": 3}, "parry": {"level": 2, "cap": 10}}})
+	assert_eq(hero.get_skill(&"parry").level, 2)
+	assert_eq(hero.get_skill(&"swordplay").level, 0, "skills missing from the save keep defaults")
+
+
+func test_saving_is_world_map_only() -> void:
+	assert_true(Explorer.load_map_file("overworld").allow_save)
+	assert_false(Explorer.load_map_file("start_town").allow_save)
+	assert_false(Explorer.load_map_file("cave").allow_save)

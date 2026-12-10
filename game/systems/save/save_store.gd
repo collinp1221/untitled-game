@@ -1,0 +1,91 @@
+class_name SaveStore
+extends RefCounted
+## Save slots on disk (D-033): SLOT_COUNT JSON files, one per slot.
+## Only progress is saved (Hero.to_save, WorldState.to_save). Content comes from data.
+## See docs/design/systems/save-load.md.
+
+const SLOT_COUNT := 3
+const VERSION := 1
+const DEFAULT_DIR := "user://saves"
+
+var dir: String
+
+
+## `p_dir` lets tests use a scratch folder.
+func _init(p_dir: String = DEFAULT_DIR) -> void:
+	dir = p_dir
+
+
+func slot_path(slot: int) -> String:
+	return dir.path_join("slot_%d.json" % slot)
+
+
+func has_save(slot: int) -> bool:
+	return FileAccess.file_exists(slot_path(slot))
+
+
+## Writes hero + world to the slot. Writes a temp file first, so a crash mid-save
+## can't destroy the old save.
+func save(slot: int, hero: Hero, world: WorldState) -> Error:
+	assert(slot >= 1 and slot <= SLOT_COUNT, "Bad slot %d" % slot)
+	DirAccess.make_dir_recursive_absolute(dir)
+	var data := {
+		"version": VERSION,
+		"saved_at": Time.get_datetime_string_from_system(false, true),
+		"summary": {"level": hero.level, "map_id": world.map_id, "gold": world.gold},
+		"hero": hero.to_save(),
+		"world": world.to_save(),
+	}
+	var tmp := slot_path(slot) + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_string(JSON.stringify(data, "\t"))
+	f.close()
+	return DirAccess.rename_absolute(tmp, slot_path(slot))
+
+
+## The raw save data, or {} if the slot is empty, unreadable or from a newer version.
+func read(slot: int) -> Dictionary:
+	if not has_save(slot):
+		return {}
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(slot_path(slot)))
+	var data: Dictionary = parsed if parsed is Dictionary else {}
+	if data.is_empty() or not data.has("hero") or not data.has("world"):
+		push_warning("Save slot %d is corrupt" % slot)
+		return {}
+	if int(data.get("version", 0)) > VERSION:
+		push_warning("Save slot %d is from a newer version" % slot)
+		return {}
+	return _migrate(data)
+
+
+## Loads a slot into a fresh hero built from `hero_def`. Returns {hero, world}, or {} on failure.
+func load_slot(slot: int, hero_def: HeroDef) -> Dictionary:
+	var data := read(slot)
+	if data.is_empty():
+		return {}
+	var hero := hero_def.create_hero()
+	hero.load_save(data["hero"])
+	return {"hero": hero, "world": WorldState.from_save(data["world"])}
+
+
+## Short description for slot menus, e.g. "Lv 3 · Overworld · 120 gold · 2026-12-09 14:02".
+func describe(slot: int) -> String:
+	var data := read(slot)
+	if data.is_empty():
+		return "Empty" if not has_save(slot) else "Unreadable save"
+	var s: Dictionary = data.get("summary", {})
+	return "Lv %d · %s · %d gold · %s" % [int(s.get("level", 1)), String(s.get("map_id", "?")).capitalize(),
+		int(s.get("gold", 0)), String(data.get("saved_at", "")).left(16)]
+
+
+func delete(slot: int) -> void:
+	if has_save(slot):
+		DirAccess.remove_absolute(slot_path(slot))
+
+
+## Upgrades older save formats step by step. Add a case per VERSION bump.
+func _migrate(data: Dictionary) -> Dictionary:
+	# version 1 is current: nothing to do yet.
+	return data

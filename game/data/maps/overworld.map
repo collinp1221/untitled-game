@@ -2,6 +2,7 @@
 name = Overworld
 ground = .
 fog = true
+save = true
 
 [markers]
 @ = spawn

@@ -24,6 +24,8 @@ var ground: String = "."
 var fog: bool = false
 var encounter_rate: float = 0.0
 var encounters: PackedStringArray = []
+## The player may save while on this map (only the world map, D-033).
+var allow_save: bool = false
 var width: int = 0
 var height: int = 0
 ## Terrain rows. Marker tiles hold `ground`.
@@ -84,6 +86,8 @@ func _set_setting(key: String, value: String) -> void:
 			fog = value == "true"
 		"encounter_rate":
 			encounter_rate = value.to_float()
+		"save":
+			allow_save = value == "true"
 		"encounters":
 			for e: String in value.split(",", false):
 				encounters.append(e.strip_edges())

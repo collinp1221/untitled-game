@@ -5,7 +5,7 @@
 **Breadth first (D-021):** get a rough version of every pillar into the game before
 polishing any. All three pillars now exist in rough form: training (Strike Calls),
 exploration (overworld, town, cave) and combat (speed timeline, Focus, learn by doing).
-Next step: the user playtests the full loop. After that: save/load, then items.
+Save/load exists (3 slots, world map only). Next step: the user picks the next feature (items and gear, or a second minigame).
 
 ## Milestones
 
@@ -23,7 +23,7 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 - [x] **Exploration:** overworld + town + cave, fog, hidden shrine, guardian (fights stubbed): 2026-12-09
 - [x] **Combat:** speed timeline, groups, traits, Focus, hero levels, learn by doing: 2026-12-09
 - [x] **Loop hookups:** shrines and guardians raise caps; training makes the warden beatable: 2026-12-09
-- [ ] Save / load of progression
+- [x] Save / load of progression (3 slots, world map only): 2026-12-09
 - [ ] Hub / stat screen showing where numbers come from (a rough placeholder hub exists)
 
 ### Later (unordered)
@@ -38,3 +38,4 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 - 2026-12-09: Strike Calls rough prototype playable. Breadth-first plan adopted (D-021).
 - 2026-12-09: Rough exploration slice playable (D-026).
 - 2026-12-09: Rough combat playable, all three pillars connected (D-032).
+- 2026-12-09: Save/load with 3 slots and a title screen (D-033).

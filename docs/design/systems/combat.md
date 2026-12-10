@@ -148,6 +148,8 @@ across the top, and a combat log. Speed control x1 / x2 / x4. Full auto resolves
 
 - **2026-12-09 (rough slice):** "A good start." The hybrid auto/manual battle works:
   Focus turned out more interesting than expected. Keep it central as combat grows.
+- **2026-12-09:** The user really likes randomly discovering a rare skill while exploring.
+  Idea for later: rare-to-unlock skills that level fast once found (see open questions).
 
 ## Open questions
 

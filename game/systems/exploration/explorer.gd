@@ -159,7 +159,7 @@ func _interact(m: MapMarker) -> void:
 			hero.heal_full()
 			world.inn_map_id = map.id
 			world.inn_pos = world.pos
-			message.emit("You rest at the inn. HP fully restored. (Saving isn't built yet.)")
+			message.emit("You rest at the inn. HP fully restored.")
 		"chest":
 			_open_chest(m)
 		"shrine":

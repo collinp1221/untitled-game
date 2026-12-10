@@ -105,6 +105,33 @@ func apply_level() -> void:
 			stat.add_modifier(StatModifier.new(StatModifier.Type.FLAT, level_growth[id] * (level - 1), LEVEL_SOURCE))
 
 
+## Progress for save files. Static data (defs, base stats) is not saved: it comes from HeroDef.
+func to_save() -> Dictionary:
+	var skills := {}
+	for id: StringName in _skills:
+		var s := _skills[id]
+		skills[String(id)] = {"level": s.level, "xp": s.xp, "cap": s.cap, "discovered": s.discovered}
+	return {"hp": hp, "level": level, "combat_xp": combat_xp, "skills": skills}
+
+
+## Applies saved progress to a fresh hero (from HeroDef.create_hero()). Skills in the
+## save that no longer exist are skipped. Skills added since keep their defaults.
+func load_save(data: Dictionary) -> void:
+	level = maxi(int(data.get("level", 1)), 1)
+	combat_xp = float(data.get("combat_xp", 0.0))
+	apply_level()
+	var skills: Dictionary = data.get("skills", {})
+	for key: String in skills:
+		var skill := get_skill(StringName(key))
+		if skill == null:
+			push_warning("Save has unknown skill %s, skipped" % key)
+			continue
+		var s: Dictionary = skills[key]
+		skill.restore(int(s.get("level", 0)), float(s.get("xp", 0.0)), int(s.get("cap", 0)), bool(s.get("discovered", true)))
+		skill.apply_to(self)
+	hp = clampf(float(data.get("hp", max_hp())), 1.0, max_hp())
+
+
 ## Removes everything granted by `source`: stat modifiers, traits, abilities.
 func clear_source(source: StringName) -> void:
 	stats.remove_modifiers_from(source)

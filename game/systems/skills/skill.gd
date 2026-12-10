@@ -51,6 +51,14 @@ func add_xp(amount: float) -> int:
 	return gained
 
 
+## Sets saved progress directly (save/load). Re-apply with apply_to() afterwards.
+func restore(p_level: int, p_xp: float, p_cap: int, p_discovered: bool) -> void:
+	cap = maxi(p_cap, def.starting_cap)
+	level = clampi(p_level, 0, cap)
+	xp = maxf(p_xp, 0.0)
+	discovered = p_discovered or not def.starts_hidden
+
+
 ## Raises the cap. Lowering is ignored: caps only go up.
 func raise_cap(new_cap: int) -> void:
 	if new_cap <= cap:

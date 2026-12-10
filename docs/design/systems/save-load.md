@@ -1,0 +1,46 @@
+# Save / load
+
+**Status:** Prototype (D-033)
+**Code:** `game/systems/save/save_store.gd`, `Hero.to_save/load_save`, `WorldState.to_save/from_save`,
+`Skill.restore`; Game autoload (`new_game`, `load_game`, `save_game`, `can_save`); title scene `game/scenes/title/`
+**Tests:** `game/tests/systems/test_save.gd`
+
+## Purpose
+
+Keep progress between sessions. Everything progression-related must persist.
+
+## Rules (agreed, D-033)
+
+- **Save only on the world map.** No saving in subareas (towns, caves, dungeons).
+  A map allows saving with `save = true` in its `[map]` header. Only `overworld` has it.
+- **Three slots.** The title screen shows each slot's summary, with *Continue* and *New game*.
+  A new game only overwrites its slot when the player saves.
+- Saving is manual: status screen (Tab) → *Save*. No autosave (not discussed; see open questions).
+
+## Data
+
+One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
+`%APPDATA%\Godot\app_userdata\<project name>\saves\`).
+
+```
+{ version, saved_at, summary: {level, map_id, gold},
+  hero:  {hp, level, combat_xp, skills: {<id>: {level, xp, cap, discovered}}},
+  world: {map_id, pos, flags[], gold, inn_map_id, inn_pos, explored: {<map>: base64}} }
+```
+
+- **Only progress is saved.** Definitions (skills, enemies, base stats, maps) come from
+  data, and loading rebuilds the hero from `HeroDef` and then applies the save. So tuning
+  changes apply to old saves automatically.
+- Skills in a save that no longer exist are skipped. New skills keep their defaults.
+- Writes go to a `.tmp` file first, which is then renamed over the slot, so a crash mid-save can't destroy the old save.
+- `version` is checked. Newer versions are refused. `SaveStore._migrate` is where format upgrades go.
+
+## Interactions
+
+Hero (skills, level, HP), WorldState (exploration), maps (`save` flag).
+
+## Open questions
+
+- Autosave (e.g. a separate autosave slot on entering the world map)? Not wanted so far.
+- Delete-slot option on the title screen?
+- Playtime in the slot summary?

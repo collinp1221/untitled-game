@@ -156,3 +156,8 @@ types (weapon / natural / magic) for Dodge and Parry, default tactics, Focus
 heal, defeat wakes you at the last inn minus 10% gold, XP triggers with
 significance scaling, hidden combat skills discovered on first XP, elements and
 resistances as stats.
+
+### D-033: Save on the world map only, 3 slots (2026-12-09)
+Saving is allowed only on the world map, never in subareas. Three save slots,
+picked on a title screen. Saves are JSON and store progress only (not definitions),
+with a format version. Details in `design/systems/save-load.md`.

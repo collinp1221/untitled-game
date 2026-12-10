@@ -20,6 +20,36 @@ var inn_pos: Vector2i = NO_POS
 var gold: int = 0
 
 
+func to_save() -> Dictionary:
+	var explored_b64 := {}
+	for id: String in explored:
+		explored_b64[id] = Marshalls.raw_to_base64(explored[id])
+	return {
+		"map_id": map_id, "pos": [pos.x, pos.y], "flags": flags.keys(), "gold": gold,
+		"inn_map_id": inn_map_id, "inn_pos": [inn_pos.x, inn_pos.y], "explored": explored_b64,
+	}
+
+
+static func from_save(data: Dictionary) -> WorldState:
+	var w := WorldState.new()
+	w.map_id = String(data.get("map_id", w.map_id))
+	w.pos = _vec(data.get("pos", []), NO_POS)
+	for key: String in data.get("flags", []):
+		w.flags[key] = true
+	w.gold = int(data.get("gold", 0))
+	w.inn_map_id = String(data.get("inn_map_id", w.inn_map_id))
+	w.inn_pos = _vec(data.get("inn_pos", []), NO_POS)
+	var explored_b64: Dictionary = data.get("explored", {})
+	for id: String in explored_b64:
+		w.explored[id] = Marshalls.base64_to_raw(String(explored_b64[id]))
+	return w
+
+
+static func _vec(a: Variant, fallback: Vector2i) -> Vector2i:
+	var arr := a as Array
+	return Vector2i(int(arr[0]), int(arr[1])) if arr != null and arr.size() == 2 else fallback
+
+
 func has_flag(key: String) -> bool:
 	return flags.get(key, false)
 

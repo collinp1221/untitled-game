@@ -1,18 +1,32 @@
 extends Control
-## Placeholder status screen (Tab from exploration): shows the hero. Rough (D-021).
-## Progress is not saved yet.
+## Placeholder status screen (Tab from exploration): the hero, plus Save (world map only,
+## D-033) and Quit to title. Rough (D-021).
 
 const STRIKE_CALLS := "res://scenes/minigames/strike_calls/strike_calls.tscn"
 
 @onready var _label: Label = $Label
+var _save_button: Button
+var _status: Label
 
 
 func _ready() -> void:
+	_label.add_theme_font_size_override("font_size", 16)
 	_label.text = _describe_hero()
-	var back := _add_button("Back to the world  (Tab / Esc)", Vector2(48, 600))
+	var back := _add_button("Back to the world  (Tab / Esc)", Vector2(48, 620))
 	back.pressed.connect(_go_back)
-	var train := _add_button("Debug: train Swordplay", Vector2(430, 600))
+	_save_button = _add_button("Save (slot %d)" % Game.current_slot, Vector2(420, 620))
+	_save_button.pressed.connect(_save)
+	var quit := _add_button("Quit to title", Vector2(792, 620))
+	quit.pressed.connect(func() -> void: get_tree().change_scene_to_file(Game.TITLE_SCENE))
+	var train := _add_button("Debug: train Swordplay", Vector2(792, 560))
 	train.pressed.connect(func() -> void: get_tree().change_scene_to_file(STRIKE_CALLS))
+	_status = Label.new()
+	_status.position = Vector2(420, 580)
+	add_child(_status)
+	if not Game.can_save():
+		_save_button.disabled = true
+		_status.text = "No save slot (scene run directly)." if Game.current_slot == 0 \
+			else "You can only save on the world map."
 	back.grab_focus()
 
 
@@ -26,19 +40,25 @@ func _go_back() -> void:
 	get_tree().change_scene_to_file(Game.EXPLORATION_SCENE)
 
 
+func _save() -> void:
+	var err := Game.save_game()
+	_status.text = "Saved to slot %d." % Game.current_slot if err == OK else "Save failed: %s" % error_string(err)
+
+
 func _add_button(text: String, pos: Vector2) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.position = pos
-	b.custom_minimum_size = Vector2(360, 52)
+	b.custom_minimum_size = Vector2(340, 48)
 	add_child(b)
 	return b
 
 
 func _describe_hero() -> String:
 	var hero: Hero = Game.hero
-	var lines: PackedStringArray = ["HERO  (placeholder status screen: progress isn't saved yet)", ""]
-	lines.append("Level %d   (%d / %d XP)    HP %d / %d" % [hero.level, int(hero.combat_xp), int(hero.xp_to_next_level()), ceili(hero.hp), ceili(hero.max_hp())])
+	var lines: PackedStringArray = ["HERO", ""]
+	lines.append("Level %d   (%d / %d XP)    HP %d / %d    Gold %d" % [hero.level, int(hero.combat_xp),
+		int(hero.xp_to_next_level()), ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold])
 	lines.append("")
 	for id: StringName in hero.stats.ids():
 		lines.append("%-14s %s" % [id, _fmt(hero.stats.get_value(id))])
@@ -47,11 +67,10 @@ func _describe_hero() -> String:
 		var s := hero.get_skill(id)
 		if not s.discovered:
 			continue
-		lines.append("%-10s Lv %d / %d   (%d / %d XP)" % [s.def.display_name, s.level, s.cap, int(s.xp), int(s.def.xp_to_next(s.level))])
+		lines.append("%-16s Lv %d / %d   (%d / %d XP)" % [s.def.display_name, s.level, s.cap, int(s.xp), int(s.def.xp_to_next(s.level))])
 	lines.append("")
 	lines.append("Traits: %s" % ", ".join(hero.traits.ids()))
 	lines.append("Abilities: %s" % ", ".join(hero.abilities.ids()))
-	lines.append("Gold: %d" % Game.world.gold)
 	return "\n".join(lines)
 
 

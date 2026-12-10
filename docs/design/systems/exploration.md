@@ -115,7 +115,6 @@ S = shrine swordplay 5 hidden
 
 ## Open questions
 
-- Save anywhere, or only at inns / save points?
 - Does the overworld have its own random encounters at all, or none?
 - What happens on defeat (back to the last inn, lose something)?
 - Day/night, weather, or other world state? (Probably later.)

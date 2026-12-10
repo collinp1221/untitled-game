@@ -13,4 +13,4 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 | Exploration (world map & areas) | Exploration | Prototype | [exploration.md](exploration.md) | ASCII maps, fog, doors, hidden things, shrines, guardians (D-022 to D-026) |
 | Items & equipment | All | Idea | none yet | Permanent and temporary boosts |
 | Hero level (grinding) | Combat | Prototype | [combat.md](combat.md) | Combat XP → uncapped hero level → stat modifiers |
-| Save / load | n/a | Idea | none yet | Needed early. Everything progression-related must persist |
+| Save / load | n/a | Prototype | [save-load.md](save-load.md) | 3 slots, world map only, JSON, progress-only (D-033) |

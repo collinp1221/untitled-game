@@ -22,7 +22,7 @@ the winget install folder) and forwards all arguments.
 ./tools/test.ps1                                 # run all tests headless (exit code 1 on failure)
 ./tools/test.ps1 -Filter stat                    # tests whose path contains "stat"
 ./tools/test.ps1 -Import                         # rebuild import/class cache first (after adding a class_name or assets)
-./tools/godot.ps1 --path game                    # run the game (starts on the overworld)
+./tools/godot.ps1 --path game                    # run the game (title screen: 3 save slots)
 ./tools/godot.ps1 --path game -e                 # open the editor
 ./tools/godot.ps1 --headless --path game --quit-after 30   # smoke-test the main scene for script errors
 ./tools/godot.ps1 --path game res://scenes/minigames/strike_calls/strike_calls.tscn   # run one scene directly
@@ -35,7 +35,8 @@ window briefly. The user's keystrokes can reach it, so mention it before recordi
 ./tools/godot.ps1 --path game <scene.tscn> --write-movie <dir>/f.png --fixed-fps 10 --quit-after 100 --autostart --autoplay
 ```
 Scenes that support it take debug flags: Strike Calls has `--autostart`/`--autoplay`.
-Exploration has `--autowalk=<U/D/L/R/F letters>`, a scripted walk where F means search.
+Exploration has `--autowalk=<U/D/L/R/F letters>`, a scripted walk where F means search
+(it also skips the title with a new game; `--newgame` does that alone).
 Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat` and `--autoreturn`
 (leave the result screen after 2 s, so autowalk recordings continue through fights).
 Pass them as plain args: PowerShell strips a bare `--`, so scenes read both
