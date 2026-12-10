@@ -1,5 +1,5 @@
 extends Control
-## Swinging Sandbags scene: rough placeholder presentation (D-042). All rules live in
+## Swinging Sandbags scene: rough placeholder presentation (D-042, D-043). All rules live in
 ## SandbagsGame. This draws the state, plays sounds and forwards key presses.
 ## Debug args: --autostart (skip the title), --autoplay (dodging bot).
 
@@ -120,11 +120,17 @@ func _on_pass_resolved(bag: Sandbag, result: SandbagsGame.Result) -> void:
 
 
 func _on_lanes_changed(count: int) -> void:
-	_coach_text = "Another bag! %d lanes." % count
+	_coach_text = "Another lane! %d now." % count
 
 
 func _on_tier_changed(tier: int) -> void:
 	_popup("TIER %d" % tier, Vector2(640, 110), Color.SKY_BLUE)
+	var params := _game.tuning.tier_params(tier)
+	var prev := _game.tuning.tier_params(tier - 1)
+	if params.max_bags > prev.max_bags:
+		_coach_text = "Several at once! Find the gap."
+	elif params.wave_interval < prev.wave_interval:
+		_coach_text = "Faster!"
 
 
 func _on_run_ended(final_score: float) -> void:
@@ -152,9 +158,8 @@ func _lane_x(lane: float) -> float:
 	return size.x / 2.0 + (lane - (_lane_count() - 1) / 2.0) * LANE_WIDTH
 
 
-## Centre x of a bag (a side-swinger sits between its two lanes).
 func _bag_x(bag: Sandbag) -> float:
-	return _lane_x(bag.lane + (0.5 if bag.side_swinger else 0.0))
+	return _lane_x(bag.lane)
 
 
 func _draw() -> void:
@@ -164,7 +169,7 @@ func _draw() -> void:
 	_draw_yard()
 	match _state:
 		State.READY:
-			_draw_center_text(font, "SWINGING SANDBAGS  -  Footwork training\n\nThe bags swing at you. Step out of the way.\nA dodge only counts if you were in the bag's lane.\nLeave at the last moment for a close call.\n\nA / D or Left / Right\n\nSpace: start    Esc: back", 22)
+			_draw_center_text(font, "SWINGING SANDBAGS  -  Footwork training\n\nThe coach swings bags at you on the beat. Step out of the way.\nWhen the ring closes, the bag hits.\nLeave at the last moment for a close call.\n\nA / D or Left / Right\n\nSpace: start    Esc: back", 22)
 		State.PLAYING:
 			_draw_hud(font)
 		State.OVER:
@@ -212,17 +217,17 @@ func _reach(bag: Sandbag, now: float) -> float:
 
 func _draw_shadow(bag: Sandbag, now: float) -> void:
 	var r := _reach(bag, now)
-	var w := (LANE_WIDTH * (1.8 if bag.side_swinger else 0.8)) * (0.3 + 0.7 * r)
+	var w := LANE_WIDTH * 0.8 * (0.3 + 0.7 * r)
 	var danger := bag.next_pass - now < DANGER_TIME
 	var c := Color(0.8, 0.1, 0.1, 0.25 + 0.4 * r) if danger else Color(0, 0, 0, 0.15 + 0.35 * r)
 	var center := Vector2(_bag_x(bag), FLOOR_Y + 30)
-	var full := LANE_WIDTH * (1.8 if bag.side_swinger else 0.8) / 2.0
+	var full := LANE_WIDTH * 0.8 / 2.0
 	draw_set_transform(center, 0.0, Vector2(1.0, 0.28))
 	draw_circle(Vector2.ZERO, w / 2.0, c)
 	var until := bag.next_pass - now
 	if danger and until >= 0.0:
 		var progress := 1.0 - until / DANGER_TIME
-		draw_arc(Vector2.ZERO, lerpf(full * 2.2, full, progress), 0, TAU, 48, Color(1, 0.85, 0.2, 0.4 + 0.6 * progress), 5.0)
+		draw_arc(Vector2.ZERO, lerpf(full + 70.0, full, progress), 0, TAU, 48, Color(1, 0.85, 0.2, 0.4 + 0.6 * progress), 5.0)
 	draw_set_transform(Vector2.ZERO)
 
 
@@ -232,13 +237,9 @@ func _draw_bag(bag: Sandbag, now: float) -> void:
 	var pos := Vector2(x, lerpf(300.0, 520.0, r))
 	var scale := lerpf(0.55, 1.4, r)
 	var rope := Color(0.85, 0.8, 0.65)
-	if bag.side_swinger:
-		draw_line(Vector2(_lane_x(bag.lane), BEAM_Y), pos, rope, 2.0)
-		draw_line(Vector2(_lane_x(bag.lane + 1), BEAM_Y), pos, rope, 2.0)
-	else:
-		draw_line(Vector2(x, BEAM_Y), pos, rope, 2.0 + scale)
+	draw_line(Vector2(x, BEAM_Y), pos, rope, 2.0 + scale)
 	var body := Rect2(pos - Vector2(32, 10) * scale, Vector2(64, 90) * scale)
-	var fill := Color(0.72, 0.6, 0.4) if not bag.side_swinger else Color(0.65, 0.45, 0.35)
+	var fill := Color(0.72, 0.6, 0.4)
 	draw_rect(body, fill)
 	draw_rect(body, fill.darkened(0.4), false, 2.0)
 	draw_line(body.position + Vector2(0, body.size.y * 0.3), body.position + Vector2(body.size.x, body.size.y * 0.3), fill.darkened(0.3), 2.0)

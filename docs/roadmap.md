@@ -29,7 +29,7 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 
 ### Later (unordered)
 - Strike Calls: playtest pass (see "Revisit after playtesting"), then doubles, holds, combos, real art/audio.
-- Swinging Sandbags: playtest pass, then tuning.
+- Swinging Sandbags: playtest the wave version (D-043), then tuning.
 - Items, more minigames, more progression layers.
 
 ## Done log

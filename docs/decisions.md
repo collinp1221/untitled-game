@@ -202,3 +202,11 @@ separate equipment slot panel from D-039 stays as it is.
 The reserve concept from D-019, flipped to evading: sandbags swing through lanes
 and the hero steps between lanes to stay clear. Proposed details in
 `design/minigames/swinging-sandbags.md`, not yet agreed.
+
+### D-043: Swinging Sandbags swings in waves (2026-12-10)
+Supersedes D-042's free-swinging bags, after playtest 1. One bag per lane, and the
+coach releases waves on a steady tempo. Every bag in a wave hits at once, each wave
+aims at the hero's lane, and at least one lane is always left open. Difficulty is
+speed first, then harder patterns (several bags at once), then more lanes, which with
+waves make it harder. Tried and rejected on the way: independent swing periods (felt
+loose and sometimes undodgeable) and "more bags than lanes" (felt weird).

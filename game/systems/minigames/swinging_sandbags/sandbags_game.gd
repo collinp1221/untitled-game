@@ -1,28 +1,32 @@
 class_name SandbagsGame
 extends RefCounted
-## Swinging Sandbags logic (Footwork minigame, D-042). Node-free and time-driven: the scene
-## calls update(now) every frame and step(dir, now) on input. Times are seconds since start.
-## Each lane's bag passes the hero's row once per period. Being in its lane then is a hit.
-## Having stood there within dodge_window (and left) is a dodge. Camping in a quiet lane earns nothing.
+## Swinging Sandbags logic (Footwork minigame, D-042, D-043). Node-free and time-driven: the
+## scene calls update(now) every frame and step(dir, now) on input. Times are seconds since start.
+## The coach releases waves on a tempo. Every bag in a wave passes the hero's row at the same
+## moment. Each wave aims at the hero's lane and always leaves at least one lane open.
+## Being in a wave's lane then is a hit. Having just left it is a dodge (a close call if late).
 ## See docs/design/minigames/swinging-sandbags.md.
 
 enum Result { DODGE, PERFECT, HIT, NONE }
 
 signal pass_resolved(bag: Sandbag, result: Result)
+signal wave_planned(time: float, lanes: Array[int])
 signal stepped(lane: int)
 signal lanes_changed(count: int)
 
 var tuning: SandbagsTuning
 var run: MinigameRun
 var hero_lane: int
+## One bag per lane, index = lane.
 var bags: Array[Sandbag] = []
 
 var _rng := RandomNumberGenerator.new()
 var _tier: SandbagsTier
-## lane → last time the hero was in it (now, while standing there).
+var _wave_time: float = INF
+var _wave_lanes: Array[int] = []
+## lane → last time the hero was in it.
 var _last_in_lane: Dictionary[int, float] = {}
 var _invulnerable_until: float = -1.0
-var _now: float = 0.0
 
 
 ## seed 0 = random.
@@ -35,21 +39,34 @@ func _init(p_tuning: SandbagsTuning, p_seed: int = 0) -> void:
 		_rng.seed = p_seed
 	_tier = tuning.tier_params(1)
 	hero_lane = _tier.lanes / 2
-	for lane in _tier.lanes:
-		_add_bag(lane, tuning.start_delay + lane * 0.9 + _rng.randf_range(0.0, 0.6))
+	_sync_bags()
 	run.tier_changed.connect(_on_tier_changed)
+	_plan_wave(tuning.start_delay)
 
 
 func lane_count() -> int:
 	return _tier.lanes
 
 
+func wave_interval() -> float:
+	return _tier.wave_interval
+
+
+## Time and lanes of the next wave.
+func next_wave_time() -> float:
+	return _wave_time
+
+
+func next_wave_lanes() -> Array[int]:
+	return _wave_lanes.duplicate()
+
+
 func is_invulnerable(now: float) -> bool:
 	return now < _invulnerable_until
 
 
-## Moves the hero one lane (dir -1 or +1). Steps are instant. Passes due by `now`
-## resolve first, so a step is judged at its own time even if a frame came late.
+## Moves the hero one lane (dir -1 or +1). Steps are instant. Waves due by `now` resolve
+## first, so a step is judged at its own time even if a frame came late.
 func step(dir: int, now: float) -> void:
 	update(now)
 	if run.is_over:
@@ -63,29 +80,28 @@ func step(dir: int, now: float) -> void:
 
 
 func update(now: float) -> void:
-	_now = now
-	while not run.is_over:
-		var bag := _next_bag()
-		if bag == null or bag.next_pass > now:
+	while not run.is_over and _wave_time <= now:
+		var t := _wave_time
+		_resolve_wave(t)
+		if run.is_over:
 			return
-		# Record the pass first: resolving it can change tier, which reschedules every bag.
-		bag.last_pass = bag.next_pass
-		bag.last_lanes = bag.lanes()
-		_resolve(bag, bag.next_pass)
-		_schedule(bag, bag.next_pass + bag.period)
+		_plan_wave(t + _tier.wave_interval)
 
 
-## The bag that passes next (earliest), or null.
-func _next_bag() -> Sandbag:
-	var best: Sandbag = null
-	for b: Sandbag in bags:
-		if best == null or b.next_pass < best.next_pass:
-			best = b
-	return best
+func _resolve_wave(t: float) -> void:
+	var lanes := _wave_lanes.duplicate()
+	for lane: int in lanes:
+		var bag := bags[lane]
+		bag.last_pass = t
+		bag.next_pass = INF
+	for lane: int in lanes:
+		if run.is_over:
+			return
+		_resolve(bags[lane], t)
 
 
 func _resolve(bag: Sandbag, t: float) -> void:
-	if bag.hits_lane(hero_lane):
+	if bag.lane == hero_lane:
 		if is_invulnerable(t):
 			pass_resolved.emit(bag, Result.NONE)
 			return
@@ -93,11 +109,7 @@ func _resolve(bag: Sandbag, t: float) -> void:
 		pass_resolved.emit(bag, Result.HIT)
 		run.record_miss()
 		return
-	# Most recent time the hero stood in any lane this bag hits.
-	var last := -INF
-	for l: int in bag.lanes():
-		last = maxf(last, float(_last_in_lane.get(l, -INF)))
-	var since := t - last
+	var since := t - float(_last_in_lane.get(bag.lane, -INF))
 	if since <= tuning.perfect_window:
 		pass_resolved.emit(bag, Result.PERFECT)
 		run.record_hit(tuning.points_perfect)
@@ -108,70 +120,47 @@ func _resolve(bag: Sandbag, t: float) -> void:
 		pass_resolved.emit(bag, Result.NONE)
 
 
-## Sets a bag's next pass, held back while that would block every lane at once.
-func _schedule(bag: Sandbag, t: float) -> void:
-	bag.next_pass = t
-	var guard := 0
-	while _blocks_all_lanes(bag) and guard < 50:
-		bag.next_pass += tuning.hold_step
-		guard += 1
+## Plans the next wave: one bag aimed at the hero's lane, plus random others, never all lanes.
+func _plan_wave(t: float) -> void:
+	var count := clampi(_rng.randi_range(_tier.min_bags, _tier.max_bags), 1, lane_count() - 1)
+	var others: Array[int] = []
+	for l in lane_count():
+		if l != hero_lane:
+			others.append(l)
+	# Fisher-Yates with our own RNG, so runs are reproducible from the seed.
+	for i in range(others.size() - 1, 0, -1):
+		var j := _rng.randi_range(0, i)
+		var tmp := others[i]
+		others[i] = others[j]
+		others[j] = tmp
+	var lanes: Array[int] = [hero_lane]
+	lanes.append_array(others.slice(0, count - 1))
+	_set_wave(t, lanes)
 
 
-## Would this bag's pass, together with other passes in some fair_window around it, hit every lane?
-func _blocks_all_lanes(bag: Sandbag) -> bool:
-	var w := tuning.fair_window
-	var t := bag.next_pass
-	var times: Array[float] = []
-	var lanes: Array[Array] = []
-	for b: Sandbag in bags:
-		if b == bag:
-			continue
-		if absf(b.last_pass - t) < w:
-			times.append(b.last_pass)
-			lanes.append(b.last_lanes)
-		if b.next_pass != b.last_pass and absf(b.next_pass - t) < w:
-			times.append(b.next_pass)
-			lanes.append(b.lanes())
-	# A window's lane set only changes at pass times, so try every window that starts
-	# at a pass in [t - w, t], plus the one starting at t.
-	var starts: Array[float] = [t]
-	for pt: float in times:
-		if pt <= t and pt >= t - w:
-			starts.append(pt)
-	for s: float in starts:
-		var hit: Dictionary[int, bool] = {}
-		for l: int in bag.lanes():
-			hit[l] = true
-		for i in times.size():
-			if times[i] >= s and times[i] <= s + w:
-				for l: int in lanes[i]:
-					hit[l] = true
-		if hit.size() >= lane_count():
-			return true
-	return false
+## Sets the next wave directly (also used by tests).
+func _set_wave(t: float, lanes: Array[int]) -> void:
+	for l: int in _wave_lanes:
+		bags[l].next_pass = INF
+	_wave_time = t
+	_wave_lanes = lanes.duplicate()
+	var swing := minf(tuning.swing_time, _tier.wave_interval * 0.9)
+	for l: int in lanes:
+		bags[l].next_pass = t
+		bags[l].swing = swing
+	wave_planned.emit(t, _wave_lanes.duplicate())
 
 
-func _add_bag(lane: int, first_pass: float) -> Sandbag:
-	var bag := Sandbag.new(lane, _roll_period(), first_pass)
-	bags.append(bag)
-	_schedule(bag, first_pass)
-	return bag
-
-
-func _roll_period() -> float:
-	return _rng.randf_range(_tier.period_min, _tier.period_max)
+## One bag per lane.
+func _sync_bags() -> void:
+	while bags.size() < _tier.lanes:
+		bags.append(Sandbag.new(bags.size()))
 
 
 func _on_tier_changed(tier: int) -> void:
 	var old_lanes := lane_count()
 	_tier = tuning.tier_params(tier)
-	for bag: Sandbag in bags:
-		bag.period = _roll_period()
-		bag.side_swinger = bag.lane < _tier.lanes - 1 and _rng.randf() < _tier.side_swinger_chance
-	for bag: Sandbag in bags:
-		_schedule(bag, bag.next_pass)  # side-swingers may now overlap other passes
-	for lane in range(old_lanes, _tier.lanes):
-		_add_bag(lane, _now + 1.5 + _rng.randf_range(0.0, 1.0))
+	_sync_bags()
 	if _tier.lanes != old_lanes:
 		lanes_changed.emit(_tier.lanes)
 
@@ -193,7 +182,4 @@ func autoplay_step(now: float, lookahead: float = 0.3) -> int:
 
 
 func _lane_threatened(lane: int, now: float, lookahead: float) -> bool:
-	for b: Sandbag in bags:
-		if b.hits_lane(lane) and b.next_pass >= now and b.next_pass - now <= lookahead:
-			return true
-	return false
+	return _wave_lanes.has(lane) and _wave_time >= now and _wave_time - now <= lookahead
