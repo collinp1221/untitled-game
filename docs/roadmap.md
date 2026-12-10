@@ -5,8 +5,10 @@
 **Breadth first (D-021):** get a rough version of every pillar into the game before
 polishing any. All three pillars now exist in rough form: training (Strike Calls),
 exploration (overworld, town, cave) and combat (speed timeline, Focus, learn by doing).
-Save/load exists (3 slots, world map only). Items and gear exist in rough form (shop, smith, drops, upgrades). Next step: the user playtests,
-then picks what's next (a second training minigame is the obvious gap).
+Save/load exists (3 slots, world map only). Items and gear exist in rough form (shop, smith, drops, upgrades).
+Two training minigames exist (Strike Calls, Swinging Sandbags), skills use big numbers with a
+soft cap (D-047), and result screens animate XP gains (D-048). Last M1 item: the stat screen
+showing where numbers come from. Then the user picks the next step.
 
 ## Milestones
 
