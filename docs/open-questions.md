@@ -4,6 +4,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 ## Design
 
+- **Perception and hidden things (proposal):** questions PC1–PC6 in [design/systems/perception.md](design/systems/perception.md). The user didn't like the search key (2026-12-10).
+
 - **Core loop leftovers:** P6 (escalation layers) in `design/core-loop.md`, for later.
 - **Rare skills that grow fast (idea from the user, for later):** some skills are rare to
   unlock (tiny trigger chance, unusual conditions), but once discovered they level faster

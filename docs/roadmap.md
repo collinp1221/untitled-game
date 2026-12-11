@@ -11,7 +11,8 @@ soft cap (D-047), and result screens animate XP gains (D-048). The status screen
 stat down by source (D-049), which completes M1. **Now: M2, the real first region** ([design/m2-plan.md](design/m2-plan.md), D-055).
 Region 1 ([design/regions/region-1.md](design/regions/region-1.md), D-057, D-058) is built: its
 enemies and maps (Greenhollow, Ashford, two caves) replaced the sample world (D-059). Next: the
-Parry minigame (three concepts first).
+Perception field skill (proposal under review), then significant skill levels. The Parry
+minigame moved to a later wave (D-076).
 
 ## Milestones
 
@@ -37,9 +38,9 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Plan agreed (answers to Q1–Q8): 2026-12-10
 - [x] Region 1 on paper: 2026-12-10 (names pending)
 - [x] New enemies, the maps (Greenhollow, Ashford, two caves) and a balance pass: 2026-12-10
-- [ ] Parry minigame (three concepts first)
+- [-] ~~Parry minigame~~: moved to a later wave (D-076)
 - [ ] Significant skill levels (proposal first)
-- [ ] Perception field skill (proposal first)
+- [ ] Perception field skill (proposal drafted: `design/systems/perception.md`)
 - [x] Sample maps removed: 2026-12-10
 - [ ] Playtest and tuning
 

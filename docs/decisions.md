@@ -426,3 +426,8 @@ argument for this.
 ### D-075: Longer restart lead-in for Swinging Sandbags (2026-12-10)
 User: 1.2 s works for Strike Calls but is too short for Swinging Sandbags. Sandbags now
 uses 2.0 s (the same as its first-run start delay). TODO(tuning).
+
+### D-076: No Parry minigame in M2 (2026-12-10)
+User, after playtesting region 1: two minigames feel right for the first area, so no third
+one yet. The Parry minigame (Q5 of D-055) moves to a later wave. Parry keeps training by
+fighting (learn by doing) and its hidden shrine in Greyfang Caverns.
