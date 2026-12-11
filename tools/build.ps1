@@ -37,3 +37,38 @@ Saves go to %APPDATA%\Godot\app_userdata\Untitled Game.
 if (Test-Path $zip) { Remove-Item $zip -Force }
 Compress-Archive -Path $out -DestinationPath $zip
 "Built $zip ($([math]::Round((Get-Item $zip).Length / 1MB)) MB)"
+
+# Lite zip (small enough for Discord): just the .pck and a launcher. The player
+# downloads the matching Godot version and drops its exe in the folder.
+$version = (& (Join-Path $PSScriptRoot 'godot.ps1') --version) -replace '\.stable.*$', ''   # e.g. 4.7.2
+$lite = Join-Path $root 'builds\UntitledGame-lite'
+$liteZip = Join-Path $root 'builds\UntitledGame-lite.zip'
+if (Test-Path $lite) { Remove-Item $lite -Recurse -Force }
+New-Item -ItemType Directory -Force $lite | Out-Null
+Copy-Item (Join-Path $out 'UntitledGame.pck') $lite
+@"
+@echo off
+cd /d "%~dp0"
+set GODOT=
+for %%f in (Godot_v4*_win64.exe) do set GODOT=%%f
+if "%GODOT%"=="" (
+    echo Godot was not found in this folder.
+    echo Download Godot $version for Windows ^(standard, not .NET^) from:
+    echo   https://godotengine.org/download/archive/$version-stable/
+    echo Unzip it and put Godot_v$version-stable_win64.exe next to this file, then run Play.bat again.
+    pause
+    exit /b 1
+)
+start "" "%GODOT%" --main-pack UntitledGame.pck
+"@ | Out-File (Join-Path $lite 'Play.bat') -Encoding ascii
+@"
+Untitled Game: early build (lite)
+1. Download Godot $version for Windows (standard, not .NET):
+   https://godotengine.org/download/archive/$version-stable/
+2. Unzip it and put Godot_v$version-stable_win64.exe in this folder.
+3. Double-click Play.bat.
+Saves go to %APPDATA%\Godot\app_userdata\Untitled Game.
+"@ | Out-File (Join-Path $lite 'README.txt') -Encoding utf8
+if (Test-Path $liteZip) { Remove-Item $liteZip -Force }
+Compress-Archive -Path $lite -DestinationPath $liteZip
+"Built $liteZip ($([math]::Round((Get-Item $liteZip).Length / 1KB)) KB)"
