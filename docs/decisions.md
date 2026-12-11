@@ -366,3 +366,6 @@ enemies. Built: F makes the hero's next turn a flee attempt; chance 50% × hero 
 fastest enemy SPD, clamped 10–95%; a failure spends the turn. Fleeing gives no rewards
 and records nothing; the enemy stays and the hero keeps HP and position. Guardian
 fights can't be fled (Claude's call, revisit if unwanted). Numbers TODO(tuning).
+
+### D-063: Guardian fights can't be fled (2026-12-10)
+User confirmed D-062's call: guardian fights stay unfleeable.

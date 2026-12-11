@@ -98,7 +98,7 @@ again to cancel). Chance = 50% × hero SPD / SPD of the fastest enemy still stan
 clamped to 10–95% (same SPD 50%, twice as fast 95%). A failed attempt spends the turn.
 A successful one ends the fight: no rewards, but learn-by-doing XP gained so far stays;
 on the map nothing is recorded, the enemy stays, the hero keeps HP and position, and
-random encounters get their grace steps again. **Guardian fights can't be fled.** Numbers TODO(tuning).
+random encounters get their grace steps again. **Guardian fights can't be fled** (D-063). Numbers TODO(tuning).
 
 ### Hero level (grinding)
 Enemies give combat XP. Hero level grants stat modifiers (source `level`, e.g.
