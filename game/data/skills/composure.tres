@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_w1cmm"]
+[ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_g5bfy"]
+[ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="3_2v5yw"]
+[ext_resource type="Script" path="res://systems/skills/xp_trigger.gd" id="4_2f7sm"]
+
+[sub_resource type="Resource" id="Resource_6qdo8"]
+script = ExtResource("2_g5bfy")
+stat = &"focus_regen"
+per_level = 0.001
+
+[sub_resource type="Resource" id="Resource_fmecv"]
+script = ExtResource("2_g5bfy")
+stat = &"focus_start"
+per_level = 0.0
+flat = 1.0
+min_level = 50
+
+[sub_resource type="Resource" id="Resource_2bk1u"]
+script = ExtResource("2_g5bfy")
+stat = &"focus_max"
+per_level = 0.0
+flat = 1.0
+min_level = 100
+
+[sub_resource type="Resource" id="Resource_ykkk5"]
+script = ExtResource("2_g5bfy")
+stat = &"focus_max"
+per_level = 0.0
+flat = 1.0
+min_level = 300
+
+[sub_resource type="Resource" id="Resource_1lhwy"]
+script = ExtResource("4_2f7sm")
+event = "spent_focus"
+chance = 1.0
+xp = 6.0
+
+[resource]
+script = ExtResource("3_2v5yw")
+id = &"composure"
+display_name = "Composure"
+effects = Array[ExtResource("1_w1cmm")]([SubResource("Resource_6qdo8"), SubResource("Resource_fmecv"), SubResource("Resource_2bk1u"), SubResource("Resource_ykkk5")])
+source = 1
+starts_hidden = true
+xp_triggers = Array[ExtResource("4_2f7sm")]([SubResource("Resource_1lhwy")])
+discovery_text = "You learn to steady your breath before the moment comes..."

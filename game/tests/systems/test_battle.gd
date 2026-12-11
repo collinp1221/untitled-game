@@ -204,7 +204,7 @@ func test_focus_builds_and_triggers_abilities() -> void:
 	hero.train(&"swordplay", 1_000_000)
 	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
 	assert_false(b.can_use_focus(&"cleave"), "no focus yet")
-	while b.focus < 2:
+	while b.focus < 2.0:
 		b.step()
 	var hp_before := b.enemies[0].hp
 	var turn := b.turn_count
@@ -212,7 +212,7 @@ func test_focus_builds_and_triggers_abilities() -> void:
 	assert_eq(events[0]["type"], "focus")
 	assert_true(b.enemies[0].hp < hp_before)
 	assert_eq(b.turn_count, turn, "focus actions are outside the timeline")
-	assert_true(b.focus <= Battle.MAX_FOCUS)
+	assert_true(b.focus <= b.max_focus())
 
 
 func test_focus_needs_the_ability() -> void:
@@ -220,6 +220,54 @@ func test_focus_needs_the_ability() -> void:
 	b.focus = 3
 	assert_false(b.can_use_focus(&"cleave"))
 	assert_true(b.can_use_focus(&"attack"))
+
+
+func test_focus_comes_from_stats_not_hits() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy({&"hp": 100000, &"spd": 40})] as Array[EnemyDef], 1)
+	assert_almost_eq(b.focus, 0.0, 0.0001, "starting Focus is 0")
+	assert_eq(b.max_focus(), 3)
+	var hero_turns := 0
+	while hero_turns < 2:
+		if b.preview(1)[0].is_hero:
+			hero_turns += 1
+		b.step()
+	assert_almost_eq(b.focus, 1.0, 0.0001, "0.5 per hero turn; the many hits taken add nothing")
+
+
+func test_focus_stats_raise_start_cap_and_regen() -> void:
+	var hero := _hero()
+	_give(hero, &"focus_start", 2.0)
+	_give(hero, &"focus_max", 1.0)
+	_give(hero, &"focus_regen", 0.5)
+	var b := Battle.new(hero, [_dummy({&"hp": 100000})] as Array[EnemyDef], 1)
+	assert_almost_eq(b.focus, 2.0)
+	assert_eq(b.max_focus(), 4)
+	for i in 20:
+		b.step()
+	assert_almost_eq(b.focus, 4.0, 0.0001, "capped at 4")
+
+
+func test_spending_focus_trains_composure() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy({&"hp": 100000})] as Array[EnemyDef], 1)
+	b.focus = 3.0
+	assert_false(hero.get_skill(&"composure").discovered)
+	var events := b.use_focus(&"attack")
+	assert_true(hero.get_skill(&"composure").discovered)
+	assert_true(events.any(func(e: Dictionary) -> bool: return e["type"] == "learn"))
+	assert_true(hero.get_skill(&"composure").level > 0)
+
+
+func test_composure_milestones() -> void:
+	var hero := _hero()
+	var c := hero.get_skill(&"composure")
+	var start := hero.stats.get_value(&"focus_start")
+	hero.train(&"composure", 1_000_000)
+	assert_true(c.level >= 300)
+	assert_almost_eq(hero.stats.get_value(&"focus_max"), 5.0, 0.0001, "+1 at 100 and 300")
+	assert_almost_eq(hero.stats.get_value(&"focus_start"), start + 1.0, 0.0001, "+1 at 50")
+	assert_true(hero.stats.get_value(&"focus_regen") > 0.5)
 
 
 # --- learning by doing ----------------------------------------------------------------

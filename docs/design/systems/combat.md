@@ -84,7 +84,11 @@ Conditions: enemy count, own HP %, target HP %. Targets: lowest HP, highest ATK,
 first. **Rough version:** a fixed default set. The tactics editor comes later.
 
 ### Focus
-Gain 1 Focus each hero turn and 1 each time the hero takes a hit (max 3).
+**Revised (D-060):** Focus comes from three hero stats: `focus_regen` (added each hero
+turn, base 0.5), `focus_start` (at the start of a fight, base 0) and `focus_max` (whole
+points, base 3). Taking hits no longer gives Focus. Focus is fractional and pips fill
+partway; actions cost whole points. Spending Focus trains **Composure** (below).
+(Before D-060: +1 per hero turn and +1 per hit taken, max 3, which made Focus attacks spammable.)
 Spending 1 to 3 Focus triggers a chosen ability immediately, as an extra action
 outside the timeline. Rough version: a number key per ability.
 

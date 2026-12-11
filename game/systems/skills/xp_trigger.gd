@@ -3,7 +3,7 @@ extends Resource
 ## Learn by doing (D-031): a combat event that may give XP to a combat-only skill.
 ## See docs/design/systems/combat.md.
 
-const EVENTS: PackedStringArray = ["took_damage", "dealt_damage", "dodged", "parried", "won_fight"]
+const EVENTS: PackedStringArray = ["took_damage", "dealt_damage", "dodged", "parried", "won_fight", "spent_focus"]
 
 ## One of EVENTS.
 @export var event: String = "took_damage"

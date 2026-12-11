@@ -270,9 +270,19 @@ func _draw_hud(font: Font) -> void:
 	var hero_pos := _unit_pos(Battle.HERO)
 	var pip_y := hero_pos.y + 100
 	draw_string(font, Vector2(hero_pos.x - 90, pip_y + 6), "Focus", HORIZONTAL_ALIGNMENT_LEFT, -1, 16)
-	for i in Battle.MAX_FOCUS:
-		var filled := i < _battle.focus
-		draw_circle(Vector2(hero_pos.x - 20 + i * 24, pip_y), 8, Color(0.4, 0.8, 1.0) if filled else Color(0.25, 0.25, 0.3))
+	for i in _battle.max_focus():
+		# Each pip fills like a pie as fractional Focus builds up (D-060).
+		var c := Vector2(hero_pos.x - 20 + i * 24, pip_y)
+		var fill := clampf(_battle.focus - i, 0.0, 1.0)
+		draw_circle(c, 8, Color(0.25, 0.25, 0.3))
+		if fill >= 0.999:
+			draw_circle(c, 8, Color(0.4, 0.8, 1.0))
+		elif fill > 0.0:
+			var pts := PackedVector2Array([c])
+			for k in 25:
+				var ang := -PI / 2.0 + TAU * fill * k / 24.0
+				pts.append(c + Vector2(cos(ang), sin(ang)) * 8.0)
+			draw_colored_polygon(pts, Color(0.4, 0.8, 1.0, 0.75))
 	var abilities := _battle.hero_abilities()
 	var options: Array[Dictionary] = []
 	for a: AbilityDef in abilities:

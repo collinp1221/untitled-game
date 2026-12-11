@@ -207,7 +207,7 @@ func test_potion_as_focus_action() -> void:
 	hero.inventory.add(_item(&"potion"))
 	var b := Battle.new(hero, [_dummy({&"hp": 1000})] as Array[EnemyDef], 1)
 	assert_false(b.can_use_item(&"potion"), "needs Focus")
-	b.step()
+	b.focus = 1.0
 	b.hero_unit.hp = 30.0
 	var turn := b.turn_count
 	var events := b.use_item(&"potion")

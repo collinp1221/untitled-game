@@ -91,7 +91,9 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 | Footwork | `data/skills/footwork.tres` | +0.05 SPD and +0.02% dodge_chance/level (max 60%). Dodge trait at 1 | Swinging Sandbags |
 
 Combat-only: Endurance +0.25 HP/level, Fire Resistance +0.1% fire_resist/level (100% at
-level 1000; past that it absorbs, D-038). All numbers are placeholders (D-047: ~20x the
+level 1000; past that it absorbs, D-038). **Composure (D-060):** learned by spending Focus
+(6 XP per point); +0.001 Focus per turn/level, +1 Starting Focus at 50, +1 Max Focus at 100
+and 300. All numbers are placeholders (D-047: ~20x the
 levels of the first version, each worth 1/20).
 
 ## Interactions

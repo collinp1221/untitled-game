@@ -3,12 +3,12 @@ extends RefCounted
 ## One fight: the solo hero vs a group of enemies (D-013, D-028). Pure logic.
 ## - Speed timeline (D-027): each unit's next turn comes `cost / SPD` after its last.
 ## - The hero acts by a fixed default tactic list. Focus triggers abilities manually (D-029).
+##   Focus comes from the hero's focus_regen / focus_start / focus_max stats (D-060).
 ## - Dodge / Parry / Riposte traits, elements and resistances, learn by doing (D-031).
 ## The scene calls step() once per turn (or run_to_end()) and shows the returned events.
 ## Event: {type: String, text: String, target: int (-1 = hero, else enemy index), ...}
 ## See docs/design/systems/combat.md.
 
-const MAX_FOCUS := 3  # TODO(tuning)
 const HERO := -1
 ## A hit taking this share of max HP counts as an ordinary (1.0) learning moment.
 const ORDINARY_HIT := 0.1  # TODO(tuning)
@@ -20,7 +20,8 @@ const DAMAGE_SPREAD := 0.25  # TODO(tuning)
 var hero: Hero
 var hero_unit: Combatant
 var enemies: Array[Combatant] = []
-var focus: int = 0
+## Fractional: each hero turn adds the focus_regen stat (D-060). Actions cost whole points.
+var focus: float = 0.0
 var turn_count: int = 0
 ## Filled in when the battle is won: {xp: float, gold: int, levels: int, items: {name: count}}
 var rewards: Dictionary = {}
@@ -51,6 +52,12 @@ func _init(p_hero: Hero, enemy_defs: Array[EnemyDef], p_seed: int = 0) -> void:
 		enemies.append(Combatant.for_enemy(def, label))
 	for u: Combatant in _units():
 		u.next_time = _turn_delay(u, 100.0)
+	focus = minf(hero_unit.stat(&"focus_start"), max_focus())
+
+
+## Most Focus the hero can hold: the focus_max stat, whole points (D-060).
+func max_focus() -> int:
+	return floori(hero_unit.stat(&"focus_max") + 0.0001)
 
 
 func is_over() -> bool:
@@ -106,7 +113,7 @@ func step() -> Array[Dictionary]:
 	turn_count += 1
 	var cost := 100.0
 	if actor.is_hero:
-		focus = mini(focus + 1, MAX_FOCUS)
+		focus = minf(focus + hero_unit.stat(&"focus_regen"), max_focus())
 		var ability := _choose_hero_ability()
 		cost = ability.cost
 		events.append_array(_hero_act(ability))
@@ -126,6 +133,7 @@ func use_focus(ability_id: StringName) -> Array[Dictionary]:
 	focus -= ability.focus_cost
 	events.append(_event("focus", "Focus! Hero unleashes %s!" % ability.display_name, HERO))
 	events.append_array(_hero_act(ability))
+	events.append_array(_learn("spent_focus", &"", ability.focus_cost))
 	events.append_array(_check_end())
 	return events
 
@@ -149,6 +157,7 @@ func use_item(item_id: StringName) -> Array[Dictionary]:
 	var e := _event("item", "Focus! Hero uses a %s and recovers %d HP." % [def.display_name, int(healed)], HERO)
 	e["heal"] = healed
 	events.append(e)
+	events.append_array(_learn("spent_focus", &"", ITEM_FOCUS_COST))
 	return events
 
 
@@ -289,8 +298,6 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 	hit["element"] = element
 	events.append(hit)
 	if target.is_hero:
-		if damage > 0.0:
-			focus = mini(focus + 1, MAX_FOCUS)
 		events.append_array(_learn("took_damage", element, _significance(damage, target)))
 	elif attacker.is_hero:
 		events.append_array(_learn("dealt_damage", element, _significance(damage, target)))

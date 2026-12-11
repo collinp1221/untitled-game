@@ -345,3 +345,12 @@ Built from `design/regions/region-1.md`: Greenhollow is the world map (`overworl
 Greyfang Caverns. The sample town and cave are deleted (D-055, Q7). A new game starts in
 Ashford by the inn (D-056). Saves go to version 4: the hero keeps levels, skills, items and
 gold; the world restarts in Ashford; the sample guardian and shrine XP bonuses are dropped.
+
+### D-060: Slower Focus, driven by stats and the Composure skill (2026-12-10)
+User: Focus came too fast and Focus attacks felt spammable; Focus should tie into skills,
+and other resources (e.g. mana) may come later. Built (Claude's proposal, user approved):
+Focus is fractional and comes from hero stats `focus_regen` (0.5 per hero turn),
+`focus_start` (0) and `focus_max` (3). Taking hits no longer gives Focus. The new
+combat-only skill **Composure** is learned by spending Focus and raises regen per level,
+Starting Focus +1 at Lv 50, Max Focus +1 at Lv 100 and 300. Supersedes the Focus gain in
+D-029/D-032. All numbers TODO(tuning). Mana for magic is a later topic.
