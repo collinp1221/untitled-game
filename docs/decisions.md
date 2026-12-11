@@ -383,3 +383,12 @@ a loss would keep the XP). Training minigames are unaffected.
 
 ### D-066: Fleeing gives no skill XP (2026-12-10)
 User confirmed D-065's call: a fled fight teaches nothing, like a lost one.
+
+### D-067: Bigger, less square Greenhollow; bosses ~25% harder (2026-12-10)
+User's playtest: the starting area was smaller than imagined (want ~1.5× the playtime),
+the map was too square, and the bosses should be ~25% harder. Built: Greenhollow is now
+~100×60 (about twice the walkable area) with a noise-shaped outline, a new zone f
+(Mirror Lake shore), and more secrets (two more elites' chests incl. a Bristleback pair at
+the lake, a woodcutter camp, hidden chests, a hermit, more signs). Cinderhide and the
+Rootwarden were raised so their 50% win point needs ~25% more power (Rootwarden: Lv 8 /
+Swordplay 250 instead of Lv 6 / 200). Pacing targets ×1.5 (guardian ~90–110 minutes).
