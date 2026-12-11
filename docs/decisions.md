@@ -380,3 +380,6 @@ User: the player shouldn't get skill XP for fights they lose. Learn-by-doing XP 
 held during a fight and given only on a victory (supersedes "what was learned stays"
 from D-031/D-051). Fleeing gives none either (Claude's call: otherwise fleeing just before
 a loss would keep the XP). Training minigames are unaffected.
+
+### D-066: Fleeing gives no skill XP (2026-12-10)
+User confirmed D-065's call: a fled fight teaches nothing, like a lost one.
