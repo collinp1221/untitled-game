@@ -16,11 +16,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   behaviors instead (e.g. a perfect-dodge trait at Footwork 3000); (c) overflow reduces
   enemies' ways around it (e.g. a "true strike" attack that ignores dodge); (d) nothing,
   and the other effects of the skill (SPD) keep it worth training.
-- **Significant skill levels (user, 2026-12-10, for later):** some skill levels should be
-  *significant*: reaching one gets extra spectacle on the result screen (D-048), and
-  unlocks something specific. What they unlock, and which levels count (round numbers?
-  per-skill milestones?), is undecided. Ties in with milestones already in the data
-  (Cleave/Riposte at 200) and with "levels past a stat ceiling" above (idea (b)).
+- **Significant skill levels (proposal drafted 2026-12-10):** questions SL1–SL6 in
+  [design/systems/significant-levels.md](design/systems/significant-levels.md).
 - **Crit skills (user idea, D-051, D-052, D-055):** crit chance gets a skill trained by a
   precision minigame (agreed, a later wave), maybe plus a luck skill gained some other way.
   **Crit damage: the next wave's topic** (at least one skill; how it trains is undecided).

@@ -39,7 +39,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Region 1 on paper: 2026-12-10 (names pending)
 - [x] New enemies, the maps (Greenhollow, Ashford, two caves) and a balance pass: 2026-12-10
 - [-] ~~Parry minigame~~: moved to a later wave (D-076)
-- [ ] Significant skill levels (proposal first)
+- [ ] Significant skill levels (proposal drafted: `design/systems/significant-levels.md`)
 - [x] Perception field skill; noticing replaces searching (D-077): 2026-12-10
 - [x] Sample maps removed: 2026-12-10
 - [ ] Playtest and tuning
