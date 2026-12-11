@@ -1,6 +1,6 @@
 # Significant skill levels
 
-**Status:** Idea (proposal for review, 2026-12-10). Nothing here is agreed yet.
+**Status:** Idea, mostly agreed (D-078, 2026-12-10). Open: which authored unlocks go on which ranks (SL5).
 **Code:** none yet (would touch `game/systems/skills/`, `xp_gain.gd`, `scenes/common/xp_gain_view.gd`, the status screen)
 **Tests:** none yet
 
@@ -100,17 +100,15 @@ On the result screen (training, combat), and in the exploration log for Percepti
   doesn't answer "levels past a ceiling", but rank unlocks are a natural home for idea (b)
   there (new behaviors at high ranks).
 
-## Open questions (for the user)
+## Decisions (D-078)
 
-- **SL1.** Should all skills share one ladder (proposed), or should each skill have its own
-  significant levels?
-- **SL2.** Are the rungs right (10, 25, 50, 100, 200, 300, 500, 1,000, then 2,000, 5,000, …)?
-- **SL3.** Should ranks give a universal bonus? If so, +10% per rank compounding (proposed),
-  something smaller, or nothing, with only authored unlocks?
-- **SL4.** Rank names: placeholder "Novice … Grandmaster, Legend, Mythic …", or do you have
-  a style in mind (plain, funny, per-skill flavor like "Blade Adept")?
-- **SL5.** Which new authored unlocks do you want in M2? Proposed: Swordplay 100 crit +1%,
-  Footwork 100 first move, Endurance 100 Second Wind. The double strike and dodge counter
-  would come later.
-- **SL6.** Should Perception's milestones move onto rungs (25 / 50 / 100), changing D-077's
-  15 / 40 / 60?
+- **SL1:** one ladder shared by all skills. It gives the player a level to aim for while training.
+- **SL2:** the rungs as proposed (10, 25, 50, 100, 200, 300, 500, 1,000, 2,000, 5,000, …).
+- **SL3:** yes to a universal rank bonus. A rank should be a noticeable boost but not night
+  and day: +10% per rank, compounding, TODO(tuning) after the balance pass.
+- **SL4:** the placeholder names are a good start (Novice … Grandmaster, Legend, Mythic, …).
+- **SL6:** Perception's milestones move onto rungs: notice +1 at 25, sight +1 at 50, notice +1 at 100.
+
+## Open questions
+
+- **SL5.** Which authored unlocks go on which ranks: under discussion (2026-12-10).

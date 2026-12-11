@@ -443,3 +443,14 @@ User agreed the proposal (`design/systems/perception.md`) with these answers:
 - Region 1 secret levels: overworld 0, Footwork shrine 5, Parry shrine 10, and the hills
   Perception spot is a Composure ×2 shrine at 20 (kept for now).
 All numbers TODO(tuning).
+
+### D-078: Significant skill levels are ranks on one shared ladder (2026-12-10)
+User's answers to the proposal (`design/systems/significant-levels.md`):
+- One ladder for every skill, so training always has a next level to reach.
+- The rungs are 10, 25, 50, 100, 200, 300, 500 and 1,000, then 2,000, 5,000 and so on.
+- The rank names are a good start: Novice, Apprentice, Journeyman, Adept, Expert,
+  Veteran, Master, Grandmaster, then Legend, Mythic and so on.
+- Each rank gives a universal bonus: noticeable but not night and day, so +10% per rank
+  to the skill's per-level effects, compounding (TODO(tuning)).
+- Perception's milestones move onto rungs (25, 50, 100), replacing D-077's 15, 40 and 60.
+Still open: the authored unlocks on each rank (SL5).

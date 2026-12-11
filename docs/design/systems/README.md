@@ -15,5 +15,5 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 | Hero level (grinding) | Combat | Prototype | [combat.md](combat.md) | Combat XP → uncapped hero level → stat modifiers |
 | XP gain screen | All | Prototype | [xp-gain-screen.md](xp-gain-screen.md) | Training and combat result screens fill every XP bar that moved, one fill per level (D-048) |
 | Save / load | n/a | Prototype | [save-load.md](save-load.md) | 3 slots, world map only, JSON, progress-only (D-033) |
-| Significant skill levels | All | Idea | [significant-levels.md](significant-levels.md) | Proposal: a shared ladder of named ranks with a rank bonus, unlocks on rungs, rank-up spectacle |
+| Significant skill levels | All | Idea | [significant-levels.md](significant-levels.md) | Mostly agreed (D-078): a shared ladder of named ranks, +10%/rank bonus, rank-up spectacle; unlocks under discussion |
 | Perception (field skill) | Exploration | Prototype | [perception.md](perception.md) | Noticing replaces the search key; trains by exploring; secrets have levels (D-077) |
