@@ -4,8 +4,12 @@ var _results: Array[int] = []
 var _waves: Array[Dictionary] = []
 
 
+## The real tuning, with 3 lives: these tests count lives (the game data has one, D-073).
 func _tuning() -> SandbagsTuning:
-	return load("res://data/minigames/swinging_sandbags.tres") as SandbagsTuning
+	var t := (load("res://data/minigames/swinging_sandbags.tres") as SandbagsTuning).duplicate(true) as SandbagsTuning
+	t.rules.starting_lives = 3
+	t.rules.max_lives = 3
+	return t
 
 
 ## A game whose next wave we control: lane 0 at t=5. The hero starts in lane 1.

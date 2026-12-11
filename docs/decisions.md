@@ -410,3 +410,9 @@ run restarts at the base difficulty and multiplier, and play continues until the
 done; the stat growth shows at the very end. Built for both minigames: `TrainingSession`
 banks each run's XP; Esc finishes; the skill is trained once and the result screen shows
 the whole session (runs, best tier, total score, XP).
+
+### D-073: Minigames have one life (2026-12-10)
+User: drop lives from the minigames entirely. One miss (Strike Calls) or hit (Swinging
+Sandbags) ends the run, and the continuous session (D-072) starts over at tier 1.
+Supersedes the lives rules of D-018/D-044/D-068/D-069. `MinigameRules` keeps the lives
+fields; the data sets 1 life and no regains, and the HUD hides a single life.

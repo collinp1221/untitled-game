@@ -51,8 +51,6 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 The user wants to play first, then decide these (D-020):
 
 - **Strike Calls:** keyboard layout, and whether mouse is an option.
-- **Strike Calls:** a miss drops the multiplier one step. Is that the right punishment?
-- **Strike Calls:** regain a life on each new tier?
 - **Strike Calls:** should Swordplay level make the minigame easier (e.g. a wider Good window)?
 - **Strike Calls:** all numbers (timing windows, BPM curve, points, hits per tier, XP rate).
 

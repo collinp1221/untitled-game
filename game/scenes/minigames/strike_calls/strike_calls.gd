@@ -40,7 +40,7 @@ const KEY_TO_ZONE := {
 
 enum State { READY, PLAYING, RESETTING, OVER }
 
-## Pause after losing every life before the run starts over at tier 1 (D-072).
+## Pause after a run ends before it starts over at tier 1 (D-072). One life per run (D-073).
 const RESET_DELAY := 1.6
 
 var _state := State.READY
@@ -99,7 +99,7 @@ func _start() -> void:
 	_new_run()
 
 
-## A fresh run (tier 1, full lives) inside the current session.
+## A fresh run (tier 1) inside the current session.
 func _new_run() -> void:
 	_result.hide()
 	_game = StrikeCallsGame.new(load(TUNING) as StrikeCallsTuning)
@@ -205,7 +205,7 @@ func _on_run_ended(_final_score: float) -> void:
 	if _quitting:
 		_finish_session()
 	else:
-		# Out of lives: training goes on from tier 1 (D-072).
+		# The run is lost: training goes on from tier 1 (D-072, D-073).
 		_state = State.RESETTING
 		_reset_at = _elapsed + RESET_DELAY
 
@@ -239,7 +239,7 @@ func _draw() -> void:
 	_draw_dummy()
 	match _state:
 		State.READY:
-			_draw_center_text(font, "Strike Calls  -  Swordplay Training\n\nStrike the lit spot ON the beat, when the ring closes.\nDon't strike red calls.\nOut of lives? You start over at tier 1. Train as long as you like.\n\nW A S D / Arrows,  Space = Centre (later tiers)\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 22)
+			_draw_center_text(font, "Strike Calls  -  Swordplay Training\n\nStrike the lit spot ON the beat, when the ring closes.\nDon't strike red calls.\nOne miss and you start over at tier 1. Train as long as you like.\n\nW A S D / Arrows,  Space = Centre (later tiers)\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 22)
 		State.PLAYING:
 			_draw_calls()
 			_draw_hud(font)
@@ -284,7 +284,7 @@ func _draw_hud(font: Font) -> void:
 	draw_string(font, Vector2(30, 50), "Score %d" % int(run.score), HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
 	draw_string(font, Vector2(30, 90), "x%d   Streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
 	draw_string(font, Vector2(30, 125), "Tier %d   %d BPM" % [run.tier, int(_game.get_bpm())], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.SKY_BLUE)
-	for i in run.rules.max_lives:
+	for i in (run.rules.max_lives if run.rules.max_lives > 1 else 0):  # one life: no display (D-073)
 		var c := Color.TOMATO if i < run.lives else Color(0.3, 0.3, 0.3)
 		draw_circle(Vector2(1220 - i * 40, 45), 14, c)
 	draw_string(font, Vector2(900, 130), "Coach: %s" % _coach_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.WHEAT)
@@ -323,5 +323,5 @@ func _draw_session_line(font: Font) -> void:
 
 func _draw_reset_banner(font: Font) -> void:
 	draw_rect(Rect2(340, 300, 600, 110), Color(0, 0, 0, 0.75))
-	draw_string(font, Vector2(340, 348), "OUT OF LIVES", HORIZONTAL_ALIGNMENT_CENTER, 600, 34, Color.TOMATO)
-	draw_string(font, Vector2(340, 388), "Back to tier 1. Your XP is kept.", HORIZONTAL_ALIGNMENT_CENTER, 600, 20, Color(1, 1, 1, 0.85))
+	draw_string(font, Vector2(340, 348), "BACK TO TIER 1", HORIZONTAL_ALIGNMENT_CENTER, 600, 34, Color.TOMATO)
+	draw_string(font, Vector2(340, 388), "Your XP is kept. Keep going!", HORIZONTAL_ALIGNMENT_CENTER, 600, 20, Color(1, 1, 1, 0.85))

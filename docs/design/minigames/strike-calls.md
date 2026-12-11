@@ -45,13 +45,13 @@ an alternative scheme later.
 |---|---|---|
 | Perfect | ±50 ms | Full points, streak +1 |
 | Good | ±120 ms | Reduced points, streak +1 |
-| Miss | outside window / wrong zone / no strike | Lose a life, multiplier drops |
+| Miss | outside window / wrong zone / no strike | The run ends: back to tier 1 (D-073) |
 
 Striking when nothing is called, or striking a feint, also counts as a Miss.
 
 ### Lives
-3 lives. The run ends when they're gone. You regain 1 life (up to 3) on every 3rd
-tier reached (tiers 4, 7, 10, ...): shared rule, D-044. Every tier was too generous.
+**One life (D-073):** the first miss ends the run and training starts over at tier 1
+(D-072). Before: 3 lives, regained every 3rd and later every 5th tier.
 
 ### Score & multiplier (two incentives)
 ```
@@ -100,7 +100,7 @@ Planned later: **doubles** (two zones at once), **holds**, **combos** (called in
 
 Tiers 1–4 are enough for the first playable version. Doubles, holds and combos come after.
 
-- **2026-12-10:** a life back every **5th** tier (tiers 6, 11, 16…), like Swinging Sandbags (D-069).
+- **2026-12-10:** a life back every **5th** tier (D-069), then lives were dropped: one life (D-073).
 
 ## Open questions (revisit after playtesting, D-020)
 - Is the keyboard layout right? Should mouse be an option from the start?

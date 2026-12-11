@@ -16,7 +16,7 @@ const DANGER_TIME := 0.6
 
 enum State { READY, PLAYING, RESETTING, OVER }
 
-## Pause after losing every life before the run starts over at tier 1 (D-072).
+## Pause after a run ends before it starts over at tier 1 (D-072). One life per run (D-073).
 const RESET_DELAY := 1.6
 
 var _state := State.READY
@@ -74,7 +74,7 @@ func _start() -> void:
 	_new_run()
 
 
-## A fresh run (tier 1, full lives) inside the current session.
+## A fresh run (tier 1) inside the current session.
 func _new_run() -> void:
 	_result.hide()
 	_game = SandbagsGame.new(load(TUNING) as SandbagsTuning)
@@ -167,7 +167,7 @@ func _on_run_ended(_final_score: float) -> void:
 	if _quitting:
 		_finish_session()
 	else:
-		# Out of lives: training goes on from tier 1 (D-072).
+		# The run is lost: training goes on from tier 1 (D-072, D-073).
 		_state = State.RESETTING
 		_reset_at = _elapsed + RESET_DELAY
 
@@ -209,7 +209,7 @@ func _draw() -> void:
 	_draw_yard()
 	match _state:
 		State.READY:
-			_draw_center_text(font, "Swinging Sandbags  -  Footwork Training\n\nThe coach swings bags at you on the beat. Step out of the way.\nWhen the ring closes, the bag hits.\nLeave at the last moment for a close call.\nOut of lives? You start over at tier 1. Train as long as you like.\n\nA / D or Left / Right\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 22)
+			_draw_center_text(font, "Swinging Sandbags  -  Footwork Training\n\nThe coach swings bags at you on the beat. Step out of the way.\nWhen the ring closes, the bag hits.\nLeave at the last moment for a close call.\nOne hit and you start over at tier 1. Train as long as you like.\n\nA / D or Left / Right\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 22)
 		State.PLAYING:
 			_draw_hud(font)
 		State.RESETTING:
@@ -303,7 +303,7 @@ func _draw_hud(font: Font) -> void:
 	draw_string(font, Vector2(30, 50), "Score %d" % int(run.score), HORIZONTAL_ALIGNMENT_LEFT, -1, 30)
 	draw_string(font, Vector2(30, 90), "x%d   Streak %d" % [run.get_multiplier(), run.streak], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color.GOLD)
 	draw_string(font, Vector2(30, 125), "Tier %d   %d Lanes" % [run.tier, _game.lane_count()], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color.SKY_BLUE)
-	for i in run.rules.max_lives:
+	for i in (run.rules.max_lives if run.rules.max_lives > 1 else 0):  # one life: no display (D-073)
 		var c := Color.TOMATO if i < run.lives else Color(0.3, 0.3, 0.3)
 		draw_circle(Vector2(1220 - i * 40, 45), 14, c)
 	draw_string(font, Vector2(900, 100), "Coach: %s" % _coach_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHEAT)
@@ -342,5 +342,5 @@ func _draw_session_line(font: Font) -> void:
 
 func _draw_reset_banner(font: Font) -> void:
 	draw_rect(Rect2(340, 300, 600, 110), Color(0, 0, 0, 0.75))
-	draw_string(font, Vector2(340, 348), "OUT OF LIVES", HORIZONTAL_ALIGNMENT_CENTER, 600, 34, Color.TOMATO)
-	draw_string(font, Vector2(340, 388), "Back to tier 1. Your XP is kept.", HORIZONTAL_ALIGNMENT_CENTER, 600, 20, Color(1, 1, 1, 0.85))
+	draw_string(font, Vector2(340, 348), "BACK TO TIER 1", HORIZONTAL_ALIGNMENT_CENTER, 600, 34, Color.TOMATO)
+	draw_string(font, Vector2(340, 388), "Your XP is kept. Keep going!", HORIZONTAL_ALIGNMENT_CENTER, 600, 20, Color(1, 1, 1, 0.85))

@@ -48,7 +48,7 @@ hitting, which fits Footwork.
 - **Close call** (perfect) = you left that lane within the last 0.3 s. Worth double points,
   and counts double toward the streak and the next tier (shared rule, D-046).
 - Points use the shared multiplier (streak of dodges, a hit drops it).
-- **Hit** = lose a life (3 lives, shared rules). Brief invulnerability after a hit.
+- **Hit** = the run ends and training starts over at tier 1 (one life, D-073).
 
 ### Difficulty: speed first, then patterns (placeholder numbers, TODO(tuning))
 | Tier | Lanes | Bags per wave | Wave interval | New element |
@@ -95,6 +95,7 @@ A second **trainer** in the starting town: `trainer swinging_sandbags`.
 - **Playtest 5 (2026-12-10):** lives still came back too often (close calls count double
   toward tiers since D-046, so tiers come fast). Swinging Sandbags now gives a life back
   every **5th** tier (tiers 6, 11, 16…); Strike Calls followed (D-069).
+- **2026-12-10:** lives dropped entirely: one hit and you're back to tier 1 (D-073).
 
 ## Open questions
 
