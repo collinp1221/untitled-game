@@ -2,7 +2,7 @@
 
 **Status:** Prototype. Rough M1 slice built (D-021, D-026).
 **Code:** `game/systems/exploration/` (`explorer.gd`, `map_data.gd`, `map_marker.gd`, `terrain.gd`, `world_state.gd`); scene `game/scenes/exploration/`
-**Data:** `game/data/maps/*.map` (overworld, start_town, cave)
+**Data:** `game/data/maps/*.map`: region 1 (D-059): `overworld` (Greenhollow, the world map), `ashford` (the starting town), `dripstone_hollow`, `greyfang_caverns`. Design: [../regions/region-1.md](../regions/region-1.md)
 **Tests:** `game/tests/systems/test_explorer.gd`, map checks in `game/tests/data/test_game_data.gd`
 
 ## Purpose
@@ -77,7 +77,7 @@ Placeholder coloured tiles throughout:
 
 ## Map file format
 
-Maps are `game/data/maps/<id>.map`. The overworld is `overworld`, and the hero starts at its `@`.
+Maps are `game/data/maps/<id>.map`. The world map is `overworld` (one continuous map, D-055). A new game starts at the `@` of `WorldState.START_MAP` (`ashford`, by the inn, D-059). A map may have several `spawn` markers; doors name the one they arrive at (e.g. `door ashford g` arrives at Ashford's gate).
 
 ```
 [map]

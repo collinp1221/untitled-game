@@ -338,3 +338,10 @@ The guardian summoning adds (R4) is built as enemy data: `summon_id`, `summon_co
 HP thresholds `summon_at`; each threshold summons once, on the enemy's next turn.
 New enemies: Bristleback, Sporeling, Shellback, Cinderhide, the Rootwarden (stats tuned
 to the region 1 pacing targets with the balance script; all TODO(tuning)).
+
+### D-059: Region 1 built; the sample world is gone (2026-12-10)
+Built from `design/regions/region-1.md`: Greenhollow is the world map (`overworld.map`,
+60×45, zones a–e with their own encounter tables), plus Ashford, Dripstone Hollow and
+Greyfang Caverns. The sample town and cave are deleted (D-055, Q7). A new game starts in
+Ashford by the inn (D-056). Saves go to version 4: the hero keeps levels, skills, items and
+gold; the world restarts in Ashford; the sample guardian and shrine XP bonuses are dropped.

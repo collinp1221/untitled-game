@@ -1,6 +1,13 @@
 # Region 1: the starter valley
 
-**Status:** Agreed (2026-12-10, D-057), names picked (D-058). Being built. Every
+**Status:** Agreed (D-057, D-058) and built (2026-12-10, D-059), not yet playtested. Maps:
+`game/data/maps/overworld.map` (Greenhollow), `ashford.map`, `dripstone_hollow.map`,
+`greyfang_caverns.map`.
+
+**Built differences from the draft:** the Perception spot waits for the Perception skill.
+The Lone Spire is a sign by a ruined tower; it isn't visible from afar through the fog yet.
+The townsfolk lines (Bran, the innkeeper, rumor NPCs) are placeholder text. The road past
+the Rootwarden ends at a sign: region 2 isn't built. Every
 number is a target to be checked with the balance script once built. The user will give
 a second opinion on the layout after playing it.
 

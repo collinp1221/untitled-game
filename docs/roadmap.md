@@ -8,10 +8,10 @@ exploration (overworld, town, cave) and combat (speed timeline, Focus, learn by 
 Save/load exists (3 slots, world map only). Items and gear exist in rough form (shop, smith, drops, upgrades).
 Two training minigames exist (Strike Calls, Swinging Sandbags), skills use big numbers with a
 soft cap (D-047), and result screens animate XP gains (D-048). The status screen breaks every
-stat down by source (D-049), which completes M1. The current maps (overworld, town, cave) are a
-sample to be replaced by newly designed areas (user, 2026-12-10). **Now: M2, the real first region** ([design/m2-plan.md](design/m2-plan.md), D-055).
-Region 1 is agreed on paper ([design/regions/region-1.md](design/regions/region-1.md), D-057);
-names are proposed and waiting on the user. Next: new enemies, then the maps.
+stat down by source (D-049), which completes M1. **Now: M2, the real first region** ([design/m2-plan.md](design/m2-plan.md), D-055).
+Region 1 ([design/regions/region-1.md](design/regions/region-1.md), D-057, D-058) is built: its
+enemies and maps (Greenhollow, Ashford, two caves) replaced the sample world (D-059). Next: the
+Parry minigame (three concepts first).
 
 ## Milestones
 
@@ -36,11 +36,12 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 The real first region, designed and tuned, replacing the sample maps. Plan: `design/m2-plan.md`.
 - [x] Plan agreed (answers to Q1–Q8): 2026-12-10
 - [x] Region 1 on paper: 2026-12-10 (names pending)
-- [ ] New enemies, then the maps (overworld part, town, caves), then balance passes
+- [x] New enemies, the maps (Greenhollow, Ashford, two caves) and a balance pass: 2026-12-10
 - [ ] Parry minigame (three concepts first)
 - [ ] Significant skill levels (proposal first)
 - [ ] Perception field skill (proposal first)
-- [ ] Playtest and tuning; sample maps removed
+- [x] Sample maps removed: 2026-12-10
+- [ ] Playtest and tuning
 
 ### Later (unordered)
 - Strike Calls: playtest pass (see "Revisit after playtesting"), then doubles, holds, combos, real art/audio.

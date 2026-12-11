@@ -6,7 +6,7 @@ extends RefCounted
 
 const SLOT_COUNT := 3
 ## 1: hero + world. 2: hero.inventory (items, D-034).
-const VERSION := 3
+const VERSION := 4
 const DEFAULT_DIR := "user://saves"
 
 var dir: String
@@ -107,4 +107,15 @@ func _migrate(data: Dictionary) -> Dictionary:
 			s["xp"] = 0.0
 			s.erase("cap")
 		data["version"] = 3
+	if int(data.get("version", 0)) == 3:
+		# v3 → v4 (D-059): the sample world was replaced by region 1 (Greenhollow). Old
+		# positions, flags and fog don't fit the new maps, so the world restarts in Ashford.
+		# The hero keeps levels, skills, items and gold. The sample guardian and shrine XP
+		# bonuses are dropped so they don't stack with region 1's.
+		var world: Dictionary = data.get("world", {})
+		data["world"] = {"gold": world.get("gold", 0)}
+		var hero: Dictionary = data.get("hero", {})
+		hero["xp_bonuses"] = {}
+		data["hero"] = hero
+		data["version"] = 4
 	return data

@@ -5,7 +5,10 @@ extends RefCounted
 
 const NO_POS := Vector2i(-1, -1)
 
-var map_id: String = "overworld"
+## A new game starts in Ashford, where the hero wakes (D-056, D-059).
+const START_MAP := "ashford"
+
+var map_id: String = START_MAP
 ## NO_POS means "use the map's spawn marker".
 var pos: Vector2i = NO_POS
 ## One-off facts, e.g. "opened:cave:12,4", "defeated:overworld:30,8", "found:cave:3,3".
@@ -13,8 +16,8 @@ var flags: Dictionary[String, bool] = {}
 ## map id → one byte per tile (1 = explored).
 var explored: Dictionary[String, PackedByteArray] = {}
 ## Where the hero wakes after a defeat: the last inn rested at (D-030 proposal).
-## Before any inn, the overworld spawn.
-var inn_map_id: String = "overworld"
+## Before any inn, Ashford's spawn (next to its inn).
+var inn_map_id: String = START_MAP
 var inn_pos: Vector2i = NO_POS
 ## Placeholder currency until items/economy exist.
 var gold: int = 0

@@ -40,6 +40,8 @@ One JSON file per slot: `user://saves/slot_<n>.json` (on Windows:
   Version history: 1 = hero + world. 2 = adds `hero.inventory`. Version 1 saves load with the starting gear.
   3 = big skill numbers (D-047): skill levels x20, plus the progress toward the next old level
   turned into extra levels (e.g. 81% of a level → +16), caps dropped.
+  4 = region 1 replaced the sample world (D-059): the world restarts in Ashford (only gold
+  kept), the hero keeps levels, skills and items, and the sample's XP bonuses are dropped.
 
 ## Interactions
 

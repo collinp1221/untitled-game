@@ -32,7 +32,7 @@ func _played_world() -> WorldState:
 	w.pos = Vector2i(12, 7)
 	w.gold = 321
 	w.set_flag("opened:overworld:12,24")
-	w.inn_map_id = "start_town"
+	w.inn_map_id = "ashford"
 	w.inn_pos = Vector2i(3, 4)
 	var bytes := PackedByteArray()
 	bytes.resize(10)
@@ -63,7 +63,7 @@ func test_round_trip() -> void:
 	assert_eq(w.pos, Vector2i(12, 7))
 	assert_eq(w.gold, 321)
 	assert_true(w.has_flag("opened:overworld:12,24"))
-	assert_eq(w.inn_map_id, "start_town")
+	assert_eq(w.inn_map_id, "ashford")
 	assert_eq(w.inn_pos, Vector2i(3, 4))
 	assert_eq(w.explored["overworld"][3], 1)
 	assert_eq(w.explored["overworld"].size(), 10)
@@ -128,8 +128,23 @@ func test_v2_saves_scale_skill_levels_and_drop_caps() -> void:
 
 func test_saving_is_world_map_only() -> void:
 	assert_true(Explorer.load_map_file("overworld").allow_save)
-	assert_false(Explorer.load_map_file("start_town").allow_save)
-	assert_false(Explorer.load_map_file("cave").allow_save)
+	assert_false(Explorer.load_map_file("ashford").allow_save)
+	assert_false(Explorer.load_map_file("greyfang_caverns").allow_save)
+
+
+func test_v3_saves_keep_the_hero_and_restart_the_world() -> void:
+	var data := {"version": 3, "hero": {"level": 4, "skills": {"swordplay": {"level": 90}},
+		"xp_bonuses": {"guardian:overworld:30,10": {"stat": "training_xp", "factor": 2.0}}},
+		"world": {"map_id": "cave", "pos": [5, 5], "gold": 77, "flags": ["opened:overworld:12,24"]}}
+	var migrated := _store()._migrate(data)
+	assert_eq(int(migrated["version"]), SaveStore.VERSION)
+	assert_eq(int(migrated["hero"]["skills"]["swordplay"]["level"]), 90, "skills kept")
+	assert_true((migrated["hero"]["xp_bonuses"] as Dictionary).is_empty(), "sample bonuses dropped")
+	var w := WorldState.from_save(migrated["world"])
+	assert_eq(w.map_id, WorldState.START_MAP)
+	assert_eq(w.pos, WorldState.NO_POS)
+	assert_eq(w.gold, 77)
+	assert_false(w.has_flag("opened:overworld:12,24"))
 
 
 func test_inventory_round_trip() -> void:

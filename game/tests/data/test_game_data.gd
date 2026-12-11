@@ -80,7 +80,8 @@ func _all_maps() -> Dictionary[String, MapData]:
 
 func test_maps_parse_cleanly() -> void:
 	var maps := _all_maps()
-	assert_true(maps.has("overworld"), "overworld.map is the starting map")
+	assert_true(maps.has("overworld"), "overworld.map is the world map")
+	assert_true(maps.has(WorldState.START_MAP), "the starting map exists")
 	for id: String in maps:
 		var m := maps[id]
 		assert_eq(m.errors.size(), 0, "%s: %s" % [id, ", ".join(m.errors)])
