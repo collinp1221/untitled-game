@@ -27,6 +27,12 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Magic (D-052, D-053):** MATK/MDEF exist; magic comes in a later area. Open: which skills
   and minigames train magic, how the hero casts (abilities? a weapon type?), and the final
   stat names (MATK/MDEF are placeholders).
+- **Focus is too generous (user, 2026-12-10):** a Focus Attack feels spammable. Focus comes
+  from every hero turn *and* every hit taken (max 3), so against fast enemies the hero can
+  attack 2–3 times per turn. Ideas from the user: tie Focus regen, starting value and cap to
+  one or more skills; later, other resources such as mana (for magic, region 2). Proposal
+  pending (Claude's lean: slower fractional regen, no gain from hits, and a combat skill
+  that raises regen/start/cap).
 - **Item tuning:** prices, drop rates, upgrade cost curve and gear numbers are placeholders.
 - **Combat tuning:** every number in `data/enemies/`, the damage formula, Focus gain and learning chances are placeholders. Revisit after playtesting.
 - **Skill numbers tuning (D-047):** XP curve (5 XP, +1% per level), per-level effects,
