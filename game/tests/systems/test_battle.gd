@@ -374,3 +374,42 @@ func test_summoned_enemies_count_for_victory() -> void:
 		for e: Combatant in b.enemies:
 			assert_false(e.is_alive(), "victory needs the summons down too")
 
+
+
+# --- fleeing (D-062) ------------------------------------------------------------
+
+func test_flee_chance_follows_speed() -> void:
+	var b := Battle.new(_hero(), [_dummy({&"spd": 10}), _dummy({&"spd": 5})] as Array[EnemyDef], 1)
+	assert_almost_eq(b.flee_chance(), 0.5, 0.0001, "same SPD as the fastest enemy")
+	var fast := Battle.new(_hero(), [_dummy({&"spd": 80})] as Array[EnemyDef], 1)
+	assert_almost_eq(fast.flee_chance(), Battle.FLEE_MIN, 0.0001, "much faster enemy: the floor")
+	var slow := Battle.new(_hero(), [_dummy({&"spd": 2})] as Array[EnemyDef], 1)
+	assert_almost_eq(slow.flee_chance(), Battle.FLEE_MAX, 0.0001, "much slower enemy: the ceiling")
+
+
+func test_flee_uses_the_hero_turn() -> void:
+	var escaped := 0
+	for seed in range(1, 41):
+		var b := Battle.new(_hero(), [_dummy({&"hp": 100000, &"spd": 1})] as Array[EnemyDef], seed)
+		b.request_flee()
+		while not b.preview(1)[0].is_hero:
+			b.step()
+		var hp := b.enemies[0].hp
+		var events := b.step()
+		assert_eq(b.enemies[0].hp, hp, "no attack on a flee turn")
+		assert_false(b.flee_pending)
+		if b.fled():
+			escaped += 1
+			assert_true(b.is_over())
+			assert_false(b.won())
+			assert_eq(events[0]["type"], "fled")
+		else:
+			assert_eq(events[0]["type"], "flee_failed")
+	assert_true(escaped >= 30, "95%% chance: escaped %d of 40" % escaped)
+
+
+func test_some_fights_cannot_be_fled() -> void:
+	var b := Battle.new(_hero(), [_dummy()] as Array[EnemyDef], 1)
+	b.allow_flee = false
+	b.request_flee()
+	assert_false(b.flee_pending)

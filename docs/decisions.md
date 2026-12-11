@@ -359,3 +359,10 @@ D-029/D-032. All numbers TODO(tuning). Mana for magic is a later topic.
 User: the Ember Bat took no fire damage (100% fire resist). Starter-area enemies with
 resistances should have low values. Ember Bat fire resist 1.0 → 0.2, Cinderhide 1.0 →
 0.25 (TODO(tuning)). High resistances and immunities are for later regions.
+
+### D-062: Fleeing (2026-12-10)
+User: fights get a Flee option with a chance to succeed, influenced by hero SPD vs the
+enemies. Built: F makes the hero's next turn a flee attempt; chance 50% × hero SPD /
+fastest enemy SPD, clamped 10–95%; a failure spends the turn. Fleeing gives no rewards
+and records nothing; the enemy stays and the hero keeps HP and position. Guardian
+fights can't be fled (Claude's call, revisit if unwanted). Numbers TODO(tuning).

@@ -98,12 +98,18 @@ func resume_fight(fight: Dictionary) -> void:
 
 ## Call after a fight_started fight is over. `gold` = the battle's gold reward.
 ## Defeat: wake at the last inn with full HP, minus a share of carried gold.
-func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0) -> void:
+## `fled` (D-062): the hero got away. Nothing is recorded and the enemy stays; the
+## hero keeps HP and position, and random encounters get their grace steps again.
+func resolve_fight(won: bool, gold: int = 0, enemy_hp_left: float = 0.0, fled: bool = false) -> void:
 	if not is_fighting():
 		return
 	var fight := _fight
 	_fight = {}
 	var enemy_name := String(fight["enemy"]).capitalize()
+	if fled:
+		_steps_since_encounter = 0
+		message.emit("You got away from the %s." % enemy_name)
+		return
 	world.record_try(String(fight["key"]), 0.0 if won else enemy_hp_left)
 	if not won:
 		var lost := int(world.gold * DEFEAT_GOLD_LOSS)

@@ -92,6 +92,14 @@ partway; actions cost whole points. Spending Focus trains **Composure** (below).
 Spending 1 to 3 Focus triggers a chosen ability immediately, as an extra action
 outside the timeline. Rough version: a number key per ability.
 
+### Fleeing (D-062)
+Press F to flee: the hero's **next turn** is a flee attempt instead of an action (press F
+again to cancel). Chance = 50% × hero SPD / SPD of the fastest enemy still standing,
+clamped to 10–95% (same SPD 50%, twice as fast 95%). A failed attempt spends the turn.
+A successful one ends the fight: no rewards, but learn-by-doing XP gained so far stays;
+on the map nothing is recorded, the enemy stays, the hero keeps HP and position, and
+random encounters get their grace steps again. **Guardian fights can't be fled.** Numbers TODO(tuning).
+
 ### Hero level (grinding)
 Enemies give combat XP. Hero level grants stat modifiers (source `level`, e.g.
 +HP/+ATK/+DEF per level). There is **no level cap**: this is the open-ended grinding

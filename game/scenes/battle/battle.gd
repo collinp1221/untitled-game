@@ -1,7 +1,7 @@
 extends Control
 ## Battle scene: rough placeholder presentation (D-021). All rules live in Battle.
 ## Plays Game.pending_fight, then hands the result back via Game.fight_result.
-## Debug args (when run directly): --enemies=wolf+bat (or "wolf,bat")  --autoreturn
+## Debug args (when run directly): --enemies=wolf+bat (or "wolf,bat")  --autoreturn  --flee (try to flee on the first hero turn)
 
 const TURN_TIME := 0.7  # seconds per turn at x1
 const SPEEDS: Array[float] = [1.0, 2.0, 4.0]
@@ -18,6 +18,7 @@ const LOG_COLORS := {
 	"learn": Color(1.0, 0.85, 0.3), "level_up": Color(1.0, 0.85, 0.3), "victory": Color(0.5, 1.0, 0.5),
 	"defeat": Color(1.0, 0.4, 0.4), "focus": Color(0.5, 0.85, 1.0), "riposte": Color(0.5, 0.85, 1.0),
 	"dodge": Color(0.7, 0.9, 1.0), "parry": Color(0.7, 0.9, 1.0),
+	"fled": Color(0.7, 0.9, 1.0), "flee_failed": Color(1.0, 0.6, 0.4),
 	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6),
 }
 
@@ -40,6 +41,7 @@ var _fight_key := ""
 
 func _ready() -> void:
 	var ids: Array[String] = []
+	var flee := false
 	if Game.pending_fight.has("enemies"):
 		ids.assign(Game.pending_fight["enemies"])
 	for arg: String in OS.get_cmdline_user_args() + OS.get_cmdline_args():
@@ -47,6 +49,8 @@ func _ready() -> void:
 			ids.assign(arg.trim_prefix("--enemies=").replace("+", ",").split(",", false))
 		elif arg == "--autoreturn":
 			_auto_return = true
+		elif arg == "--flee":
+			flee = true
 	if ids.is_empty():
 		ids = ["slime", "bat"]
 	var defs: Array[EnemyDef] = []
@@ -58,6 +62,8 @@ func _ready() -> void:
 			push_error("Unknown enemy: %s" % id)
 	_before = XpGain.snapshot(Game.hero)
 	_battle = Battle.new(Game.hero, defs)
+	_battle.allow_flee = Game.pending_fight.get("kind", "") != "guardian"
+	_battle.request_flee(flee)
 	var names: PackedStringArray = []
 	for e: Combatant in _battle.enemies:
 		names.append(e.display_name)
@@ -102,6 +108,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_speed_index = (_speed_index + 1) % SPEEDS.size()
 	elif key.keycode == KEY_TAB:
 		_show(_battle.run_to_end())
+	elif key.keycode == KEY_F:
+		if not _battle.can_flee():
+			_add_log("There's no running from this fight.", Color(1, 1, 1, 0.6))
+		elif _battle.flee_pending:
+			_battle.request_flee(false)
+			_add_log("The hero stands and fights.", Color(1, 1, 1, 0.6))
+		else:
+			_battle.request_flee()
+			_add_log("The hero will try to flee next turn (%d%% chance)." % roundi(_battle.flee_chance() * 100.0),
+				Color(0.7, 0.9, 1.0))
 	elif key.keycode >= KEY_1 and key.keycode <= KEY_9:
 		var abilities := _battle.hero_abilities()
 		var items := Game.hero.inventory.consumables()
@@ -120,7 +136,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _finish() -> void:
-	Game.fight_result = {"won": _battle.won(), "gold": int(_battle.rewards.get("gold", 0)),
+	Game.fight_result = {"won": _battle.won(), "fled": _battle.fled(), "gold": int(_battle.rewards.get("gold", 0)),
 		"enemy_hp_left": _battle.enemy_hp_left()}
 	get_tree().change_scene_to_file(Game.return_scene)
 
@@ -142,7 +158,7 @@ func _show_result() -> void:
 
 ## Height of the defeat screen's "how close you got" block (0 after a win).
 func _progress_height() -> float:
-	return 0.0 if _battle.won() else _battle.enemies.size() * 30.0 + 44.0
+	return 0.0 if _battle.won() or _battle.fled() else _battle.enemies.size() * 30.0 + 44.0
 
 
 ## On a defeat: each enemy's HP left, then how this try compares with the best one.
@@ -300,11 +316,15 @@ func _draw_hud(font: Font) -> void:
 		draw_string(font, Vector2(16, log_top + 26 + i * 24), _log[i]["text"], HORIZONTAL_ALIGNMENT_LEFT,
 			size.x - 32, 17, _log[i]["color"])
 	# Controls / result.
-	var hint := "Space: Speed x%d    Tab: Skip to End    1-%d: Focus Actions" % [int(SPEEDS[_speed_index]), options.size()]
+	var flee := "F: Flee (%d%%)" % roundi(_battle.flee_chance() * 100.0) if _battle.can_flee() else "Can't Flee"
+	if _battle.flee_pending:
+		flee = "Fleeing Next Turn (F: Cancel)"
+	var hint := "Space: Speed x%d    Tab: Skip to End    1-%d: Focus Actions    %s" % [
+		int(SPEEDS[_speed_index]), options.size(), flee]
 	if _battle.is_over():
 		_draw_result(font)
 		return
-	draw_string(font, Vector2(size.x - 560, 84), hint, HORIZONTAL_ALIGNMENT_LEFT, 544, 15, Color(1, 1, 1, 0.7))
+	draw_string(font, Vector2(size.x - 16 - 760, 84), hint, HORIZONTAL_ALIGNMENT_RIGHT, 760, 15, Color(1, 1, 1, 0.7))
 
 
 func _draw_result(font: Font) -> void:
@@ -315,9 +335,12 @@ func _draw_result(font: Font) -> void:
 	draw_rect(r, Color(0.05, 0.05, 0.07, 0.92))
 	draw_rect(r, Color(1, 1, 1, 0.15), false, 2.0)
 	var won := _battle.won()
-	draw_string(font, r.position + Vector2(0, 62), "VICTORY" if won else "DEFEAT", HORIZONTAL_ALIGNMENT_CENTER,
-		r.size.x, 48, Color(0.5, 1, 0.5) if won else Color(1, 0.4, 0.4))
+	var title := "VICTORY" if won else ("ESCAPED" if _battle.fled() else "DEFEAT")
+	var title_color := Color(0.5, 1, 0.5) if won else (Color(0.7, 0.9, 1.0) if _battle.fled() else Color(1, 0.4, 0.4))
+	draw_string(font, r.position + Vector2(0, 62), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 48, title_color)
 	var line := "The hero falls, but what was learned stays."
+	if _battle.fled():
+		line = "You got away. No rewards, but what was learned stays."
 	if won:
 		line = "+%d XP    +%d gold" % [int(_battle.rewards.get("xp", 0.0)), int(_battle.rewards.get("gold", 0))]
 		var items: Dictionary = _battle.rewards.get("items", {})
@@ -328,7 +351,7 @@ func _draw_result(font: Font) -> void:
 			line += "    Found: %s" % ", ".join(parts)
 	draw_string(font, r.position + Vector2(20, 104), line, HORIZONTAL_ALIGNMENT_CENTER, r.size.x - 40, 20,
 		Color(1, 1, 1, 0.85))
-	if not won:
+	if not won and not _battle.fled():
 		_draw_progress(font, r.position + Vector2(50, 140))
 	var hint := "Space: Skip" if not _result_view.is_done() else "Space / Enter: Continue"
 	draw_string(font, r.position + Vector2(0, r.size.y - 22), hint, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 18,

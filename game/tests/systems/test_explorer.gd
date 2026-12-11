@@ -188,6 +188,20 @@ func test_enemy_bump_fight_then_gone() -> void:
 	assert_eq(ex.world.pos, Vector2i(0, 1))
 
 
+func test_fleeing_leaves_the_enemy_and_the_hero_in_place() -> void:
+	var ex := _explorer()
+	ex.world.gold = 50
+	ex.hero.hp = 40.0
+	ex.try_move(Vector2i.DOWN)  # bump enemy at 0,1
+	ex.resolve_fight(false, 0, 0.3, true)
+	assert_false(ex.is_fighting())
+	assert_eq(ex.world.map_id, "a", "no trip to the inn")
+	assert_eq(ex.world.pos, Vector2i(0, 0))
+	assert_eq(ex.world.gold, 50, "no gold lost")
+	assert_almost_eq(ex.hero.hp, 40.0, 0.0001, "no free heal")
+	assert_true(ex.visible_marker_at(Vector2i(0, 1)) != null, "the enemy is still there")
+
+
 func test_guardian_multiplies_training_xp() -> void:
 	var ex := _explorer()
 	ex.world.pos = Vector2i(1, 2)

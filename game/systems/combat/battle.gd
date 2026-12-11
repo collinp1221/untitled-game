@@ -16,6 +16,11 @@ const ORDINARY_HIT := 0.1  # TODO(tuning)
 const ITEM_FOCUS_COST := 1  # TODO(tuning)
 ## Damage rolls ±25%, so fights near a hero's limit go either way (D-051).
 const DAMAGE_SPREAD := 0.25  # TODO(tuning)
+## Fleeing (D-062): chance = FLEE_BASE × hero SPD / fastest enemy SPD, clamped.
+## Equal SPD → 50%, twice as fast → 95%, half as fast → 25%.
+const FLEE_BASE := 0.5  # TODO(tuning)
+const FLEE_MIN := 0.1  # TODO(tuning)
+const FLEE_MAX := 0.95  # TODO(tuning)
 
 var hero: Hero
 var hero_unit: Combatant
@@ -25,10 +30,15 @@ var focus: float = 0.0
 var turn_count: int = 0
 ## Filled in when the battle is won: {xp: float, gold: int, levels: int, items: {name: count}}
 var rewards: Dictionary = {}
+## False for fights that can't be fled (guardians, D-062).
+var allow_flee: bool = true
+## The hero tries to flee on its next turn instead of acting (D-062).
+var flee_pending: bool = false
 
 var _rng := RandomNumberGenerator.new()
 var _over := false
 var _won := false
+var _fled := false
 var _abilities: Dictionary[StringName, AbilityDef] = {}
 
 
@@ -66,6 +76,29 @@ func is_over() -> bool:
 
 func won() -> bool:
 	return _won
+
+
+func fled() -> bool:
+	return _fled
+
+
+func can_flee() -> bool:
+	return allow_flee and not _over
+
+
+## Chance that a flee attempt works, from hero SPD vs the fastest enemy still standing.
+func flee_chance() -> float:
+	var fastest := 0.0
+	for e: Combatant in _alive_enemies():
+		fastest = maxf(fastest, e.stat(&"spd"))
+	if fastest <= 0.0:
+		return FLEE_MAX
+	return clampf(FLEE_BASE * hero_unit.stat(&"spd") / fastest, FLEE_MIN, FLEE_MAX)
+
+
+## Asks the hero to try to flee on its next turn (or cancels the request).
+func request_flee(on: bool = true) -> void:
+	flee_pending = on and can_flee()
 
 
 ## Abilities the hero can use right now ("attack" plus any unlocked by skills).
@@ -114,9 +147,12 @@ func step() -> Array[Dictionary]:
 	var cost := 100.0
 	if actor.is_hero:
 		focus = minf(focus + hero_unit.stat(&"focus_regen"), max_focus())
-		var ability := _choose_hero_ability()
-		cost = ability.cost
-		events.append_array(_hero_act(ability))
+		if flee_pending:
+			events.append_array(_try_flee())
+		else:
+			var ability := _choose_hero_ability()
+			cost = ability.cost
+			events.append_array(_hero_act(ability))
 	else:
 		events.append_array(_enemy_act(actor))
 	actor.next_time += _turn_delay(actor, cost)
@@ -182,6 +218,17 @@ func run_to_end(max_turns: int = 2000) -> Array[Dictionary]:
 
 
 # --- turns ------------------------------------------------------------------
+
+## The hero's turn is a flee attempt (D-062). On a failure the turn is spent.
+func _try_flee() -> Array[Dictionary]:
+	flee_pending = false
+	var chance := flee_chance()
+	if _rng.randf() < chance:
+		_over = true
+		_fled = true
+		return [_event("fled", "The hero escapes!", HERO)]
+	return [_event("flee_failed", "The hero tries to flee, but can't get away!", HERO)]
+
 
 ## Default tactics (rough slice): Cleave if 2+ enemies stand, else Attack the weakest.
 func _choose_hero_ability() -> AbilityDef:
