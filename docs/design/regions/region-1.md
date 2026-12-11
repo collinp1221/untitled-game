@@ -174,15 +174,15 @@ Caverns**, its elite **Cinderhide**, the boar **Bristleback**, landmark **the Lo
 
 ## Measured (2026-12-10, balance script, auto battle with no gear, Focus or potions)
 
-**After ranks (D-079)**: per-level values lowered to absorb the +10% per rank bonus (200 seeds):
+**After ranks (D-079, D-080 ladder)**: per-level values lowered to absorb the +10% per rank bonus (200 seeds):
 
 | Build (Lv / Swordplay / Footwork / Parry) | Alpha pack | Cinderhide | Rootwarden |
 |---|---|---|---|
-| 3 / 90 / 60 / 30 | 0% (53% left) | 0% | 0% |
-| 4 / 120 / 80 / 40 | 46% (was 55%) | 0% (43% left) | 0% (78% left) |
-| 5 / 170 / 100 / 90 | 100% | 27% (was 24%) | 0% (63% left) |
-| 6 / 200 / 100 / 90 | 100% | 99% | 0% (44% left) |
-| 8 / 250 / 150 / 125 | 100% | 100% | 74% (was 54%; losses leave it at 4%) |
+| 3 / 90 / 60 / 30 | 0% (54% left) | 0% | 0% |
+| 4 / 120 / 80 / 40 | 40% (was 55%) | 0% (45% left) | 0% (79% left) |
+| 5 / 170 / 100 / 90 | 100% | 19% (was 24%) | 0% (63% left) |
+| 6 / 200 / 100 / 90 | 100% | 97% | 0% (52% left; Cleave now comes at 250) |
+| 8 / 250 / 150 / 125 | 100% | 100% | 63% (was 54%; losses leave it at 5%) |
 
 **After D-067** (bosses ~25% harder: Cinderhide HP 500 / ATK 22 / DEF 18, the Rootwarden HP
 1050 / ATK 30 / DEF 22):

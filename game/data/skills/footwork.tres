@@ -9,12 +9,12 @@
 [sub_resource type="Resource" id="Resource_a4bic"]
 script = ExtResource("2_yppt4")
 stat = &"spd"
-per_level = 0.037
+per_level = 0.045
 
 [sub_resource type="Resource" id="Resource_bwk4c"]
 script = ExtResource("2_yppt4")
 stat = &"dodge_chance"
-per_level = 0.00015
+per_level = 0.00018
 
 [sub_resource type="Resource" id="Resource_wrn8i"]
 script = ExtResource("3_8vn8t")

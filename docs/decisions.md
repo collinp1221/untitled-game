@@ -475,3 +475,25 @@ Still open: the authored unlocks on each rank (SL5).
   Measured: the Rootwarden at the target build is 74% (was 54%), Cinderhide 27% (24%), and
   the Alpha pack 46% (55%). All TODO(tuning), to check in the playtest.
 - Minigames got an `--autofinish=<seconds>` debug flag for recordings.
+
+### D-080: A spread-out rank ladder (2026-12-10)
+User playtest: one Swinging Sandbags session of two runs reached Journeyman, three rank-ups.
+That's too many. The ladder is now 50, 100, 250, 500, 1,000, 2,500, 5,000, 10,000, 25,000, …
+with the same names in order (Novice at 50 … Expert at 1,000). The rank bonus stays +10%
+per rank (the user chose it over +15%).
+- **Unlocks moved onto the new rungs:**
+  - Cleave and Riposte 200 → 250.
+  - Composure's +1 Max Focus 300 → 250.
+  - Perception 50 / 100 / 250, with its XP doubled.
+  - Light Step, Steady Guard and Recovery stay at 50.
+- **Per-level values retuned:**
+  - Swordplay 0.075.
+  - Footwork 0.045 SPD and 0.018% dodge.
+  - Parry 0.022%.
+  - Endurance 0.24.
+  - Composure 0.00087.
+  - Fire Resistance 0.0621%.
+
+  Measured: the Rootwarden at the target build is 63% (was 54%), Cinderhide 19% (24%), and
+  the Alpha pack 40% (55%).
+Supersedes D-078's rungs and Perception milestones, and D-079's per-level numbers.

@@ -25,29 +25,27 @@ feel. They also make "train a bit more" concrete: you aren't just 12 levels shor
 ## Proposal
 
 ### 1. One shared ladder of ranks
-Every skill uses the same **rungs**, and each rung is a named **rank** the skill reaches:
+Every skill uses the same **rungs**, and each rung is a named **rank** the skill reaches.
 
-| Level | Rank (placeholder names) | Region 1 reach |
-|---|---|---|
-| 10 | Novice | Every trained skill, minutes in |
-| 25 | Apprentice | Early |
-| 50 | Journeyman | Mid region |
-| 100 | Adept | Main skills, mid region |
-| 200 | Expert | Swordplay before the guardian |
-| 300 | Veteran | Needs a multiplier or two (region 2) |
-| 500 | Master | Region 2–3 |
-| 1,000 | Grandmaster | Far later |
-| 2,000, 5,000, 10,000, … | Legend, Mythic, Transcendent, … | The Disgaea-style tail: ever sillier titles |
+**Revised (D-080):** the first draft's ladder (10, 25, 50, 100, 200, 300, 500, 1,000, …) gave
+three rank-ups in one session of two Swinging Sandbags runs. The low rungs were too cheap.
+The ladder is now spread out:
 
-Why a shared ladder: the player learns it once, it reads the same across all skills and the
-status screen, and it fits the XP curve (5 × 1.01^L). Up to 300, each rung costs about
-2–4× the total XP of the one before. Past that the gaps grow fast: 500 costs about 8× as
-much as 300, and 1,000 about 150× as much as 500. That's where guardian and shrine
-multipliers come in, pushing new rungs into reach.
+| Level | Rank | Total XP (no multipliers) | Region 1 reach |
+|---|---|---|---|
+| 50 | Novice | 322 | About one good run |
+| 100 | Apprentice | 852 | About three runs |
+| 250 | Journeyman | 5,516 | Swordplay at the guardian's target build |
+| 500 | Adept | 71,886 | Needs multipliers (region 2–3) |
+| 1,000 | Expert | ~10.5 million | Far later |
+| 2,500, 5,000, 10,000, 25,000, … | Veteran, Master, Grandmaster, Legend, Mythic, … | | The Disgaea-style tail |
 
-**Region 1 estimate:** by the guardian, Swordplay reaches Expert (200) and Footwork/Parry
-reach Adept (100). That's about 4–5 rank-ups for each main skill over ~100 minutes, roughly
-one every 15–20 minutes of play per skill.
+The player learns it once, and it reads the same across all skills and the status screen.
+Past 250 the XP gaps grow very fast, which is where guardian and shrine multipliers come in.
+
+**Region 1:** Swordplay reaches Journeyman (250) by the guardian; Footwork and Parry reach
+Apprentice (100). That's 2–3 rank-ups per main skill over the region, the first one after
+about one good run.
 
 ### 2. Every rank gives something
 - **A rank bonus (all skills):** each rank adds **+10% to the skill's per-level effects**
@@ -58,6 +56,8 @@ one every 15–20 minutes of play per skill.
   (lower per-level values, or the boss numbers retuned).
 - **Authored unlocks sit on rungs.** Existing unlocks move to the nearest rung, and new ones
   fill the gaps. Proposed:
+
+*The table below is the first draft's (before D-079 and D-080); see "As built" for what's in the game.*
 
 | Skill | 25 | 50 | 100 | 200 | 300 |
 |---|---|---|---|---|---|
@@ -75,7 +75,7 @@ one every 15–20 minutes of play per skill.
 On the result screen (training, combat), and in the exploration log for Perception:
 - **Normal levels** stay as they are (flash, sparks, rising note).
 - **A rank-up** stops the bar for a beat:
-  - a full-width banner ("SWORDPLAY — ADEPT!") with a bigger fanfare and a screen flash;
+  - a full-width banner ("SWORDPLAY — JOURNEYMAN!") with a bigger fanfare and a screen flash;
   - the bar takes the rank's color from then on;
   - one gold line lists what the rank gives: the rank bonus, plus the authored unlock if any.
 - **Every milestone is shown,** stat ones included, closing today's gap.
@@ -104,7 +104,7 @@ On the result screen (training, combat), and in the exploration log for Percepti
 ## Decisions (D-078)
 
 - **SL1:** one ladder shared by all skills. It gives the player a level to aim for while training.
-- **SL2:** the rungs as proposed (10, 25, 50, 100, 200, 300, 500, 1,000, 2,000, 5,000, …).
+- **SL2:** the rungs as proposed (10, 25, 50, 100, 200, 300, 500, 1,000, …). **Replaced by D-080:** 50, 100, 250, 500, 1,000, 2,500, …
 - **SL3:** yes to a universal rank bonus. A rank should be a noticeable boost but not night
   and day: +10% per rank, compounding, TODO(tuning) after the balance pass.
 - **SL4:** the placeholder names are a good start (Novice … Grandmaster, Legend, Mythic, …).
@@ -122,26 +122,33 @@ On the result screen (training, combat), and in the exploration log for Percepti
 - **Rank bonus:** a `PERCENT_MULT` modifier on `skill_power:<id>` (source `rank:<id>`),
   set in `Skill.apply_to()` before the effects. `StatGrant` multiplies only its per-level
   part by it, so flat milestones (+1 Max Focus) don't scale.
-- **Rebalance (D-079):** the rank bonus made region 1 far easier (every boss about 100% at
-  its tuned build). The per-level values were lowered so a typical region 1 build lands
-  near the old numbers, and ranks show as +10% steps along the way:
-  - Swordplay ATK 0.1 → 0.065.
-  - Footwork SPD 0.05 → 0.037, dodge 0.02% → 0.015%.
-  - Parry 0.025% → 0.019%.
-  - Endurance HP 0.25 → 0.2.
-  - Composure 0.001 → 0.0007.
-  - Fire Resistance 0.1% → 0.0467%, so it's still 100% at level 1000 (D-038).
+- **Rebalance (D-079, redone for the D-080 ladder):** the rank bonus made region 1 far
+  easier (every boss about 100% at its tuned build). The per-level values are lowered so a
+  typical region 1 build lands near the old numbers, and ranks show as +10% steps along
+  the way:
+  - Swordplay ATK 0.1 → 0.075.
+  - Footwork SPD 0.05 → 0.045, dodge 0.02% → 0.018%.
+  - Parry 0.025% → 0.022%.
+  - Endurance HP 0.25 → 0.24.
+  - Composure 0.001 → 0.00087.
+  - Fire Resistance 0.1% → 0.0621%, so it's still 100% at level 1000 (D-038).
+- **Unlocks moved onto the D-080 rungs:**
+  - Cleave and Riposte 200 → 250.
+  - Composure's third Max Focus 300 → 250.
+  - Perception 25 / 50 / 100 → 50 / 100 / 250, with its XP doubled so a thorough player
+    still reaches 50 in region 1.
+  - Light Step, Steady Guard and Recovery stay at 50.
 
   Measured results are in `../regions/region-1.md`.
 - **Result screen:** every effect with `milestone_text` shows a gold line when crossed. A
   rank-up holds the bar for 0.9 s, flashes, plays a second fanfare and shows a banner
   ("SWORDPLAY — ADEPT!") across the row for 1.6 s, and the bar takes the rank's color.
   The gold line shows only the latest rank (earlier ones had their banner).
-- **Exploration log** (Perception): "Perception reaches Apprentice rank (Lv 25)! Its effects
+- **Exploration log** (Perception): "Perception reaches Novice rank (Lv 50)! Its effects
   grow stronger." Each milestone also gets its own line.
-- **Status screen:** "Lv 132  Adept  (Next: Expert at 200)". Stat breakdowns name the rank:
-  "Swordplay Lv 120 (Adept)".
-- Ranks past the list (100,000+) reuse the last name. The tail names past Mythic are placeholders.
+- **Status screen:** "Lv 132  Apprentice  (Next: Journeyman at 250)". Stat breakdowns name the rank:
+  "Swordplay Lv 120 (Apprentice)".
+- Ranks past the list (1,000,000+) reuse the last name. The tail names past Mythic are placeholders.
 
 ## Open questions
 

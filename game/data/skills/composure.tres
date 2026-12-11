@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="Resource_6qdo8"]
 script = ExtResource("2_g5bfy")
 stat = &"focus_regen"
-per_level = 0.0007
+per_level = 0.00087
 
 [sub_resource type="Resource" id="Resource_fmecv"]
 script = ExtResource("2_g5bfy")
@@ -31,7 +31,7 @@ script = ExtResource("2_g5bfy")
 stat = &"focus_max"
 per_level = 0.0
 flat = 1.0
-min_level = 300
+min_level = 250
 milestone_text = "+1 Max Focus"
 
 [sub_resource type="Resource" id="Resource_1lhwy"]

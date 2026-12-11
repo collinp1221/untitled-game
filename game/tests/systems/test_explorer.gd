@@ -299,14 +299,14 @@ func test_perception_milestones_widen_notice_range() -> void:
 	var ex := _explorer()
 	assert_eq(ex.notice_radius(), 1)
 	var p := ex.hero.get_skill(&"perception")
-	p.restore(25, 0.0, true)
+	p.restore(50, 0.0, true)
 	p.apply_to(ex.hero)
 	assert_eq(ex.notice_radius(), 2)
 	assert_almost_eq(ex.sight_radius(), 4.5)
-	p.restore(100, 0.0, true)
+	p.restore(250, 0.0, true)
 	p.apply_to(ex.hero)
 	assert_eq(ex.notice_radius(), 3)
-	assert_almost_eq(ex.sight_radius(), 5.5, 0.0001, "sight +1 at 50 (D-078)")
+	assert_almost_eq(ex.sight_radius(), 5.5, 0.0001, "sight +1 at 100 (D-080)")
 
 
 func test_npc_talks() -> void:

@@ -44,7 +44,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 ## Revisit after playtesting
 
-- **Ranks (D-078, D-079):** does +10% per rank feel noticeable? The Rootwarden got a little easier at the target build (74% vs 54%). Are the banner and hold times right?
+- **Ranks (D-078 to D-080):** does +10% per rank feel noticeable, and is the 50/100/250 spacing right? The Rootwarden is a little easier at the target build (63% vs 54%), the Alpha pack a little harder (40% vs 55%). Are the banner and hold times right?
 
 - **Perception (D-077):** is the **?** mark for secrets you can't make out yet too much of a hint? Is a Composure ×2 shrine the right reward for the hills Perception spot?
 

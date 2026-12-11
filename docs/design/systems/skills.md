@@ -88,18 +88,18 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 
 | Skill | File | Effects (placeholder numbers) | Training minigame idea |
 |---|---|---|---|
-| Swordplay | `data/skills/swordplay.tres` | +0.065 ATK/level. Cleave ability at 200 | Strike Calls |
-| Parry | `data/skills/parry.tres` | +0.019% parry_chance/level (max 60%). Parry trait at 1, Steady Guard at 50, Riposte at 200 | not built (D-076) |
-| Footwork | `data/skills/footwork.tres` | +0.037 SPD and +0.015% dodge_chance/level (max 60%). Dodge trait at 1, Light Step at 50 | Swinging Sandbags |
+| Swordplay | `data/skills/swordplay.tres` | +0.075 ATK/level. Cleave ability at 250 | Strike Calls |
+| Parry | `data/skills/parry.tres` | +0.022% parry_chance/level (max 60%). Parry trait at 1, Steady Guard at 50, Riposte at 250 | not built (D-076) |
+| Footwork | `data/skills/footwork.tres` | +0.045 SPD and +0.018% dodge_chance/level (max 60%). Dodge trait at 1, Light Step at 50 | Swinging Sandbags |
 
-**Ranks (D-078, D-079):** every skill climbs one shared ladder of named ranks (10, 25, 50,
-100, 200, …), and each rank multiplies its per-level effects by 1.1, compounding. See
+**Ranks (D-078, D-079):** every skill climbs one shared ladder of named ranks (50, 100,
+250, 500, 1,000, …, D-080), and each rank multiplies its per-level effects by 1.1, compounding. See
 `significant-levels.md`. The per-level numbers here are before that bonus.
 
-Combat-only: Endurance +0.2 HP/level and Recovery at 50, Fire Resistance +0.0467% fire_resist/level (100% at
+Combat-only: Endurance +0.24 HP/level and Recovery at 50, Fire Resistance +0.0621% fire_resist/level (100% at
 level 1000 with its ranks; past that it absorbs, D-038). **Composure (D-060):** learned by spending Focus
-(6 XP per point); +0.0007 Focus per turn/level, +1 Starting Focus at 50, +1 Max Focus at 100
-and 300. **Perception (D-077, field skill):** learned by exploring; notice range +1 at 25 and 100, sight +1 at 50 (D-078, see `perception.md`). All numbers are placeholders (D-047: ~20x the
+(6 XP per point); +0.00087 Focus per turn/level, +1 Starting Focus at 50, +1 Max Focus at 100
+and 250. **Perception (D-077, field skill):** learned by exploring; notice range +1 at 50 and 250, sight +1 at 100 (D-080, see `perception.md`). All numbers are placeholders (D-047: ~20x the
 levels of the first version, each worth 1/20).
 
 ## Interactions

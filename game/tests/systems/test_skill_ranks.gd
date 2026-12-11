@@ -16,12 +16,12 @@ func _sword_per_level(hero: Hero) -> float:
 
 func test_the_ladder() -> void:
 	var r := SkillRanks.get_default()
-	assert_eq(r.rank_at(9), 0)
-	assert_eq(r.rank_at(10), 1)
+	assert_eq(r.rank_at(49), 0)
+	assert_eq(r.rank_at(50), 1)
 	assert_eq(r.rank_name(1), "Novice")
-	assert_eq(r.rank_at(150), 4)
-	assert_eq(r.rank_name(4), "Adept")
-	assert_eq(r.next_level(150), 200)
+	assert_eq(r.rank_at(300), 3)
+	assert_eq(r.rank_name(3), "Journeyman")
+	assert_eq(r.next_level(300), 500)
 	assert_eq(r.names.size(), r.levels.size())
 	assert_eq(r.colors.size(), r.levels.size())
 
@@ -30,10 +30,10 @@ func test_rank_bonus_scales_per_level_effects() -> void:
 	var hero := _hero()
 	var atk_base := hero.stats.get_value(&"atk")
 	var sword := hero.get_skill(&"swordplay")
-	sword.restore(200, 0.0, true)  # Expert: five ranks
+	sword.restore(250, 0.0, true)  # Journeyman: three ranks
 	sword.apply_to(hero)
 	var per_level := _sword_per_level(hero)
-	assert_almost_eq(hero.stats.get_value(&"atk") - atk_base, 200 * per_level * pow(1.1, 5), 0.001)
+	assert_almost_eq(hero.stats.get_value(&"atk") - atk_base, 250 * per_level * pow(1.1, 3), 0.001)
 
 
 func test_rank_bonus_skips_flat_milestones() -> void:
@@ -54,7 +54,7 @@ func test_rank_up_is_a_milestone_on_the_result_screen() -> void:
 	var ranks: Array = gain.milestones.filter(func(m: Dictionary) -> bool: return int(m["rank"]) > 0)
 	assert_eq(ranks.size(), 1)
 	assert_eq(int(ranks[0]["level"]), 100)
-	assert_true(String(ranks[0]["text"]).begins_with("Adept"))
+	assert_true(String(ranks[0]["text"]).begins_with("Apprentice"))
 
 
 func test_stat_milestones_show_their_text() -> void:
@@ -72,8 +72,8 @@ func test_effect_line_includes_the_rank_bonus() -> void:
 	var sword := hero.get_skill(&"swordplay")
 	sword.add_xp(10_000.0)
 	var gain := XpGain.for_skill(sword, 0, 0.0)
-	var atk: Array = gain.stat_gains(200).filter(func(g: Dictionary) -> bool: return g["stat"] == &"atk")
-	assert_almost_eq(float(atk[0]["delta"]), 200 * _sword_per_level(hero) * pow(1.1, 5), 0.001)
+	var atk: Array = gain.stat_gains(250).filter(func(g: Dictionary) -> bool: return g["stat"] == &"atk")
+	assert_almost_eq(float(atk[0]["delta"]), 250 * _sword_per_level(hero) * pow(1.1, 3), 0.001)
 
 
 func test_status_breakdown_names_the_rank() -> void:
@@ -81,4 +81,4 @@ func test_status_breakdown_names_the_rank() -> void:
 	var sword := hero.get_skill(&"swordplay")
 	sword.restore(120, 0.0, true)
 	sword.apply_to(hero)
-	assert_eq(hero.describe_source(&"skill:swordplay"), "Swordplay Lv 120 (Adept)")
+	assert_eq(hero.describe_source(&"skill:swordplay"), "Swordplay Lv 120 (Apprentice)")
