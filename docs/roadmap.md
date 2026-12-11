@@ -42,6 +42,8 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] Significant skill levels: ranks, rank bonus, three rank unlocks (D-078, D-079): 2026-12-10
 - [x] Perception field skill; noticing replaces searching (D-077): 2026-12-10
 - [x] Sample maps removed: 2026-12-10
+- [ ] Combat rework: make fights more engaging (added 2026-12-10, discussion first)
+- [ ] More skills from combat and exploration (added 2026-12-10, discussion first)
 - [ ] Playtest and tuning
 
 ### Later (unordered)

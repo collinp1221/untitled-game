@@ -47,4 +47,6 @@ ends at the guardian's pass, and the land beyond stays sealed until region 2 is 
 4. ~~**Parry minigame**~~: moved to a later wave (D-076). Parry trains by fighting and its shrine.
 5. **Significant skill levels:** built (D-078, D-079): [systems/significant-levels.md](systems/significant-levels.md).
 6. **Perception (field skill):** built (D-077), noticing replaces searching: [systems/perception.md](systems/perception.md).
+6b. **Added 2026-12-10 (user):** a second look at combat (it isn't engaging enough yet), and
+    more skills gained through combat or exploration. Discussion first.
 7. A playtest by the user, tuning, then the sample maps are removed.
