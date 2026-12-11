@@ -13,7 +13,13 @@ skill XP (D-010). Each minigame trains one skill (maybe more later).
 
 These apply to every training minigame unless its doc says otherwise:
 
-- **Endless.** No timer: you play until you fail a set number of times (e.g. 3 lives).
+- **Endless.** No timer: a run lasts until you fail a set number of times (e.g. 3 lives).
+- **Continuous sessions (D-072, like Swords & Souls):** running out of lives doesn't end
+  training. The run starts over at tier 1 (streak, multiplier and lives reset) after a short
+  "Out of lives" banner, and its XP is banked. The player trains as long as they like and
+  presses Esc to finish; the skill then gets the whole session's XP at once and the result
+  screen animates it (runs, best tier, total score). Logic: `TrainingSession`
+  (`systems/minigames/training_session.gd`).
 - **Ramps up.** It starts easy and calm, then gets faster and more intense the
   longer you last.
 - **Rewards lasting longer.** Points per success grow as the run goes on
@@ -26,7 +32,7 @@ These apply to every training minigame unless its doc says otherwise:
 
 So every minigame plays and pays out consistently, and new ones are cheap to add:
 - A common logic core: lives, score, multiplier, difficulty level, and an `ended(score)` signal.
-- **Lives come back slowly:** 1 life (up to the max) on every 3rd tier reached
+- **Lives come back slowly:** 1 life (up to the max) on every 5th tier reached (D-068, D-069; was every 3rd)
   (`MinigameRules.tiers_per_life`, placeholder, D-044).
   Each minigame supplies only its own gameplay and difficulty curve.
 - **Multiplier** grows with a streak of clean hits, and a miss resets it

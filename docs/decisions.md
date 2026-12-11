@@ -403,3 +403,10 @@ User: same change as D-068 for Strike Calls (`tiers_per_life` 3 → 5). TODO(tun
 ### D-071: Focus per turn back to 0.5 (2026-12-10)
 User reverted D-070: at 0.25, Composure (learned by spending Focus) would level about half
 as fast. Base Focus per turn is 0.5 again.
+
+### D-072: Continuous training sessions (2026-12-10)
+User (after Swords & Souls): losing a minigame shouldn't exit training. Out of lives, the
+run restarts at the base difficulty and multiplier, and play continues until the player is
+done; the stat growth shows at the very end. Built for both minigames: `TrainingSession`
+banks each run's XP; Esc finishes; the skill is trained once and the result screen shows
+the whole session (runs, best tier, total score, XP).

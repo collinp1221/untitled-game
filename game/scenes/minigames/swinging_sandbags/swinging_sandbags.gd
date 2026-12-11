@@ -14,7 +14,10 @@ const HERO_Y := 600.0
 ## ring closes on it, landing exactly at the pass (the same cue as Strike Calls).
 const DANGER_TIME := 0.6
 
-enum State { READY, PLAYING, OVER }
+enum State { READY, PLAYING, RESETTING, OVER }
+
+## Pause after losing every life before the run starts over at tier 1 (D-072).
+const RESET_DELAY := 1.6
 
 var _state := State.READY
 var _game: SandbagsGame
@@ -26,6 +29,11 @@ var _start_usec := 0
 ## Floating feedback: {text, pos, color, born}.
 var _popups: Array[Dictionary] = []
 var _result: TrainingResult
+## The whole training session: runs restart on a loss, XP is banked (D-072).
+var _session: TrainingSession
+## Set when the player ends training (Esc), so the run's end finishes the session.
+var _quitting := false
+var _reset_at := 0.0
 var _coach_text := ""
 
 @onready var _whoosh := _make_player(SfxSynth.drum(false))
@@ -59,7 +67,15 @@ func _now() -> float:
 	return (Time.get_ticks_usec() - _start_usec) / 1_000_000.0
 
 
+## A new training session, starting with its first run.
 func _start() -> void:
+	_session = TrainingSession.new()
+	_quitting = false
+	_new_run()
+
+
+## A fresh run (tier 1, full lives) inside the current session.
+func _new_run() -> void:
 	_result.hide()
 	_game = SandbagsGame.new(load(TUNING) as SandbagsTuning)
 	_game.pass_resolved.connect(_on_pass_resolved)
@@ -75,6 +91,8 @@ func _start() -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
+	if _state == State.RESETTING and _elapsed >= _reset_at:
+		_new_run()
 	if _state == State.PLAYING:
 		var now := _now()
 		if _autoplay:
@@ -95,9 +113,13 @@ func _unhandled_input(event: InputEvent) -> void:
 				_start()
 			elif key.keycode == KEY_ESCAPE:
 				get_tree().change_scene_to_file(Game.return_scene)
+		State.RESETTING:
+			if key.keycode == KEY_ESCAPE:
+				_finish_session()
 		State.PLAYING:
 			match key.keycode:
 				KEY_ESCAPE:
+					_quitting = true
 					_game.run.end()
 				KEY_LEFT, KEY_A:
 					_game.step(-1, _now())
@@ -140,18 +162,26 @@ func _on_tier_changed(tier: int) -> void:
 		_coach_text = "Faster!"
 
 
-func _on_run_ended(final_score: float) -> void:
+func _on_run_ended(_final_score: float) -> void:
+	_session.add_run(_game.run)
+	if _quitting:
+		_finish_session()
+	else:
+		# Out of lives: training goes on from tier 1 (D-072).
+		_state = State.RESETTING
+		_reset_at = _elapsed + RESET_DELAY
+
+
+## Ends training: the banked XP goes to the skill, and the result screen shows it.
+func _finish_session() -> void:
 	_state = State.OVER
-	var skill := Game.hero.get_skill(SKILL)
-	var level_before := skill.level
-	var xp_before := skill.xp
 	var mult := Game.hero.xp_multiplier(SKILL)
-	var xp := _game.run.get_xp()
-	Game.hero.train(SKILL, xp)
-	var lines := "Score: %d    Reached tier %d\nFootwork XP +%d%s" % [
-		int(final_score), _game.run.tier, int(xp * mult),
+	var xp := _session.total_xp
+	var gain := _session.finish(Game.hero, SKILL)
+	var lines := "Runs: %d    Best tier: %d    Total score: %d\nFootwork XP +%d%s" % [
+		_session.runs, _session.best_tier, int(_session.total_score), int(xp * mult),
 		"  (x%s)" % String.num(mult, 2) if not is_equal_approx(mult, 1.0) else ""]
-	_result.show_result("Training Over!", lines, XpGain.for_skill(skill, level_before, xp_before))
+	_result.show_result("Training Over!", lines, gain)
 
 
 func _popup(text: String, pos: Vector2, color: Color) -> void:
@@ -179,9 +209,12 @@ func _draw() -> void:
 	_draw_yard()
 	match _state:
 		State.READY:
-			_draw_center_text(font, "Swinging Sandbags  -  Footwork Training\n\nThe coach swings bags at you on the beat. Step out of the way.\nWhen the ring closes, the bag hits.\nLeave at the last moment for a close call.\n\nA / D or Left / Right\n\nSpace: Start    Esc: Back", 22)
+			_draw_center_text(font, "Swinging Sandbags  -  Footwork Training\n\nThe coach swings bags at you on the beat. Step out of the way.\nWhen the ring closes, the bag hits.\nLeave at the last moment for a close call.\nOut of lives? You start over at tier 1. Train as long as you like.\n\nA / D or Left / Right\n\nSpace: Start    Esc: Back (Esc while training: Finish)", 22)
 		State.PLAYING:
 			_draw_hud(font)
+		State.RESETTING:
+			_draw_hud(font)
+			_draw_reset_banner(font)
 		State.OVER:
 			_draw_hud(font)
 	_draw_popups(font)
@@ -212,7 +245,7 @@ func _draw_yard() -> void:
 	for bag: Sandbag in sorted:
 		_draw_bag(bag, now)
 	var blink := _game.is_invulnerable(now) and int(now * 12.0) % 2 == 0
-	if _state == State.PLAYING or _state == State.OVER:
+	if _state != State.READY:
 		_draw_hero(_lane_x(_game.hero_lane), blink)
 
 
@@ -274,6 +307,7 @@ func _draw_hud(font: Font) -> void:
 		var c := Color.TOMATO if i < run.lives else Color(0.3, 0.3, 0.3)
 		draw_circle(Vector2(1220 - i * 40, 45), 14, c)
 	draw_string(font, Vector2(900, 100), "Coach: %s" % _coach_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color.WHEAT)
+	_draw_session_line(font)
 	if _autoplay:
 		draw_string(font, Vector2(30, 700), "AUTOPLAY", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.ORANGE)
 
@@ -295,3 +329,18 @@ func _draw_popups(font: Font) -> void:
 func _draw_center_text(font: Font, text: String, font_size: int) -> void:
 	draw_rect(Rect2(240, 170, 800, 380), Color(0, 0, 0, 0.75))
 	draw_multiline_string(font, Vector2(260, 230), text, HORIZONTAL_ALIGNMENT_CENTER, 760, font_size)
+
+
+## Session progress under the run HUD: which run this is and the XP banked so far (D-072).
+func _draw_session_line(font: Font) -> void:
+	if _session == null:
+		return
+	var xp := _session.xp_so_far(_game.run) * Game.hero.xp_multiplier(SKILL)
+	draw_string(font, Vector2(30, 158), "Run %d   Training XP +%d   Esc: Finish" % [_session.runs + (0 if _game.run.is_over else 1), int(xp)],
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 1, 1, 0.75))
+
+
+func _draw_reset_banner(font: Font) -> void:
+	draw_rect(Rect2(340, 300, 600, 110), Color(0, 0, 0, 0.75))
+	draw_string(font, Vector2(340, 348), "OUT OF LIVES", HORIZONTAL_ALIGNMENT_CENTER, 600, 34, Color.TOMATO)
+	draw_string(font, Vector2(340, 388), "Back to tier 1. Your XP is kept.", HORIZONTAL_ALIGNMENT_CENTER, 600, 20, Color(1, 1, 1, 0.85))
