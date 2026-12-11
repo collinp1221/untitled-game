@@ -28,7 +28,7 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   other resources beside Focus, such as **mana** for magic (D-060). Open: which skills
   and minigames train magic, how the hero casts (abilities? a weapon type?), and the final
   stat names (MATK/MDEF are placeholders).
-- **Focus tuning (D-060):** 0.5 per turn, Composure's XP rate and milestones are
+- **Focus tuning (D-060):** 0.25 per turn (D-070), Composure's XP rate and milestones are
   placeholders. Revisit after playtesting. More skills could feed Focus later.
 - **Item tuning:** prices, drop rates, upgrade cost curve and gear numbers are placeholders.
 - **Combat tuning:** every number in `data/enemies/`, the damage formula, Focus gain and learning chances are placeholders. Revisit after playtesting.

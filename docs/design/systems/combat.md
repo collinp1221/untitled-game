@@ -85,7 +85,7 @@ first. **Rough version:** a fixed default set. The tactics editor comes later.
 
 ### Focus
 **Revised (D-060):** Focus comes from three hero stats: `focus_regen` (added each hero
-turn, base 0.5), `focus_start` (at the start of a fight, base 0) and `focus_max` (whole
+turn, base 0.25 since D-070), `focus_start` (at the start of a fight, base 0) and `focus_max` (whole
 points, base 3). Taking hits no longer gives Focus. Focus is fractional and pips fill
 partway; actions cost whole points. Spending Focus trains **Composure** (below).
 (Before D-060: +1 per hero turn and +1 per hit taken, max 3, which made Focus attacks spammable.)
