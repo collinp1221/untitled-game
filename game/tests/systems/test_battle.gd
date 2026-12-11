@@ -252,11 +252,37 @@ func test_spending_focus_trains_composure() -> void:
 	var hero := _hero()
 	var b := Battle.new(hero, [_dummy({&"hp": 100000})] as Array[EnemyDef], 1)
 	b.focus = 3.0
-	assert_false(hero.get_skill(&"composure").discovered)
-	var events := b.use_focus(&"attack")
+	b.use_focus(&"attack")
+	assert_false(hero.get_skill(&"composure").discovered, "held until the fight is won (D-065)")
+	b.enemies[0].hp = 1.0
+	var events := b.run_to_end()
+	assert_true(b.won())
 	assert_true(hero.get_skill(&"composure").discovered)
 	assert_true(events.any(func(e: Dictionary) -> bool: return e["type"] == "learn"))
 	assert_true(hero.get_skill(&"composure").level > 0)
+
+
+func test_lost_fights_teach_nothing() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy({&"hp": 100000, &"atk": 60, &"spd": 30})] as Array[EnemyDef], 1)
+	b.run_to_end()
+	assert_false(b.won())
+	assert_false(hero.get_skill(&"endurance").discovered, "took plenty of hits, learned nothing")
+	assert_eq(hero.get_skill(&"endurance").level, 0)
+
+
+func test_fleeing_teaches_nothing() -> void:
+	var hero := _hero()
+	var b := Battle.new(hero, [_dummy({&"hp": 100000, &"spd": 1})] as Array[EnemyDef], 3)
+	b.hero_unit.hp = 50.0
+	b._learn("took_damage", &"", 5.0)
+	b.request_flee()
+	while not b.is_over():
+		b.step()
+		if not b.flee_pending and not b.is_over():
+			b.request_flee()
+	assert_true(b.fled())
+	assert_false(hero.get_skill(&"endurance").discovered)
 
 
 func test_composure_milestones() -> void:

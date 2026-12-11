@@ -374,3 +374,9 @@ User confirmed D-062's call: guardian fights stay unfleeable.
 User: the elite wolf pair was too easy, nearly beatable without training. It's now an
 Alpha Wolf (new enemy, placeholder name: HP 120, ATK 15, SPD 15, 5% crit, a heavy maul)
 leading two wolves: a mid-region target (55% at the ~30-minute build, 0% before).
+
+### D-065: No skill XP from lost fights (2026-12-10)
+User: the player shouldn't get skill XP for fights they lose. Learn-by-doing XP is now
+held during a fight and given only on a victory (supersedes "what was learned stays"
+from D-031/D-051). Fleeing gives none either (Claude's call: otherwise fleeing just before
+a loss would keep the XP). Training minigames are unaffected.

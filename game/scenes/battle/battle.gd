@@ -338,9 +338,9 @@ func _draw_result(font: Font) -> void:
 	var title := "VICTORY" if won else ("ESCAPED" if _battle.fled() else "DEFEAT")
 	var title_color := Color(0.5, 1, 0.5) if won else (Color(0.7, 0.9, 1.0) if _battle.fled() else Color(1, 0.4, 0.4))
 	draw_string(font, r.position + Vector2(0, 62), title, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 48, title_color)
-	var line := "The hero falls, but what was learned stays."
+	var line := "The hero falls. Nothing is learned from a lost fight."
 	if _battle.fled():
-		line = "You got away. No rewards, but what was learned stays."
+		line = "You got away. No rewards, and nothing learned."
 	if won:
 		line = "+%d XP    +%d gold" % [int(_battle.rewards.get("xp", 0.0)), int(_battle.rewards.get("gold", 0))]
 		var items: Dictionary = _battle.rewards.get("items", {})

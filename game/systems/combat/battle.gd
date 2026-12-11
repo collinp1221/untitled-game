@@ -40,6 +40,8 @@ var _over := false
 var _won := false
 var _fled := false
 var _abilities: Dictionary[StringName, AbilityDef] = {}
+## Learn-by-doing XP earned so far this fight. Given only on a victory (D-065).
+var _pending_xp: Dictionary[StringName, float] = {}
 
 
 ## seed 0 = random.
@@ -418,14 +420,27 @@ func _give_rewards() -> Array[Dictionary]:
 		events.append(_event("level_up", "Hero reached level %d!" % hero.level, HERO))
 	var fight_size := clampf(enemy_hp / maxf(hero.max_hp(), 1.0), 0.5, 3.0)  # TODO(tuning)
 	events.append_array(_learn("won_fight", &"", fight_size))
+	events.append_array(_apply_learning())
 	return events
 
 
 # --- helpers ------------------------------------------------------------------
 
+## Rolls learn-by-doing XP and holds it until the fight is won (D-065). No events yet.
 func _learn(event: String, element: StringName, significance: float) -> Array[Dictionary]:
+	var rolled := CombatLearning.roll(hero, event, element, significance, _rng)
+	for id: StringName in rolled:
+		_pending_xp[id] = _pending_xp.get(id, 0.0) + rolled[id]
+	return []
+
+
+## On a victory: gives the held skill XP and reports discoveries and level-ups.
+func _apply_learning() -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	for r: Dictionary in CombatLearning.on_event(hero, event, element, significance, _rng):
+	var results := CombatLearning.apply(hero, _pending_xp)
+	_pending_xp = {}
+	hero_unit.hp = hero.hp  # Endurance levels raise current HP too
+	for r: Dictionary in results:
 		if not String(r["text"]).is_empty():
 			var e := _event("learn", r["text"], HERO)
 			e["skill"] = r["skill"]

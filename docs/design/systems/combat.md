@@ -96,7 +96,7 @@ outside the timeline. Rough version: a number key per ability.
 Press F to flee: the hero's **next turn** is a flee attempt instead of an action (press F
 again to cancel). Chance = 50% × hero SPD / SPD of the fastest enemy still standing,
 clamped to 10–95% (same SPD 50%, twice as fast 95%). A failed attempt spends the turn.
-A successful one ends the fight: no rewards, but learn-by-doing XP gained so far stays;
+A successful one ends the fight: no rewards and no skill XP (D-065);
 on the map nothing is recorded, the enemy stays, the hero keeps HP and position, and
 random encounters get their grace steps again. **Guardian fights can't be fled** (D-063). Numbers TODO(tuning).
 
@@ -107,6 +107,9 @@ path, separate from capped skills.
 
 ### Combat-only skills and learning by doing (D-030, D-031)
 Same skill system (uncapped levels, effects, D-047), but XP comes from **combat events**.
+**Only won fights teach (D-065):** XP rolled during a fight is held and given at the
+victory, with the discovery and level-up messages. A lost or fled fight gives no skill
+XP, so mid-fight level-ups don't happen.
 Each combat-only skill lists **XP triggers**:
 ```
 trigger = <event> [filter] → chance, xp
