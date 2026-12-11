@@ -1,8 +1,21 @@
 # Region 1: the starter valley
 
-**Status:** Draft for the user to review (2026-12-10). Nothing here is agreed. All names
-are placeholders (marked *TBD*), and every number is a target to be checked with the
-balance script once built. Questions are marked **R1–R8**.
+**Status:** Agreed (2026-12-10, D-057), except the names (proposals at the end). Every
+number is a target to be checked with the balance script once built. The user will give
+a second opinion on the layout after playing it.
+
+## Review answers (D-057)
+
+| # | Answer |
+|---|---|
+| R1 Layout | Good; revisit after a playthrough |
+| R2 Who found the hero | **The trainer: a grizzled mentor figure** |
+| R3 Enemies | A good start |
+| R4 Guardian summons adds | Yes, worth trying |
+| R5 Caves | **Two caves** |
+| R6 60–75 min to the guardian | What the user had in mind |
+| R7 Items | Today's items are placeholders; items get reworked later |
+| R8 Names | Claude proposes (below) |
 
 ## Brief (from the user, D-055, D-056)
 
@@ -40,6 +53,7 @@ can always walk home without fights.
 ## Town (name *TBD*)
 
 Small: about 20×16 tiles.
+- **The mentor (D-057):** a grizzled trainer who found the hero and runs the training.
 - **Inn:** where the hero wakes (the spawn). Rest, and the place you wake after a defeat.
 - **Trainers:** Strike Calls (Swordplay), Swinging Sandbags (Footwork), and the new
   **Parry** trainer (M2).
@@ -48,7 +62,6 @@ Small: about 20×16 tiles.
   real secret ("the old shrine in the deep wood", "something glints under the bridge").
   Nobody knows who you are; the story hooks stay light until the intro is written.
 
-- **R2. Who found the hero, and where?** (One line is enough. Or leave it for the intro wave.)
 
 ## Zones and encounters
 
@@ -139,3 +152,23 @@ finding secrets). Some hidden things then appear on their own when you walk near
 and the special spot above can't be found at all below its level.
 
 - **R8. Names:** any wishes for the town, the valley or the guardian, or should I propose some?
+
+## Name proposals (R8, waiting on the user)
+
+Pick one per line, mix them, or send your own. Each list leads with my favorite.
+
+| What | Options |
+|---|---|
+| Town | **Thornbury**, Millbrook, Ashford, Low Harrow |
+| Valley (region 1) | **Wrenvale**, Greenhollow, the Quiet Vale |
+| The mentor | **Old Brannoch** ("Bran"), Garrick, Haldor |
+| Guardian at the pass | **The Rootwarden** (a mossy giant that wakes sporelings), Mossgate Colossus, Old Thornhide |
+| The pass | **Wardens' Gap**, the Northgate, Highcut Pass |
+| Cave 1 (small) | **Dripstone Hollow**, Batroost Cave, the Mossy Grotto |
+| Cave 2 (deep) | **The Deepdelve**, Old Ember Mine, Greyfang Caverns |
+| Cave 2 elite | **Cinderhide** (an armored ember lizard), Cave Brute, the Old Miner |
+| Boar | **Tusker**, Bristleback, Wild Boar |
+| Landmark | **The Lone Spire** (a ruined tower seen from town), the Old Oak |
+
+Sporeling, Shellback, Slime, Bat, Wolf and Ember Bat keep their names unless you want
+changes.

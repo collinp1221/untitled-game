@@ -323,3 +323,9 @@ User's answers to the M2 proposal (`design/m2-plan.md`):
 ### D-056: The story starts with an amnesiac hero (2026-12-10)
 User's call: the game has somewhat of a story. It starts with the protagonist waking up in
 the starter town with no memories. The intro sequence is a later wave.
+
+### D-057: Region 1 agreed (2026-12-10)
+User's review of `design/regions/region-1.md`: the layout is good (second opinion after a
+playthrough); the enemy list is a good start; the guardian summons adds; two caves; 60–75
+minutes to the guardian is the intended pace. The hero was found by the trainer, a grizzled
+mentor figure. Today's items are placeholders, to be reworked later. Claude proposes names.

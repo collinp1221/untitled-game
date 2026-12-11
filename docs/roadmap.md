@@ -10,8 +10,8 @@ Two training minigames exist (Strike Calls, Swinging Sandbags), skills use big n
 soft cap (D-047), and result screens animate XP gains (D-048). The status screen breaks every
 stat down by source (D-049), which completes M1. The current maps (overworld, town, cave) are a
 sample to be replaced by newly designed areas (user, 2026-12-10). **Now: M2, the real first region** ([design/m2-plan.md](design/m2-plan.md), D-055).
-Region 1 is drafted on paper in [design/regions/region-1.md](design/regions/region-1.md),
-waiting on the user's review.
+Region 1 is agreed on paper ([design/regions/region-1.md](design/regions/region-1.md), D-057);
+names are proposed and waiting on the user. Next: new enemies, then the maps.
 
 ## Milestones
 
@@ -35,7 +35,7 @@ Everything rough and placeholder. Goal: the whole Train → Fight → Explore lo
 ### M2: The real opening (D-055)
 The real first region, designed and tuned, replacing the sample maps. Plan: `design/m2-plan.md`.
 - [x] Plan agreed (answers to Q1–Q8): 2026-12-10
-- [ ] Region 1 on paper (draft written 2026-12-10, waiting on review)
+- [x] Region 1 on paper: 2026-12-10 (names pending)
 - [ ] New enemies, then the maps (overworld part, town, caves), then balance passes
 - [ ] Parry minigame (three concepts first)
 - [ ] Significant skill levels (proposal first)
