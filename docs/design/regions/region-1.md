@@ -1,6 +1,6 @@
 # Region 1: the starter valley
 
-**Status:** Agreed (2026-12-10, D-057), except the names (proposals at the end). Every
+**Status:** Agreed (2026-12-10, D-057), names picked (D-058). Being built. Every
 number is a target to be checked with the balance script once built. The user will give
 a second opinion on the layout after playing it.
 
@@ -25,7 +25,7 @@ itself comes in a later wave; region 1 only needs to be a place where that story
 
 ## Shape
 
-A valley about 60×45 tiles, the first part of the continuous overworld (D-055). The town
+Greenhollow, a valley about 60×45 tiles, the first part of the continuous overworld (D-055). The town
 sits in the south by the river. The land opens north and west, and mountains close the
 valley on every side but one: a pass in the north-east, held by the guardian. Past the
 pass is region 2, sealed until it's built.
@@ -50,10 +50,10 @@ can always walk home without fights.
 
 - **R1. Does this layout work, or do you picture the valley differently?**
 
-## Town (name *TBD*)
+## Town: Ashford
 
 Small: about 20×16 tiles.
-- **The mentor (D-057):** a grizzled trainer who found the hero and runs the training.
+- **The mentor, Old Brannoch ("Bran") (D-057):** a grizzled trainer who found the hero and runs the training.
 - **Inn:** where the hero wakes (the spawn). Rest, and the place you wake after a defeat.
 - **Trainers:** Strike Calls (Swordplay), Swinging Sandbags (Footwork), and the new
   **Parry** trainer (M2).
@@ -86,13 +86,13 @@ targets around the current sample enemies.
 | Slime *(exists)* | Weak, slow, weak to fire | Anything | First fights |
 | Bat *(exists)* | Fast, dodges 10% | SPD, crits later | Annoying, low HP |
 | Wolf *(exists)* | Fast, hits often | Footwork (dodge), Endurance | Comes in pairs in the woods |
-| Boar *(new)* | Slow, very heavy single hits | **Parry** (a parried big hit is a big swing) | The first enemy that makes the Parry minigame feel needed |
+| Bristleback *(new, boar)* | Slow, very heavy single hits | **Parry** (a parried big hit is a big swing) | The first enemy that makes the Parry minigame feel needed |
 | Sporeling *(new)* | Tiny, comes in swarms of 3–5 | **Cleave** (Swordplay 200) | Many weak targets; single-target fights drag |
 | Shellback *(new)* | High DEF, low SPD | High ATK; crits later | Teaches "train ATK up" |
 | Ember bat *(exists)* | Fire breath | Fire Resistance | Caves only |
-| Cave elite *(new, TBD)* | Tough, mixes hits and fire | Everything so far | End of cave 2, guards a chest |
+| Cinderhide *(new, cave 2 elite)* | Tough, mixes hits and fire | Everything so far | End of cave 2, guards a chest |
 
-**Guardian** (name *TBD*, at the pass): slow, heavy slams that reward Parry, and it calls in
+**Guardian: the Rootwarden** (at Wardens' Gap): slow, heavy slams that reward Parry, and it calls in
 two sporelings mid-fight, which rewards Cleave. Beating it: training XP ×2 (D-047) and the
 pass opens.
 
@@ -103,8 +103,8 @@ pass opens.
 
 | Cave | Where | Contents |
 |---|---|---|
-| C1: small cave | Edge of the deep wood | Bats and ember bats, a chest, and a **hidden shrine** (Footwork ×2) |
-| C2: the deep cave | Hills, toward the pass | Bigger: random encounters, the cave elite at the end guarding a chest (gear), a shrine (Parry ×2) |
+| C1: Dripstone Hollow | Edge of the deep wood | Bats and ember bats, a chest, and a **hidden shrine** (Footwork ×2) |
+| C2: Greyfang Caverns | Hills, toward the pass | Bigger: random encounters, the cave elite at the end guarding a chest (gear), a shrine (Parry ×2) |
 
 - **R5. Two caves, or one bigger dungeon?**
 
@@ -117,7 +117,7 @@ pass opens.
 | Hidden chest (duelist's ring or similar) | Meadows corner | Searching |
 | Ruin with a chest | Hills | Walking in; an elite guards it |
 | **Perception spot** | Somewhere off-path in the hills | Only with Perception ≥ N (the M2 field skill) |
-| Landmark | A lone tower or tall tree, visible from town | Pulls the player north |
+| Landmark | The Lone Spire, a ruined tower visible from town | Pulls the player north |
 
 ## Pacing targets
 
@@ -153,22 +153,22 @@ and the special spot above can't be found at all below its level.
 
 - **R8. Names:** any wishes for the town, the valley or the guardian, or should I propose some?
 
-## Name proposals (R8, waiting on the user)
+## Names (D-058)
 
-Pick one per line, mix them, or send your own. Each list leads with my favorite.
+Valley **Greenhollow**, town **Ashford**, mentor **Old Brannoch** ("Bran"), guardian **the
+Rootwarden**, the pass **Wardens' Gap**, cave 1 **Dripstone Hollow**, cave 2 **Greyfang
+Caverns**, its elite **Cinderhide**, the boar **Bristleback**, landmark **the Lone Spire**.
 
-| What | Options |
+## Measured (2026-12-10, balance script, auto battle with no gear, Focus or potions)
+
+| Build (Lv / Swordplay / Footwork / Parry) | Result |
 |---|---|
-| Town | **Thornbury**, Millbrook, Ashford, Low Harrow |
-| Valley (region 1) | **Wrenvale**, Greenhollow, the Quiet Vale |
-| The mentor | **Old Brannoch** ("Bran"), Garrick, Haldor |
-| Guardian at the pass | **The Rootwarden** (a mossy giant that wakes sporelings), Mossgate Colossus, Old Thornhide |
-| The pass | **Wardens' Gap**, the Northgate, Highcut Pass |
-| Cave 1 (small) | **Dripstone Hollow**, Batroost Cave, the Mossy Grotto |
-| Cave 2 (deep) | **The Deepdelve**, Old Ember Mine, Greyfang Caverns |
-| Cave 2 elite | **Cinderhide** (an armored ember lizard), Cave Brute, the Old Miner |
-| Boar | **Tusker**, Bristleback, Wild Boar |
-| Landmark | **The Lone Spire** (a ruined tower seen from town), the Old Oak |
+| Fresh hero | Wins meadow groups and single Sporeling swarms; Bristleback or Shellback alone ~50%; loses wolf pairs (2%) |
+| 2 / 50 / 30 / 0 | Wins the plains and deep wood; loses the hills pairs (Bristleback ×2: 1%) |
+| 4 / 120 / 80 / 40 | Wins the hills; Cinderhide 5% (losses leave it at 16%); Rootwarden 0% (59% left) |
+| 5 / 150 / 80 / 60 | Cinderhide 95%; Rootwarden 0% (45% left) |
+| 6 / 180 / 100 / 90 | Rootwarden 0%, losses leave it at 21% |
+| 6 / 200 / 120 / 100 | Rootwarden 54% (Cleave at Swordplay 200 handles its sporelings) |
+| 7 / 200 / 120 / 100 | Rootwarden 93% |
 
-Sporeling, Shellback, Slime, Bat, Wolf and Ember Bat keep their names unless you want
-changes.
+Gear, potions and Focus make real fights easier than these numbers.

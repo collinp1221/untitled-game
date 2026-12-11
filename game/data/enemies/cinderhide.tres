@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_tdg7g"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_utecd"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="3_rchf3"]
+
+[sub_resource type="Resource" id="Resource_gdmwp"]
+script = ExtResource("1_tdg7g")
+display_name = "Claw"
+type = 0
+
+[sub_resource type="Resource" id="Resource_hj16v"]
+script = ExtResource("1_tdg7g")
+display_name = "Cinder Breath"
+element = &"fire"
+
+[sub_resource type="Resource" id="Resource_81b2e"]
+script = ExtResource("2_utecd")
+item_id = &"ember_scale"
+chance = 1.0
+count = 2
+
+[sub_resource type="Resource" id="Resource_sfhge"]
+script = ExtResource("2_utecd")
+item_id = &"potion"
+chance = 1.0
+count = 2
+
+[resource]
+script = ExtResource("3_rchf3")
+id = &"cinderhide"
+display_name = "Cinderhide"
+stats = Dictionary[StringName, float]({
+&"atk": 20.0,
+&"crit_chance": 0.01,
+&"crit_damage": 1.0,
+&"def": 17.0,
+&"fire_resist": 1.0,
+&"hp": 400.0,
+&"spd": 8.0
+})
+attacks = Array[ExtResource("1_tdg7g")]([SubResource("Resource_gdmwp"), SubResource("Resource_hj16v")])
+xp = 150.0
+gold_min = 60
+gold_max = 90
+drops = Array[ExtResource("2_utecd")]([SubResource("Resource_81b2e"), SubResource("Resource_sfhge")])

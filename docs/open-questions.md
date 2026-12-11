@@ -37,7 +37,6 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Number ceiling:** how big should numbers get? (affects D-006)
 - **Setting / story / tone:** the start is set (D-056: amnesiac hero wakes in a starter
   town; intro sequence in a later wave). The rest is open.
-- **Region 1 names (M2):** proposals at the end of `design/regions/region-1.md`, waiting on the user.
 - **Items are placeholders (D-057):** today's items get reworked later.
 - **The mentor and the trainers (D-057):** is the mentor the only trainer (running all three
   minigames), or one trainer among several in town?

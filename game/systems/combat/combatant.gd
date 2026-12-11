@@ -11,6 +11,8 @@ var hp: float
 var enemy_def: EnemyDef
 ## Timeline: the time of this unit's next turn (D-027).
 var next_time: float = 0.0
+## Enemies only: how many of its summon thresholds it has already used (D-058).
+var summons_done: int = 0
 
 
 static func for_hero(hero: Hero) -> Combatant:

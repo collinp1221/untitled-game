@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_l4c2e"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_18gtp"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="3_q371c"]
+
+[sub_resource type="Resource" id="Resource_a6qv0"]
+script = ExtResource("1_l4c2e")
+display_name = "Root Slam"
+type = 0
+power = 1.3
+
+[sub_resource type="Resource" id="Resource_j621f"]
+script = ExtResource("1_l4c2e")
+display_name = "Bramble Lash"
+power = 0.8
+
+[sub_resource type="Resource" id="Resource_3jn01"]
+script = ExtResource("2_18gtp")
+item_id = &"potion"
+chance = 1.0
+count = 3
+
+[resource]
+script = ExtResource("3_q371c")
+id = &"rootwarden"
+display_name = "The Rootwarden"
+stats = Dictionary[StringName, float]({
+&"atk": 26.0,
+&"crit_chance": 0.01,
+&"crit_damage": 1.0,
+&"def": 20.0,
+&"hp": 760.0,
+&"spd": 6.0
+})
+attacks = Array[ExtResource("1_l4c2e")]([SubResource("Resource_a6qv0"), SubResource("Resource_j621f")])
+xp = 300.0
+gold_min = 100
+gold_max = 150
+drops = Array[ExtResource("2_18gtp")]([SubResource("Resource_3jn01")])
+summon_id = &"sporeling"
+summon_at = Array[float]([0.6, 0.3])

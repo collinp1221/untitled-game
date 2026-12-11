@@ -16,6 +16,11 @@ const REQUIRED_STATS: Array[StringName] = [&"hp", &"atk", &"def", &"spd"]
 @export var gold_max: int = 0
 ## Rolled on victory, each independently (D-035).
 @export var drops: Array[DropDef] = []
+## Calls in allies mid-fight (D-058): when its HP first drops to each share in `summon_at`,
+## its next turn summons `summon_count` of `summon_id` instead of attacking.
+@export var summon_id: StringName = &""
+@export var summon_count: int = 2
+@export var summon_at: Array[float] = []
 
 
 static func load_by_id(p_id: StringName) -> EnemyDef:

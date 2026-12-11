@@ -283,3 +283,46 @@ func test_hero_levels_from_combat_xp() -> void:
 	assert_almost_eq(hero.stats.get_value(&"atk"), atk + 2.0)
 	assert_almost_eq(hero.max_hp(), max_hp + 10.0)
 	assert_almost_eq(hero.hp, 60.0, 0.0001, "level-up HP is added to current HP")
+
+
+# --- summons (D-058) ------------------------------------------------------------
+
+func _summoner() -> EnemyDef:
+	var e := _dummy({&"hp": 100, &"spd": 1000})
+	e.summon_id = &"sporeling"
+	e.summon_count = 2
+	e.summon_at.assign([0.6, 0.3])
+	return e
+
+
+func test_summons_at_each_threshold_once() -> void:
+	var b := Battle.new(_hero(), [_summoner()] as Array[EnemyDef], 1)
+	b.step()  # the summoner is much faster: its turn, at full HP, is an attack
+	assert_eq(b.enemies.size(), 1, "no summon above 60% HP")
+	b.enemies[0].hp = 60.0
+	var events := b.step()
+	assert_eq(b.enemies.size(), 3, "two sporelings join at 60%")
+	assert_eq(events[0]["type"], "summon")
+	assert_eq(b.enemies[1].display_name, "Sporeling A")
+	assert_eq(b.enemies[2].display_name, "Sporeling B")
+	b.enemies[0].hp = 50.0
+	b.step()
+	assert_eq(b.enemies.size(), 3, "the 60% threshold is used up")
+	b.enemies[0].hp = 30.0
+	b.step()
+	assert_eq(b.enemies.size(), 5, "two more at 30%")
+	assert_eq(b.enemies[4].display_name, "Sporeling D")
+
+
+func test_summoned_enemies_count_for_victory() -> void:
+	var b := Battle.new(_hero(), [_summoner()] as Array[EnemyDef], 1)
+	b.enemies[0].hp = 50.0
+	b.step()
+	b.enemies[0].hp = 0.0
+	assert_false(b.is_over())
+	b.run_to_end()
+	assert_true(b.enemies.size() >= 3, "the sporelings were summoned")
+	if b.won():
+		for e: Combatant in b.enemies:
+			assert_false(e.is_alive(), "victory needs the summons down too")
+

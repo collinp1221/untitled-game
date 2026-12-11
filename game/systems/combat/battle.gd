@@ -201,10 +201,42 @@ func _hero_act(ability: AbilityDef) -> Array[Dictionary]:
 
 
 func _enemy_act(actor: Combatant) -> Array[Dictionary]:
+	if _should_summon(actor):
+		return _summon(actor)
 	var attacks := actor.enemy_def.attacks
 	var attack: AttackDef = attacks[_rng.randi_range(0, attacks.size() - 1)] if not attacks.is_empty() \
 			else AttackDef.make("Attack", AttackDef.Type.NATURAL)
 	return _hit(actor, hero_unit, attack.power, attack.type, attack.element, attack.display_name)
+
+
+func _should_summon(actor: Combatant) -> bool:
+	var def := actor.enemy_def
+	if def.summon_id.is_empty() or actor.summons_done >= def.summon_at.size():
+		return false
+	return actor.hp <= actor.max_hp() * def.summon_at[actor.summons_done]
+
+
+## The actor's turn calls in allies (D-058). They join the timeline a normal turn later.
+func _summon(actor: Combatant) -> Array[Dictionary]:
+	actor.summons_done += 1
+	var def := EnemyDef.load_by_id(actor.enemy_def.summon_id)
+	if def == null:
+		push_error("Unknown summon: %s" % actor.enemy_def.summon_id)
+		return []
+	var same := 0
+	for e: Combatant in enemies:
+		if e.enemy_def.id == def.id:
+			same += 1
+	var names: PackedStringArray = []
+	for i in actor.enemy_def.summon_count:
+		var label := def.display_name
+		if same + actor.enemy_def.summon_count > 1:
+			label += " " + "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[(same + i) % 26]
+		var u := Combatant.for_enemy(def, label)
+		u.next_time = actor.next_time + _turn_delay(u, 100.0)
+		enemies.append(u)
+		names.append(label)
+	return [_event("summon", "%s calls in %s!" % [actor.display_name, ", ".join(names)], _index_of(actor))]
 
 
 ## One attack from `attacker` on `target`: dodge, then parry (+ riposte), then damage.

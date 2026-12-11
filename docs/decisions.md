@@ -329,3 +329,12 @@ User's review of `design/regions/region-1.md`: the layout is good (second opinio
 playthrough); the enemy list is a good start; the guardian summons adds; two caves; 60–75
 minutes to the guardian is the intended pace. The hero was found by the trainer, a grizzled
 mentor figure. Today's items are placeholders, to be reworked later. Claude proposes names.
+
+### D-058: Region 1 names, and enemies that summon (2026-12-10)
+User's picks: valley Greenhollow, town Ashford, mentor Old Brannoch ("Bran"), guardian the
+Rootwarden, pass Wardens' Gap, caves Dripstone Hollow and Greyfang Caverns, cave elite
+Cinderhide, boar Bristleback, landmark the Lone Spire.
+The guardian summoning adds (R4) is built as enemy data: `summon_id`, `summon_count` and
+HP thresholds `summon_at`; each threshold summons once, on the enemy's next turn.
+New enemies: Bristleback, Sporeling, Shellback, Cinderhide, the Rootwarden (stats tuned
+to the region 1 pacing targets with the balance script; all TODO(tuning)).

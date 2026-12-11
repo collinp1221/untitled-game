@@ -10,12 +10,15 @@ const TIMELINE_LEN := 8
 const ENEMY_COLORS := {
 	&"slime": Color(0.35, 0.8, 0.4), &"bat": Color(0.5, 0.4, 0.6), &"ember_bat": Color(0.95, 0.45, 0.15),
 	&"wolf": Color(0.6, 0.6, 0.65), &"stone_warden": Color(0.55, 0.5, 0.45),
+	&"bristleback": Color(0.55, 0.38, 0.25), &"sporeling": Color(0.8, 0.75, 0.55),
+	&"shellback": Color(0.35, 0.5, 0.45), &"cinderhide": Color(0.75, 0.3, 0.15),
+	&"rootwarden": Color(0.3, 0.5, 0.25),
 }
 const LOG_COLORS := {
 	"learn": Color(1.0, 0.85, 0.3), "level_up": Color(1.0, 0.85, 0.3), "victory": Color(0.5, 1.0, 0.5),
 	"defeat": Color(1.0, 0.4, 0.4), "focus": Color(0.5, 0.85, 1.0), "riposte": Color(0.5, 0.85, 1.0),
 	"dodge": Color(0.7, 0.9, 1.0), "parry": Color(0.7, 0.9, 1.0),
-	"item": Color(0.5, 0.85, 1.0), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6),
+	"item": Color(0.5, 0.85, 1.0), "summon": Color(1.0, 0.6, 0.4), "loot": Color(0.9, 0.8, 0.5), "absorb": Color(0.6, 1.0, 0.6),
 }
 
 var _battle: Battle

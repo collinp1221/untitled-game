@@ -143,7 +143,11 @@ for the hero and enemies alike, and must be very rare (D-038, see `items.md`).
 required; optional `dodge_chance`, `<element>_resist`, ...), attacks (`AttackDef`: name,
 type, element, power), XP and a gold range. Drops come with items.
 - Map `enemy` markers can list a group: `1 = enemy slime slime`.
-- Random encounters roll a group of 1–3 from the map's `encounters` list.
+- Random encounters pick a group from the tile's encounter table (D-054, see exploration.md).
+- **Summons (D-058):** `summon_id`, `summon_count`, `summon_at` (HP shares, e.g. `[0.6, 0.3]`).
+  The first time the enemy's HP is at or below each share, its next turn calls in
+  `summon_count` of `summon_id` instead of attacking. They join the timeline a normal
+  turn later and must be beaten too. The Rootwarden uses it (2 sporelings at 60% and 30%).
 
 ### How the rough slice plays
 - Exploration hands the fight to the battle scene (`Game.pending_fight`), which

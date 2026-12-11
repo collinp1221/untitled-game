@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_4053d"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_ru5v7"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="3_g6swy"]
+
+[sub_resource type="Resource" id="Resource_lim8b"]
+script = ExtResource("1_4053d")
+display_name = "Gore"
+type = 0
+power = 1.3
+
+[sub_resource type="Resource" id="Resource_11lpq"]
+script = ExtResource("1_4053d")
+display_name = "Charge"
+type = 0
+
+[sub_resource type="Resource" id="Resource_kjmr7"]
+script = ExtResource("2_ru5v7")
+item_id = &"potion"
+chance = 0.15
+
+[resource]
+script = ExtResource("3_g6swy")
+id = &"bristleback"
+display_name = "Bristleback"
+stats = Dictionary[StringName, float]({
+&"atk": 18.0,
+&"crit_chance": 0.01,
+&"crit_damage": 1.0,
+&"def": 6.0,
+&"hp": 90.0,
+&"spd": 6.0
+})
+attacks = Array[ExtResource("1_4053d")]([SubResource("Resource_lim8b"), SubResource("Resource_11lpq")])
+xp = 22.0
+gold_min = 5
+gold_max = 10
+drops = Array[ExtResource("2_ru5v7")]([SubResource("Resource_kjmr7")])

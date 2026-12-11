@@ -143,6 +143,9 @@ func test_enemies_are_valid() -> void:
 			assert_true(e.stats.get(stat, 0.0) > 0.0, "%s: needs %s > 0" % [e.id, stat])
 		assert_true(e.attacks.size() > 0, "%s: no attacks" % e.id)
 		assert_true(e.gold_max >= e.gold_min, "%s: gold range" % e.id)
+		if not e.summon_id.is_empty():
+			assert_true(EnemyDef.load_by_id(e.summon_id) != null, "%s: unknown summon %s" % [e.id, e.summon_id])
+			assert_true(e.summon_count > 0 and not e.summon_at.is_empty(), "%s: summon needs a count and thresholds" % e.id)
 
 
 func test_abilities_exist_for_every_unlock() -> void:
