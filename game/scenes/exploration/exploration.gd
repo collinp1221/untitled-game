@@ -28,6 +28,8 @@ const KEY_DIRS := {
 	KEY_RIGHT: Vector2i.RIGHT, KEY_D: Vector2i.RIGHT,
 }
 const MAX_LOG := 5
+const MAX_LOG_LINES := 7
+const LOG_FONT_SIZE := 17
 
 var _explorer: Explorer
 var _log: PackedStringArray = []
@@ -228,9 +230,30 @@ func _draw_hud(font: Font, map: MapData) -> void:
 		map.display_name, hero.level, ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
 	draw_string(font, Vector2(size.x - 540, 27), "Move: WASD / Arrows   F: Search   I: Items   Tab: Status",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.7))
-	var log_h := 24 * _log.size() + 16
-	draw_rect(Rect2(0, size.y - log_h, size.x, log_h), Color(0, 0, 0, 0.6))
+	# Long messages (NPC lines) wrap; the oldest lines drop off past MAX_LOG_LINES.
+	var lines: Array[Dictionary] = []  # {text, alpha}
 	for i in _log.size():
 		var alpha := 0.45 + 0.55 * float(i + 1) / _log.size()
-		draw_string(font, Vector2(16, size.y - log_h + 26 + i * 24), _log[i],
-			HORIZONTAL_ALIGNMENT_LEFT, size.x - 32, 17, Color(1, 1, 1, alpha))
+		for line: String in _wrap(font, _log[i], size.x - 32, LOG_FONT_SIZE):
+			lines.append({"text": line, "alpha": alpha})
+	lines = lines.slice(maxi(lines.size() - MAX_LOG_LINES, 0))
+	var log_h := 24 * lines.size() + 16
+	draw_rect(Rect2(0, size.y - log_h, size.x, log_h), Color(0, 0, 0, 0.6))
+	for i in lines.size():
+		draw_string(font, Vector2(16, size.y - log_h + 26 + i * 24), lines[i]["text"],
+			HORIZONTAL_ALIGNMENT_LEFT, -1, LOG_FONT_SIZE, Color(1, 1, 1, float(lines[i]["alpha"])))
+
+
+## Splits text into lines no wider than `width`, breaking at spaces.
+static func _wrap(font: Font, text: String, width: float, font_size: int) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var line := ""
+	for word: String in text.split(" "):
+		var next := word if line.is_empty() else line + " " + word
+		if not line.is_empty() and font.get_string_size(next, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > width:
+			out.append(line)
+			line = word
+		else:
+			line = next
+	out.append(line)
+	return out
