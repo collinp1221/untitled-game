@@ -38,15 +38,16 @@ M2's one field skill (D-055 Q6). It does two jobs:
   nothing" means nothing is there that they can see yet.
 
 ### What Perception gives
+Milestones moved onto the shared rank ladder (D-078; they were 15 / 40 / 60).
 Each effect is a stat on the hero (StatModifier pipeline, sourced "Perception skill"):
 
 | Perception | Effect | Stat |
 |---|---|---|
 | 0 | Notice radius 1 (adjacent tiles), level-0 secrets only | `notice_radius` 1 |
 | every point | Can notice secrets up to its level | (the skill level itself) |
-| 15 | Notice radius 2 | `notice_radius` +1 |
-| 40 | Notice radius 3 | `notice_radius` +1 |
-| 60 | Fog reveal radius +1 (see farther as you walk) | `sight_radius` +1 |
+| 25 | Notice radius 2 | `notice_radius` +1 |
+| 50 | Fog reveal radius +1 (see farther as you walk) | `sight_radius` +1 |
+| 100 | Notice radius 3 | `notice_radius` +1 |
 
 These milestones are a natural first user of **significant skill levels** (the next M2
 proposal), which will decide how they are announced.

@@ -16,8 +16,6 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
   behaviors instead (e.g. a perfect-dodge trait at Footwork 3000); (c) overflow reduces
   enemies' ways around it (e.g. a "true strike" attack that ignores dodge); (d) nothing,
   and the other effects of the skill (SPD) keep it worth training.
-- **Significant skill levels (D-078):** agreed except SL5, which authored unlocks go on which ranks. See
-  [design/systems/significant-levels.md](design/systems/significant-levels.md).
 - **Crit skills (user idea, D-051, D-052, D-055):** crit chance gets a skill trained by a
   precision minigame (agreed, a later wave), maybe plus a luck skill gained some other way.
   **Crit damage: the next wave's topic** (at least one skill; how it trains is undecided).
@@ -45,6 +43,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Art style:** pixel art, hand-drawn, other? Who makes the art?
 
 ## Revisit after playtesting
+
+- **Ranks (D-078, D-079):** does +10% per rank feel noticeable? The Rootwarden got a little easier at the target build (74% vs 54%). Are the banner and hold times right?
 
 - **Perception (D-077):** is the **?** mark for secrets you can't make out yet too much of a hint? Is a Composure ×2 shrine the right reward for the hills Perception spot?
 

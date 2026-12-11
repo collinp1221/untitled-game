@@ -8,7 +8,7 @@
 [sub_resource type="Resource" id="Resource_6qdo8"]
 script = ExtResource("2_g5bfy")
 stat = &"focus_regen"
-per_level = 0.001
+per_level = 0.0007
 
 [sub_resource type="Resource" id="Resource_fmecv"]
 script = ExtResource("2_g5bfy")
@@ -16,6 +16,7 @@ stat = &"focus_start"
 per_level = 0.0
 flat = 1.0
 min_level = 50
+milestone_text = "+1 Starting Focus"
 
 [sub_resource type="Resource" id="Resource_2bk1u"]
 script = ExtResource("2_g5bfy")
@@ -23,6 +24,7 @@ stat = &"focus_max"
 per_level = 0.0
 flat = 1.0
 min_level = 100
+milestone_text = "+1 Max Focus"
 
 [sub_resource type="Resource" id="Resource_ykkk5"]
 script = ExtResource("2_g5bfy")
@@ -30,6 +32,7 @@ stat = &"focus_max"
 per_level = 0.0
 flat = 1.0
 min_level = 300
+milestone_text = "+1 Max Focus"
 
 [sub_resource type="Resource" id="Resource_1lhwy"]
 script = ExtResource("4_2f7sm")

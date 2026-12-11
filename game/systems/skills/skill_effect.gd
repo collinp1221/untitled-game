@@ -7,6 +7,9 @@ extends Resource
 
 ## The effect is active once the skill reaches this level.
 @export var min_level: int = 1
+## Shown in gold on result screens (and the exploration log) when the skill reaches
+## min_level, e.g. "Light Step: fewer random encounters". Unlocks name themselves.
+@export var milestone_text: String = ""
 
 
 func is_active(level: int) -> bool:

@@ -299,13 +299,14 @@ func test_perception_milestones_widen_notice_range() -> void:
 	var ex := _explorer()
 	assert_eq(ex.notice_radius(), 1)
 	var p := ex.hero.get_skill(&"perception")
-	p.restore(15, 0.0, true)
+	p.restore(25, 0.0, true)
 	p.apply_to(ex.hero)
 	assert_eq(ex.notice_radius(), 2)
-	p.restore(60, 0.0, true)
+	assert_almost_eq(ex.sight_radius(), 4.5)
+	p.restore(100, 0.0, true)
 	p.apply_to(ex.hero)
 	assert_eq(ex.notice_radius(), 3)
-	assert_almost_eq(ex.sight_radius(), 5.5)
+	assert_almost_eq(ex.sight_radius(), 5.5, 0.0001, "sight +1 at 50 (D-078)")
 
 
 func test_npc_talks() -> void:
@@ -427,3 +428,10 @@ func test_hidden_level_parses() -> void:
 	var plain := MapMarker.from_definition("h", "chest gold 99 hidden")
 	assert_true(plain.hidden)
 	assert_eq(plain.hidden_level, 0)
+
+
+func test_light_step_makes_encounters_rarer() -> void:
+	var ex := _explorer()
+	ex.hero.get_skill(&"footwork").restore(50, 0.0, true)
+	ex.hero.get_skill(&"footwork").apply_to(ex.hero)
+	assert_almost_eq(ex.hero.stats.get_value(&"encounter_rate"), 0.85)

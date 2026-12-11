@@ -24,6 +24,16 @@ func get_source() -> StringName:
 	return StringName("skill:%s" % def.id)
 
 
+## Source of the rank bonus on skill_power:<id> (D-078).
+func get_rank_source() -> StringName:
+	return StringName("rank:%s" % def.id)
+
+
+## How many rungs of the shared ladder this skill has reached (D-078).
+func rank() -> int:
+	return SkillRanks.get_default().rank_at(level)
+
+
 ## Adds XP and levels up as far as it reaches. Returns levels gained.
 func add_xp(amount: float) -> int:
 	assert(amount >= 0.0, "Negative XP")
@@ -52,6 +62,13 @@ func restore(p_level: int, p_xp: float, p_discovered: bool) -> void:
 func apply_to(hero: Hero) -> void:
 	var source := get_source()
 	hero.clear_source(source)
+	# The rank bonus first: StatGrants read skill_power:<id> when they apply.
+	hero.clear_source(get_rank_source())
+	var r := rank()
+	var power_stat := hero.stats.get_stat(Hero.skill_power_stat(def.id))
+	if r > 0 and power_stat:
+		power_stat.add_modifier(StatModifier.new(StatModifier.Type.PERCENT_MULT,
+			SkillRanks.get_default().power(r) - 1.0, get_rank_source()))
 	for effect: SkillEffect in def.effects:
 		if effect.is_active(level):
 			effect.apply(hero, level, source)

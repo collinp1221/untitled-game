@@ -10,7 +10,7 @@ const PANEL := Rect2(450, 112, 782, 430)
 const PAD := 24.0
 const LINE := 26.0
 ## Stats in this order first, the rest after.
-const STAT_ORDER: Array[StringName] = [&"hp", &"atk", &"def", &"matk", &"mdef", &"spd", &"crit_chance", &"crit_damage", &"dodge_chance", &"parry_chance", &"fire_resist", &"focus_max", &"focus_start", &"focus_regen", &"notice_radius", &"sight_radius"]
+const STAT_ORDER: Array[StringName] = [&"hp", &"atk", &"def", &"matk", &"mdef", &"spd", &"crit_chance", &"crit_damage", &"dodge_chance", &"parry_chance", &"fire_resist", &"focus_max", &"focus_start", &"focus_regen", &"notice_radius", &"sight_radius", &"encounter_rate", &"parry_focus", &"victory_heal"]
 const COLOR_BASE := Color(0.6, 0.6, 0.65)
 const COLOR_LEVEL := Color(1.0, 0.78, 0.3)
 const COLOR_SKILL := Color(0.35, 0.75, 1.0)
@@ -111,7 +111,20 @@ func _build_rows() -> void:
 	for id: StringName in hero.skill_ids():
 		var s := hero.get_skill(id)
 		if s.discovered:
-			_add_row(list, s.def.display_name, "Lv %d" % s.level, {"kind": "skill", "id": id})
+			_add_row(list, s.def.display_name, _skill_value(s), {"kind": "skill", "id": id})
+
+
+## "Lv 132  Adept  (Next: Expert at 200)" (D-078).
+static func _skill_value(s: Skill) -> String:
+	var ranks := SkillRanks.get_default()
+	var text := "Lv %d" % s.level
+	var rank_name := ranks.rank_name(s.rank())
+	if not rank_name.is_empty():
+		text += "  %s" % rank_name
+	var next := ranks.next_level(s.level)
+	if next > 0:
+		text += "  (Next: %s at %d)" % [ranks.rank_name(s.rank() + 1), next]
+	return text
 
 
 func _stat_ids() -> Array[StringName]:
@@ -121,7 +134,7 @@ func _stat_ids() -> Array[StringName]:
 		if id in all:
 			out.append(id)
 	for id: StringName in all:
-		if not id in out and not String(id).begins_with(String(Hero.TRAINING_XP)):
+		if not id in out and not String(id).begins_with(String(Hero.TRAINING_XP)) and not String(id).begins_with("skill_power:"):
 			out.append(id)
 	return out
 

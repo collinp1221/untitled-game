@@ -286,7 +286,8 @@ func _roll_encounter() -> void:
 	var table := map.encounter_at(world.pos)
 	if table.is_empty() or _steps_since_encounter <= ENCOUNTER_GRACE_STEPS:
 		return
-	if _rng.randf() < float(table["rate"]):
+	# Light Step (Footwork 50, D-079) and anything else on encounter_rate scale the chance.
+	if _rng.randf() < float(table["rate"]) * _stat(&"encounter_rate", 1.0):
 		var groups: Array[PackedStringArray] = table["groups"]
 		var group: Array[String] = []
 		group.assign(groups[_rng.randi_range(0, groups.size() - 1)])
@@ -358,7 +359,22 @@ func _learn(event: String, count: int = 1, bonus: float = 0.0) -> void:
 				var before := skill.level
 				hero.train(id, t.xp * count + bonus)
 				if skill.level > before:
-					message.emit("%s rises to %d." % [skill.def.display_name, skill.level])
+					_report_levels(skill, before)
+
+
+## Level-up lines for the log: the new level, a rank reached (D-078) and milestones crossed.
+func _report_levels(skill: Skill, before: int) -> void:
+	var ranks := SkillRanks.get_default()
+	var name := skill.def.display_name
+	var old_rank := ranks.rank_at(before)
+	if skill.rank() > old_rank:
+		message.emit("%s reaches %s rank (Lv %d)! Its effects grow stronger." % [
+			name, ranks.rank_name(skill.rank()), skill.level])
+	else:
+		message.emit("%s rises to %d." % [name, skill.level])
+	for e: SkillEffect in skill.def.effects:
+		if e.min_level > before and e.min_level <= skill.level and not e.milestone_text.is_empty():
+			message.emit("%s: %s!" % [name, e.milestone_text])
 
 
 func _stat(id: StringName, fallback: float) -> float:

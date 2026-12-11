@@ -1,7 +1,7 @@
 extends Control
 ## Swinging Sandbags scene: rough placeholder presentation (D-042, D-043). All rules live in
 ## SandbagsGame. This draws the state, plays sounds and forwards key presses.
-## Debug args: --autostart (skip the title), --autoplay (dodging bot).
+## Debug args: --autofinish=<seconds> (end the session then, for recordings), --autostart (skip the title), --autoplay (dodging bot).
 
 const TUNING := "res://data/minigames/swinging_sandbags.tres"
 const SKILL := &"footwork"
@@ -23,6 +23,8 @@ const RESTART_LEAD_IN := 2.0  # TODO(tuning). Strike Calls uses 1.2 (D-075)
 var _state := State.READY
 var _game: SandbagsGame
 var _autoplay := false
+## --autofinish=<seconds>: end the training session after this long (0 = off).
+var _autofinish := 0.0
 ## Movie Maker mode advances time per frame, so use frame time there instead of the wall clock.
 var _frame_clock := false
 var _elapsed := 0.0
@@ -48,6 +50,9 @@ func _ready() -> void:
 	# Also check engine args: PowerShell strips a bare `--` when calling tools/godot.ps1.
 	var args := OS.get_cmdline_user_args() + OS.get_cmdline_args()
 	_autoplay = "--autoplay" in args
+	for a: String in args:
+		if a.begins_with("--autofinish="):
+			_autofinish = a.trim_prefix("--autofinish=").to_float()
 	_frame_clock = not Engine.get_write_movie_path().is_empty()
 	_result = TrainingResult.new()
 	add_child(_result)
@@ -95,6 +100,9 @@ func _new_run(restart: bool = false) -> void:
 
 func _process(delta: float) -> void:
 	_elapsed += delta
+	if _state == State.PLAYING and _autofinish > 0.0 and _elapsed >= _autofinish:
+		_quitting = true
+		_game.run.end()
 	if _state == State.PLAYING:
 		var now := _now()
 		if _autoplay:

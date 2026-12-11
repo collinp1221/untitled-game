@@ -34,6 +34,8 @@ fights. See [../core-loop.md](../core-loop.md).
   Strong visible enemies (elites) still guard treasure and paths.
 - **Dungeons and wild zones** (deep forest, caves): random encounters too, which
   bring the classic "push deeper" tension. Each area has a danger level that sets enemy strength.
+- **Light Step (Footwork 50, D-079):** the hero's `encounter_rate` stat (base 1.0, −0.15
+  from Light Step) multiplies every encounter chance.
 - **Pacing (placeholder):** after a fight or on entering a map, 6 grace steps with no
   encounters; then each step rolls the table's rate (5% grass, 8% forest on the sample
   overworld). Measured: about one fight per 24 steps on grass, per 20 in woods.

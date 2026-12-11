@@ -439,3 +439,29 @@ func test_some_fights_cannot_be_fled() -> void:
 	b.allow_flee = false
 	b.request_flee()
 	assert_false(b.flee_pending)
+
+
+# --- rank unlocks (D-079) -----------------------------------------------------
+
+func test_steady_guard_gives_focus_on_a_parry() -> void:
+	var hero := _hero()
+	hero.get_skill(&"parry").restore(50, 0.0, true)
+	hero.get_skill(&"parry").apply_to(hero)
+	_give(hero, &"parry_chance", 1.0)
+	var b := Battle.new(hero, [_dummy()] as Array[EnemyDef], 1)
+	b.focus = 0.0
+	b._hit(b.enemies[0], b.hero_unit, 1.0, AttackDef.Type.WEAPON, &"", "Sword")
+	assert_almost_eq(b.focus, 0.25)
+
+
+func test_recovery_heals_after_a_won_fight() -> void:
+	var hero := _hero()
+	hero.get_skill(&"endurance").restore(50, 0.0, true)
+	hero.get_skill(&"endurance").apply_to(hero)
+	var b := Battle.new(hero, [_dummy({&"hp": 1, &"atk": 0})] as Array[EnemyDef], 1)
+	b.hero_unit.hp = 50.0
+	var events := b.run_to_end()
+	assert_true(b.won())
+	var types: Array = events.map(func(x: Dictionary) -> String: return x["type"])
+	assert_true("heal" in types)
+	assert_almost_eq(hero.hp, 50.0 + 0.05 * hero.max_hp(), 0.01)

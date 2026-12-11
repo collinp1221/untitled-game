@@ -314,6 +314,10 @@ func _hit(attacker: Combatant, target: Combatant, power: float, type: AttackDef.
 		events.append(_event("parry", "%s parries %s!" % [target.display_name, what], ti))
 		if target.is_hero:
 			events.append_array(_learn("parried", element, 1.0))
+			# Steady Guard (Parry 50, D-079): a parry steadies you, giving Focus.
+			var steady := hero_unit.stat(&"parry_focus")
+			if steady > 0.0:
+				focus = minf(focus + steady, max_focus())
 			if hero.traits.has(&"riposte") and attacker.is_alive():
 				events.append(_event("riposte", "Riposte!", HERO))
 				var w := hero.inventory.weapon()
@@ -421,6 +425,12 @@ func _give_rewards() -> Array[Dictionary]:
 	var fight_size := clampf(enemy_hp / maxf(hero.max_hp(), 1.0), 0.5, 3.0)  # TODO(tuning)
 	events.append_array(_learn("won_fight", &"", fight_size))
 	events.append_array(_apply_learning())
+	# Recovery (Endurance 50, D-079): heal a share of max HP after a won fight.
+	var heal := minf(hero_unit.stat(&"victory_heal") * hero_unit.max_hp(), hero_unit.max_hp() - hero_unit.hp)
+	if heal >= 1.0:
+		hero_unit.hp += heal
+		hero.hp = hero_unit.hp
+		events.append(_event("heal", "Recovery: +%d HP." % int(heal), HERO))
 	return events
 
 

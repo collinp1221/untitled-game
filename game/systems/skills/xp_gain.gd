@@ -17,8 +17,11 @@ var to_fill: float = 0.0
 ## Numeric grants by level: {stat, per_level, flat, min_level, percent: bool}.
 ## Value at level L = flat + per_level * L while L >= min_level, else 0.
 var grants: Array[Dictionary] = []
-## Unlocks crossed on the way: {level: int, text: String}, sorted by level.
+## Unlocks crossed on the way: {level: int, text: String, rank: int (0 = not a rank-up)},
+## sorted by level. A rank-up (D-078) is a milestone with rank > 0 and gets a banner.
 var milestones: Array[Dictionary] = []
+## Skills scale per-level grants by their rank bonus (D-078). The hero level bar doesn't.
+var ranked: bool = false
 
 
 ## Bar progress in "levels": level + fill. The animation moves between these two.
@@ -44,10 +47,16 @@ func stat_gains(level: int) -> Array[Dictionary]:
 	return out
 
 
-static func _grant_value(g: Dictionary, level: int) -> float:
+## Rank reached at `level` (0 for the hero bar).
+func rank_at(level: int) -> int:
+	return SkillRanks.get_default().rank_at(level) if ranked else 0
+
+
+func _grant_value(g: Dictionary, level: int) -> float:
 	if level < int(g["min_level"]):
 		return 0.0
-	return float(g["flat"]) + float(g["per_level"]) * level
+	var power := SkillRanks.get_default().power(rank_at(level)) if ranked else 1.0
+	return float(g["flat"]) + float(g["per_level"]) * level * power
 
 
 ## Everything an XpGain diff needs from the hero, taken before a fight or training run.
@@ -99,18 +108,27 @@ static func for_skill(skill: Skill, level: int, xp: float) -> XpGain:
 	g.from_fill = _fill(xp, skill.def.xp_to_next(level))
 	g.to_level = skill.level
 	g.to_fill = _fill(skill.xp, skill.def.xp_to_next(skill.level))
+	g.ranked = true
 	for effect: SkillEffect in skill.def.effects:
 		var grant := effect as StatGrant
 		if grant:
 			g.grants.append({"stat": grant.stat, "per_level": grant.per_level, "flat": grant.flat,
 				"min_level": grant.min_level, "percent": grant.type != StatModifier.Type.FLAT})
-		elif effect.min_level > level and effect.min_level <= skill.level:
-			g.milestones.append({"level": effect.min_level, "text": _unlock_text(effect)})
+		var crossed := effect.min_level > level and effect.min_level <= skill.level
+		# Every unlock and named milestone shows, stat milestones included (D-078).
+		if crossed and (grant == null or not effect.milestone_text.is_empty()):
+			g.milestones.append({"level": effect.min_level, "text": _unlock_text(effect), "rank": 0})
+	var ranks := SkillRanks.get_default()
+	for r in range(ranks.rank_at(level) + 1, ranks.rank_at(skill.level) + 1):
+		g.milestones.append({"level": ranks.rank_level(r), "rank": r,
+			"text": "%s Rank! Effects x%s" % [ranks.rank_name(r), String.num(ranks.power(r), 2)]})
 	g.milestones.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["level"]) < int(b["level"]))
 	return g
 
 
 static func _unlock_text(effect: SkillEffect) -> String:
+	if not effect.milestone_text.is_empty():
+		return effect.milestone_text + "!"
 	var ability := effect as AbilityUnlock
 	if ability:
 		var def := AbilityDef.load_by_id(ability.ability_id)

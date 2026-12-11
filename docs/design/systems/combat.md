@@ -89,6 +89,9 @@ turn, base 0.5), `focus_start` (at the start of a fight, base 0) and `focus_max`
 points, base 3). Taking hits no longer gives Focus. Focus is fractional and pips fill
 partway; actions cost whole points. Spending Focus trains **Composure** (below).
 (Before D-060: +1 per hero turn and +1 per hit taken, max 3, which made Focus attacks spammable.)
+**Steady Guard (Parry 50, D-079):** each parry adds the `parry_focus` stat (+0.25) to Focus.
+**Recovery (Endurance 50, D-079):** after a won fight the hero heals `victory_heal` (5%) of
+max HP, logged as "Recovery: +N HP.".
 Spending 1 to 3 Focus triggers a chosen ability immediately, as an extra action
 outside the timeline. Rough version: a number key per ability.
 

@@ -1,8 +1,9 @@
 # Significant skill levels
 
-**Status:** Idea, mostly agreed (D-078, 2026-12-10). Open: which authored unlocks go on which ranks (SL5).
-**Code:** none yet (would touch `game/systems/skills/`, `xp_gain.gd`, `scenes/common/xp_gain_view.gd`, the status screen)
-**Tests:** none yet
+**Status:** Prototype (agreed D-078 and D-079; built 2026-12-10)
+**Code:** `game/systems/skills/skill_ranks.gd` (ladder), `skill.gd` (rank bonus), `stat_grant.gd`, `xp_gain.gd`; `scenes/common/xp_gain_view.gd` (banner); `scenes/main/main.gd` (status)
+**Data:** `game/data/ranks/skill_ranks.tres`
+**Tests:** `game/tests/systems/test_skill_ranks.gd`, unlock tests in `test_battle.gd` / `test_explorer.gd`, `test_unlocks_sit_on_rank_rungs`
 
 ## Purpose
 
@@ -109,6 +110,39 @@ On the result screen (training, combat), and in the exploration log for Percepti
 - **SL4:** the placeholder names are a good start (Novice … Grandmaster, Legend, Mythic, …).
 - **SL6:** Perception's milestones move onto rungs: notice +1 at 25, sight +1 at 50, notice +1 at 100.
 
+- **SL5 (D-079):** the new unlocks are **Light Step** (Footwork 50: random encounters
+  −15%, stat `encounter_rate`), **Steady Guard** (Parry 50: +0.25 Focus per parry, stat
+  `parry_focus`) and **Recovery** (Endurance 50: heal 5% of max HP after a won fight, stat
+  `victory_heal`). The other ideas (Swordplay 100 crit, Quick Start, Second Wind, a
+  double strike, a dodge counter) are not taken for now. The crit idea also clashes with
+  crit chance coming from the precision minigame.
+
+## As built
+
+- **Rank bonus:** a `PERCENT_MULT` modifier on `skill_power:<id>` (source `rank:<id>`),
+  set in `Skill.apply_to()` before the effects. `StatGrant` multiplies only its per-level
+  part by it, so flat milestones (+1 Max Focus) don't scale.
+- **Rebalance (D-079):** the rank bonus made region 1 far easier (every boss about 100% at
+  its tuned build). The per-level values were lowered so a typical region 1 build lands
+  near the old numbers, and ranks show as +10% steps along the way:
+  - Swordplay ATK 0.1 → 0.065.
+  - Footwork SPD 0.05 → 0.037, dodge 0.02% → 0.015%.
+  - Parry 0.025% → 0.019%.
+  - Endurance HP 0.25 → 0.2.
+  - Composure 0.001 → 0.0007.
+  - Fire Resistance 0.1% → 0.0467%, so it's still 100% at level 1000 (D-038).
+
+  Measured results are in `../regions/region-1.md`.
+- **Result screen:** every effect with `milestone_text` shows a gold line when crossed. A
+  rank-up holds the bar for 0.9 s, flashes, plays a second fanfare and shows a banner
+  ("SWORDPLAY — ADEPT!") across the row for 1.6 s, and the bar takes the rank's color.
+  The gold line shows only the latest rank (earlier ones had their banner).
+- **Exploration log** (Perception): "Perception reaches Apprentice rank (Lv 25)! Its effects
+  grow stronger." Each milestone also gets its own line.
+- **Status screen:** "Lv 132  Adept  (Next: Expert at 200)". Stat breakdowns name the rank:
+  "Swordplay Lv 120 (Adept)".
+- Ranks past the list (100,000+) reuse the last name. The tail names past Mythic are placeholders.
+
 ## Open questions
 
-- **SL5.** Which authored unlocks go on which ranks: under discussion (2026-12-10).
+- Tuning: +10% per rank, the hold and banner times, and the rank colors.

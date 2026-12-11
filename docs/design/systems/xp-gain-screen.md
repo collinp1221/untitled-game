@@ -48,10 +48,9 @@ Sounds are placeholders from `SfxSynth` (`ding`, `fanfare`, `tick`).
 - Training minigames (Strike Calls, Swinging Sandbags) and the battle scene show it.
 
 ## Open questions
-- **Significant levels (agreed direction, not designed):** certain skill levels will be
-  significant, get extra spectacle here, and unlock something specific. What they unlock
-  and which levels qualify is open (see `../../open-questions.md`). Today only existing
-  unlock milestones get a gold line and a fanfare.
+- **Significant levels:** built (D-078, D-079). A rank-up holds the bar, flashes, shows
+  a banner and recolors the bar; every milestone with text gets a gold line. See
+  `significant-levels.md`.
 - Real art and audio; whether big gains get extra spectacle (screen shake, a "LEVEL
   RUSH" banner) and at what size.
 - Showing XP gains elsewhere (inns, quests, items) once those give XP.

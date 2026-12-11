@@ -41,12 +41,19 @@ static func skill_xp_stat(skill_id: StringName) -> StringName:
 	return StringName("training_xp:%s" % skill_id)
 
 
+## The stat that multiplies one skill's per-level effects (its rank raises it, D-078).
+static func skill_power_stat(skill_id: StringName) -> StringName:
+	return StringName("skill_power:%s" % skill_id)
+
+
 func add_skill(def: SkillDef) -> Skill:
 	assert(not _skills.has(def.id), "Duplicate skill: %s" % def.id)
 	var skill := Skill.new(def)
 	_skills[def.id] = skill
 	if not stats.has_stat(skill_xp_stat(def.id)):
 		stats.add_stat(skill_xp_stat(def.id), 1.0)
+	if not stats.has_stat(skill_power_stat(def.id)):
+		stats.add_stat(skill_power_stat(def.id), 1.0)
 	# Bind the id, not the skill: binding/capturing the skill would form a reference cycle.
 	skill.leveled_up.connect(_on_skill_leveled_up.bind(def.id))
 	skill.apply_to(self)
@@ -113,7 +120,13 @@ func describe_source(source: StringName) -> String:
 	match parts[0]:
 		"skill":
 			var skill := get_skill(StringName(text.trim_prefix("skill:")))
-			return "%s Lv %d" % [skill.def.display_name, skill.level] if skill else text
+			if skill == null:
+				return text
+			var rank := SkillRanks.get_default().rank_name(skill.rank())
+			return "%s Lv %d%s" % [skill.def.display_name, skill.level, " (%s)" % rank if not rank.is_empty() else ""]
+		"rank":
+			var ranked := get_skill(StringName(text.trim_prefix("rank:")))
+			return "%s Rank (%s)" % [ranked.def.display_name, SkillRanks.get_default().rank_name(ranked.rank())] if ranked else text
 		"equip":
 			var slot := StringName(parts[1]) if parts.size() > 1 else &""
 			var piece: GearPiece = inventory.equipped.get(slot, null)

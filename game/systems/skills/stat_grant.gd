@@ -1,7 +1,8 @@
 class_name StatGrant
 extends SkillEffect
 ## Numeric bonus to one stat. While active, applies one modifier of `type` with
-## value flat + per_level * level. Milestone bonuses: per_level = 0, flat = X, min_level = N.
+## value flat + per_level * level * power. Milestone bonuses: per_level = 0, flat = X, min_level = N.
+## `power` is the skill's skill_power:<id> stat (its rank bonus, D-078); 1 for other sources.
 
 @export var stat: StringName
 @export var type: StatModifier.Type = StatModifier.Type.FLAT
@@ -26,4 +27,10 @@ func apply(hero: Hero, level: int, source: StringName) -> void:
 	if target == null:
 		push_warning("StatGrant for unknown stat %s (source %s)" % [stat, source])
 		return
-	target.add_modifier(StatModifier.new(type, get_value(level), source))
+	var power := 1.0
+	var text := String(source)
+	if text.begins_with("skill:"):
+		var power_id := Hero.skill_power_stat(StringName(text.trim_prefix("skill:")))
+		if hero.stats.has_stat(power_id):
+			power = hero.stats.get_value(power_id)
+	target.add_modifier(StatModifier.new(type, flat + per_level * level * power, source))

@@ -220,3 +220,15 @@ func test_starter_parry_unlocks_trait_at_level_one() -> void:
 	hero.train(&"parry", hero.get_skill(&"parry").def.xp_to_next(0))
 	assert_true(hero.traits.has(&"parry"))
 	assert_true(hero.stats.get_value(&"parry_chance") > 0.0)
+
+
+func test_unlocks_sit_on_rank_rungs() -> void:
+	# D-078: authored unlocks and milestones sit on the shared ladder (or start at level 1).
+	var ranks := SkillRanks.get_default()
+	for def: SkillDef in _all_skill_defs():
+		for e: SkillEffect in def.effects:
+			var g := e as StatGrant
+			if g and g.per_level != 0.0 and g.min_level <= 1:
+				continue
+			assert_true(e.min_level <= 1 or ranks.is_rung(e.min_level),
+				"%s: effect at level %d is not on a rank rung" % [def.id, e.min_level])

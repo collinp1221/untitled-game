@@ -3,6 +3,7 @@ extends Control
 ## Animated XP bars for a result screen (training and combat). Plays a list of XpGain
 ## one bar after another: each bar fills, every level-up flashes, pops the level, rings
 ## a rising note and throws sparks; milestones and the end of a bar play a fanfare.
+## A rank-up (D-078) pauses the bar, flashes, shows a banner and recolors the bar.
 ## Pacing comes from XpBarTimeline. The parent forwards "skip" input (skip()).
 
 signal finished
@@ -19,11 +20,15 @@ const TICK_SPACING := 0.07
 const HERO_COLOR := Color(1.0, 0.78, 0.3)
 const SKILL_COLOR := Color(0.35, 0.75, 1.0)
 const GOLD := Color(1.0, 0.86, 0.35)
+## How long a rank-up holds its bar, and how long its banner shows.
+const RANK_HOLD := 0.9  # TODO(tuning)
+const BANNER_TIME := 1.6  # TODO(tuning)
 
 var _gains: Array[XpGain] = []
 var _timelines: Array[XpBarTimeline] = []
 var _starts: Array[float] = []
-## Per bar: {level, progress, ups, pop (time of the last level-up), milestones (shown count), done}.
+## Per bar: {level, progress, ups, pop (time of the last level-up), milestones (shown count), done,
+## held (seconds paused for rank-ups so far)}.
 var _rows: Array[Dictionary] = []
 var _t := 0.0
 var _end_time := 0.0
@@ -33,6 +38,8 @@ var _last_tick := -10.0
 ## {pos, vel, age, color}
 var _sparks: Array[Dictionary] = []
 var _rng := RandomNumberGenerator.new()
+## The latest rank-up: {text, color, row, t}; empty when none.
+var _banner: Dictionary = {}
 
 var _ding: AudioStreamPlayer
 var _fanfare: AudioStreamPlayer
@@ -62,6 +69,7 @@ func play(gains: Array[XpGain]) -> void:
 	_starts.clear()
 	_rows.clear()
 	_sparks.clear()
+	_banner = {}
 	_t = 0.0
 	_done = false
 	var at := PRE_DELAY
@@ -71,7 +79,7 @@ func play(gains: Array[XpGain]) -> void:
 		_starts.append(at)
 		at += tl.duration() + GAP
 		_rows.append({"level": g.from_level, "progress": g.start_progress(), "ups": 0, "pop": -10.0,
-			"milestones": 0, "done": false})
+			"milestones": 0, "done": false, "held": 0.0})
 	_end_time = at
 	if gains.is_empty():
 		_finish()
@@ -120,11 +128,12 @@ func _process(delta: float) -> void:
 
 func _update_rows(quiet: bool) -> void:
 	for i in _rows.size():
-		var local := _t - _starts[i]
-		if local < 0.0:
-			continue
 		var row := _rows[i]
-		var p := _timelines[i].progress_at(local)
+		var local := _t - _starts[i] - float(row["held"])
+		if _t < _starts[i]:
+			continue
+		# Never backwards: while a rank-up holds the bar, local time catches up first.
+		var p := maxf(_timelines[i].progress_at(maxf(local, 0.0)), float(row["progress"]))
 		var moved := p > float(row["progress"])
 		row["progress"] = p
 		var level := floori(p + 0.000001)
@@ -146,10 +155,15 @@ func _update_rows(quiet: bool) -> void:
 			_tick.play()
 		var shown: int = row["milestones"]
 		var stones := _gains[i].milestones
+		var rank_up := -1
 		while shown < stones.size() and int(stones[shown]["level"]) <= level:
+			if int(stones[shown].get("rank", 0)) > 0:
+				rank_up = shown
 			shown += 1
 			if not quiet:
 				_fanfare.play()
+		if rank_up >= 0 and not quiet:
+			_rank_up(i, stones[rank_up])
 		row["milestones"] = shown
 		if local >= _timelines[i].duration() and not row["done"]:
 			row["done"] = true
@@ -157,11 +171,27 @@ func _update_rows(quiet: bool) -> void:
 				_fanfare.play()
 
 
+## A rank-up: hold this bar (and push later bars back), banner, flash, a second fanfare.
+func _rank_up(i: int, stone: Dictionary) -> void:
+	var r: int = stone["rank"]
+	var ranks := SkillRanks.get_default()
+	_banner = {"text": "%s  —  %s!" % [_gains[i].label.to_upper(), ranks.rank_name(r).to_upper()],
+		"sub": stone["text"], "color": ranks.rank_color(r, GOLD), "row": i, "t": _t}
+	_rows[i]["held"] = float(_rows[i]["held"]) + RANK_HOLD
+	for j in range(i + 1, _starts.size()):
+		_starts[j] += RANK_HOLD
+	_end_time += RANK_HOLD
+	_fanfare.pitch_scale = 1.0
+	_fanfare.play()
+	for k in 3:
+		_burst(i)
+
+
 func _burst(row: int) -> void:
 	if _sparks.size() > 160:
 		return
 	var origin := Vector2(size.x, row * ROW_HEIGHT + BAR_Y + BAR_HEIGHT / 2.0)
-	var color := HERO_COLOR if _gains[row].is_hero else SKILL_COLOR
+	var color := _bar_color(row, int(_rows[row]["level"]))
 	for k in 8:
 		_sparks.append({"pos": origin, "age": 0.0,
 			"vel": Vector2(_rng.randf_range(-260.0, 120.0), _rng.randf_range(-420.0, -80.0)),
@@ -177,6 +207,7 @@ func _draw() -> void:
 		return
 	for i in _gains.size():
 		_draw_row(font, i)
+	_draw_banner(font)
 	for s: Dictionary in _sparks:
 		var c: Color = s["color"]
 		var life := 1.0 - float(s["age"]) / 0.7
@@ -194,14 +225,15 @@ func _draw_row(font: Font, i: int) -> void:
 	var since_pop := _t - float(row["pop"])
 	var pop := exp(-since_pop * 9.0)  # 1 right at a level-up, fading fast (text pops)
 	var flash := exp(-since_pop * 18.0)  # shorter, for the bar itself
-	var base := HERO_COLOR if g.is_hero else SKILL_COLOR
 	var level: int = row["level"]
+	var base := _bar_color(i, level)
 	var ups: int = row["ups"]
 	# Name and level (the level number pops on each level-up).
 	var name_text := "%s" % g.label
 	draw_string(font, Vector2(0, y + 24), name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(1, 1, 1, alpha))
 	var name_w := font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
-	var lv_text := "Lv %d" % level
+	var rank_name := SkillRanks.get_default().rank_name(g.rank_at(level))
+	var lv_text := "Lv %d" % level + ("  %s" % rank_name if not rank_name.is_empty() else "")
 	var lv_pos := Vector2(name_w + 18, y + 24)
 	var lv_color := Color.WHITE.lerp(GOLD, minf(pop * 1.5 + (0.6 if ups > 0 else 0.0), 1.0))
 	lv_color.a = alpha
@@ -237,14 +269,51 @@ func _draw_row(font: Font, i: int) -> void:
 	var line := "   ".join(parts)
 	var shown: int = row["milestones"]
 	if shown > 0:
+		# Unlocks, plus only the latest rank reached (earlier ranks had their banner).
 		var stones: PackedStringArray = []
+		var last_rank := -1
 		for k in shown:
-			stones.append(g.milestones[k]["text"])
+			if int(g.milestones[k].get("rank", 0)) > 0:
+				last_rank = k
+		for k in shown:
+			if int(g.milestones[k].get("rank", 0)) == 0 or k == last_rank:
+				stones.append(g.milestones[k]["text"])
 		draw_string(font, Vector2(0, y + BAR_Y + BAR_HEIGHT + 44), "   ".join(stones), HORIZONTAL_ALIGNMENT_LEFT,
 			size.x, 18, GOLD)
 	if not line.is_empty():
 		draw_string(font, Vector2(0, y + BAR_Y + BAR_HEIGHT + 22), line, HORIZONTAL_ALIGNMENT_LEFT, size.x, 16,
 			Color(0.6, 1.0, 0.6, alpha))
+
+
+## Skill bars take their rank's color (D-078); the hero bar stays gold.
+func _bar_color(i: int, level: int) -> Color:
+	var g := _gains[i]
+	if g.is_hero:
+		return HERO_COLOR
+	return SkillRanks.get_default().rank_color(g.rank_at(level), SKILL_COLOR)
+
+
+## The rank-up banner across the bar's row, plus a full-view flash as it appears.
+func _draw_banner(font: Font) -> void:
+	if _banner.is_empty():
+		return
+	var age := _t - float(_banner["t"])
+	if age > BANNER_TIME:
+		return
+	var fade := clampf((BANNER_TIME - age) / 0.4, 0.0, 1.0)
+	var flash := exp(-age * 8.0)
+	if flash > 0.02:
+		draw_rect(Rect2(Vector2.ZERO, size), Color(1, 1, 1, 0.3 * flash))
+	var color: Color = _banner["color"]
+	var y := int(_banner["row"]) * ROW_HEIGHT + 2.0
+	var grow := 1.0 + 0.25 * exp(-age * 7.0)
+	draw_rect(Rect2(-12, y, size.x + 24, ROW_HEIGHT - 8), Color(0.04, 0.04, 0.06, 0.88 * fade))
+	draw_rect(Rect2(-12, y, size.x + 24, ROW_HEIGHT - 8), Color(color, fade), false, 3.0)
+	var title: String = _banner["text"]
+	var tw := font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 34).x
+	_draw_scaled(font, title, Vector2((size.x - tw) / 2.0, y + 42), 34, grow, Color(color, fade))
+	draw_string(font, Vector2(0, y + 74), _banner["sub"], HORIZONTAL_ALIGNMENT_CENTER, size.x, 20,
+		Color(1, 1, 1, 0.9 * fade))
 
 
 ## Draws text scaled around its left middle (or its right middle when `right_width` > 0,

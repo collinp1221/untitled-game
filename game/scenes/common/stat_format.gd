@@ -10,6 +10,9 @@ const NAMES := {
 	&"focus_regen": "Focus per Turn",
 	&"notice_radius": "Notice Range",
 	&"sight_radius": "Sight Range",
+	&"encounter_rate": "Encounter Rate",
+	&"parry_focus": "Focus per Parry",
+	&"victory_heal": "Heal after Victory",
 }
 
 
@@ -19,7 +22,7 @@ static func stat_name(id: StringName) -> String:
 
 static func is_percent(id: StringName) -> bool:
 	var s := String(id)
-	return s.ends_with("_chance") or s.ends_with("_resist") or id == &"crit_damage"
+	return s.ends_with("_chance") or s.ends_with("_resist") or id in [&"crit_damage", &"encounter_rate", &"victory_heal"]
 
 
 ## A stat's value: "27.6", "12.04%".

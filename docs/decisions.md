@@ -454,3 +454,24 @@ User's answers to the proposal (`design/systems/significant-levels.md`):
   to the skill's per-level effects, compounding (TODO(tuning)).
 - Perception's milestones move onto rungs (25, 50, 100), replacing D-077's 15, 40 and 60.
 Still open: the authored unlocks on each rank (SL5).
+
+### D-079: Rank unlocks, and per-level values lowered for the rank bonus (2026-12-10)
+- **The user picked three new unlocks (SL5):**
+  - Light Step (Footwork 50): random encounters −15%.
+  - Steady Guard (Parry 50): +0.25 Focus per parry.
+  - Recovery (Endurance 50): heal 5% of max HP after each won fight.
+
+  No other new unlocks for now.
+- **Rebalance:** the +10% per rank bonus made every region 1 boss about 100% at its tuned
+  build. Per-level values were lowered so typical region 1 builds land near the D-067
+  numbers, and ranks read as +10% steps:
+  - Swordplay 0.065.
+  - Footwork 0.037 SPD and 0.015% dodge.
+  - Parry 0.019%.
+  - Endurance 0.2.
+  - Composure 0.0007.
+  - Fire Resistance 0.0467%, so it's still 100% at 1000.
+
+  Measured: the Rootwarden at the target build is 74% (was 54%), Cinderhide 27% (24%), and
+  the Alpha pack 46% (55%). All TODO(tuning), to check in the playtest.
+- Minigames got an `--autofinish=<seconds>` debug flag for recordings.
