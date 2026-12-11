@@ -416,3 +416,9 @@ User: drop lives from the minigames entirely. One miss (Strike Calls) or hit (Sw
 Sandbags) ends the run, and the continuous session (D-072) starts over at tier 1.
 Supersedes the lives rules of D-018/D-044/D-068/D-069. `MinigameRules` keeps the lives
 fields; the data sets 1 life and no regains, and the HUD hides a single life.
+
+### D-074: Restarts flow straight on (2026-12-10)
+User: training should feel continuous, so the "Back to tier 1" banner goes. After a fail
+the next run starts at once at tier 1; the first call or bag comes after a short lead-in
+(1.2 s, TODO(tuning)) so the player can get their bearings. The games take a `lead_in`
+argument for this.

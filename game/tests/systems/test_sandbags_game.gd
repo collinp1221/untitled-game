@@ -205,3 +205,8 @@ func test_extra_time_grows_with_distance() -> void:
 	assert_almost_eq(g.extra_time_for_gap(1), 0.0)
 	assert_almost_eq(g.extra_time_for_gap(2), 0.0)
 	assert_almost_eq(g.extra_time_for_gap(4), 2 * _tuning().extra_time_per_far_lane)
+
+
+func test_lead_in_sets_the_first_wave() -> void:
+	assert_almost_eq(SandbagsGame.new(_tuning(), 1, 1.2).next_wave_time(), 1.2)
+	assert_almost_eq(SandbagsGame.new(_tuning(), 1).next_wave_time(), _tuning().start_delay)

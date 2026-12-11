@@ -110,3 +110,14 @@ func test_ignored_feint_is_avoided_without_penalty() -> void:
 	game.update(call.time + 0.2)
 	assert_eq(call.result, StrikeCall.Result.AVOIDED)
 	assert_eq(game.run.misses, 0)
+
+
+func test_lead_in_delays_the_first_beat() -> void:
+	var t := load("res://data/minigames/strike_calls.tres") as StrikeCallsTuning
+	var g := StrikeCallsGame.new(t, 1, 1.2)
+	var beats: Array[int] = []
+	g.beat.connect(func(i: int) -> void: beats.append(i))
+	g.update(1.2 + g.beat_length() - 0.01)
+	assert_eq(beats.size(), 0, "quiet during the lead-in")
+	g.update(1.2 + g.beat_length() + 0.01)
+	assert_eq(beats.size(), 1)

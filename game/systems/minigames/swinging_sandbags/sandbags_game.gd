@@ -29,8 +29,9 @@ var _last_in_lane: Dictionary[int, float] = {}
 var _invulnerable_until: float = -1.0
 
 
-## seed 0 = random.
-func _init(p_tuning: SandbagsTuning, p_seed: int = 0) -> void:
+## seed 0 = random. `lead_in` >= 0 overrides the time before the first wave (a restart
+## inside a training session uses a short one, D-074).
+func _init(p_tuning: SandbagsTuning, p_seed: int = 0, lead_in: float = -1.0) -> void:
 	tuning = p_tuning
 	run = MinigameRun.new(tuning.rules)
 	if p_seed == 0:
@@ -41,7 +42,7 @@ func _init(p_tuning: SandbagsTuning, p_seed: int = 0) -> void:
 	hero_lane = _tier.lanes / 2
 	_sync_bags()
 	run.tier_changed.connect(_on_tier_changed)
-	_plan_wave(tuning.start_delay)
+	_plan_wave(lead_in if lead_in >= 0.0 else tuning.start_delay)
 
 
 func lane_count() -> int:

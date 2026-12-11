@@ -26,8 +26,9 @@ var _beats_sounded: int = 0
 var _any_call_planned: bool = false
 
 
-## seed 0 = random.
-func _init(p_tuning: StrikeCallsTuning, p_seed: int = 0) -> void:
+## seed 0 = random. `lead_in`: extra quiet time before the first beat (a restart inside a
+## training session uses it so the player gets their bearings, D-074).
+func _init(p_tuning: StrikeCallsTuning, p_seed: int = 0, lead_in: float = 0.0) -> void:
 	tuning = p_tuning
 	run = MinigameRun.new(tuning.rules)
 	if p_seed == 0:
@@ -36,7 +37,7 @@ func _init(p_tuning: StrikeCallsTuning, p_seed: int = 0) -> void:
 		_rng.seed = p_seed
 	_tier = tuning.tier_params(1)
 	run.tier_changed.connect(_on_tier_changed)
-	_plan_time = beat_length()
+	_plan_time = lead_in + beat_length()
 
 
 func beat_length() -> float:

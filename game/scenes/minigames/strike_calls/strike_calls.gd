@@ -38,10 +38,11 @@ const KEY_TO_ZONE := {
 	KEY_SPACE: StrikeCall.Zone.CENTRE,
 }
 
-enum State { READY, PLAYING, RESETTING, OVER }
+enum State { READY, PLAYING, OVER }
 
-## Pause after a run ends before it starts over at tier 1 (D-072). One life per run (D-073).
-const RESET_DELAY := 1.6
+## After a fail the next run starts at once at tier 1 (D-072, D-073), with this much quiet
+## time before the first input is needed (D-074).
+const RESTART_LEAD_IN := 1.2  # TODO(tuning)
 
 var _state := State.READY
 var _game: StrikeCallsGame
@@ -49,6 +50,8 @@ var _autoplay := false
 ## Movie Maker mode advances time per frame, so use frame time there instead of the wall clock.
 var _frame_clock := false
 var _elapsed := 0.0
+## _elapsed when the current run started (frame-clock mode measures run time from it).
+var _run_started := 0.0
 var _start_usec := 0
 ## Floating feedback: {text, pos, color, born}.
 var _popups: Array[Dictionary] = []
@@ -59,7 +62,6 @@ var _result: TrainingResult
 var _session: TrainingSession
 ## Set when the player ends training (Esc), so the run's end finishes the session.
 var _quitting := false
-var _reset_at := 0.0
 
 @onready var _drum := _make_player(SfxSynth.drum(false))
 @onready var _drum_accent := _make_player(SfxSynth.drum(true))
@@ -88,7 +90,7 @@ func _make_player(stream: AudioStream) -> AudioStreamPlayer:
 
 func _now() -> float:
 	if _frame_clock:
-		return _elapsed
+		return _elapsed - _run_started
 	return (Time.get_ticks_usec() - _start_usec) / 1_000_000.0
 
 
@@ -99,28 +101,28 @@ func _start() -> void:
 	_new_run()
 
 
-## A fresh run (tier 1) inside the current session.
-func _new_run() -> void:
+## A fresh run (tier 1) inside the current session. A restart after a fail gets a short
+## lead-in and keeps the feedback popups on screen (D-074).
+func _new_run(restart: bool = false) -> void:
 	_result.hide()
-	_game = StrikeCallsGame.new(load(TUNING) as StrikeCallsTuning)
+	_game = StrikeCallsGame.new(load(TUNING) as StrikeCallsTuning, 0, RESTART_LEAD_IN if restart else 0.0)
 	_game.beat.connect(_on_beat)
 	_game.call_added.connect(_on_call_added)
 	_game.call_judged.connect(_on_call_judged)
 	_game.stray_strike.connect(_on_stray_strike)
 	_game.run.ended.connect(_on_run_ended)
 	_game.run.tier_changed.connect(_on_tier_changed)
-	_popups.clear()
+	if not restart:
+		_popups.clear()
 	_flashes.clear()
 	_coach_text = "Ready..."
-	_elapsed = 0.0
+	_run_started = _elapsed
 	_start_usec = Time.get_ticks_usec()
 	_state = State.PLAYING
 
 
 func _process(delta: float) -> void:
 	_elapsed += delta
-	if _state == State.RESETTING and _elapsed >= _reset_at:
-		_new_run()
 	if _state == State.PLAYING:
 		var now := _now()
 		if _autoplay:
@@ -148,9 +150,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_game.run.end()
 			elif KEY_TO_ZONE.has(key.keycode):
 				_game.press(KEY_TO_ZONE[key.keycode], _now())
-		State.RESETTING:
-			if key.keycode == KEY_ESCAPE:
-				_finish_session()
 		State.OVER:
 			if key.keycode in [KEY_SPACE, KEY_ENTER] and _result.is_animating():
 				_result.skip()
@@ -205,9 +204,8 @@ func _on_run_ended(_final_score: float) -> void:
 	if _quitting:
 		_finish_session()
 	else:
-		# The run is lost: training goes on from tier 1 (D-072, D-073).
-		_state = State.RESETTING
-		_reset_at = _elapsed + RESET_DELAY
+		# The run is lost: training goes straight on from tier 1 (D-072 to D-074).
+		_new_run.call_deferred(true)
 
 
 ## Ends training: the banked XP goes to the skill, and the result screen shows it.
@@ -243,9 +241,6 @@ func _draw() -> void:
 		State.PLAYING:
 			_draw_calls()
 			_draw_hud(font)
-		State.RESETTING:
-			_draw_hud(font)
-			_draw_reset_banner(font)
 		State.OVER:
 			_draw_hud(font)
 	_draw_popups(font)
@@ -320,8 +315,3 @@ func _draw_session_line(font: Font) -> void:
 	draw_string(font, Vector2(30, 158), "Run %d   Training XP +%d   Esc: Finish" % [_session.runs + (0 if _game.run.is_over else 1), int(xp)],
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(1, 1, 1, 0.75))
 
-
-func _draw_reset_banner(font: Font) -> void:
-	draw_rect(Rect2(340, 300, 600, 110), Color(0, 0, 0, 0.75))
-	draw_string(font, Vector2(340, 348), "BACK TO TIER 1", HORIZONTAL_ALIGNMENT_CENTER, 600, 34, Color.TOMATO)
-	draw_string(font, Vector2(340, 388), "Your XP is kept. Keep going!", HORIZONTAL_ALIGNMENT_CENTER, 600, 20, Color(1, 1, 1, 0.85))
