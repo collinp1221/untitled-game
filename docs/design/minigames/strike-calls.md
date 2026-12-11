@@ -100,6 +100,8 @@ Planned later: **doubles** (two zones at once), **holds**, **combos** (called in
 
 Tiers 1–4 are enough for the first playable version. Doubles, holds and combos come after.
 
+- **2026-12-10:** a life back every **5th** tier (tiers 6, 11, 16…), like Swinging Sandbags (D-069).
+
 ## Open questions (revisit after playtesting, D-020)
 - Is the keyboard layout right? Should mouse be an option from the start?
 - Is "a miss drops the multiplier one step" the right amount of punishment?

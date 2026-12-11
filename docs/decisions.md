@@ -396,3 +396,6 @@ Swordplay 250 instead of Lv 6 / 200). Pacing targets ×1.5 (guardian ~90–110 m
 ### D-068: Swinging Sandbags gives lives back less often (2026-12-10)
 User: life regain still too frequent in Swinging Sandbags. Its `tiers_per_life` goes from
 3 to 5 (a life at tiers 6, 11, 16…). Strike Calls is unchanged. TODO(tuning).
+
+### D-069: Strike Calls also gives lives back every 5th tier (2026-12-10)
+User: same change as D-068 for Strike Calls (`tiers_per_life` 3 → 5). TODO(tuning).

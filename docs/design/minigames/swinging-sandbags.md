@@ -94,7 +94,7 @@ A second **trainer** in the starting town: `trainer swinging_sandbags`.
 
 - **Playtest 5 (2026-12-10):** lives still came back too often (close calls count double
   toward tiers since D-046, so tiers come fast). Swinging Sandbags now gives a life back
-  every **5th** tier (tiers 6, 11, 16…); Strike Calls stays at every 3rd (D-068).
+  every **5th** tier (tiers 6, 11, 16…); Strike Calls followed (D-069).
 
 ## Open questions
 
