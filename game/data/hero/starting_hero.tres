@@ -26,7 +26,7 @@ base_stats = Dictionary[StringName, float]({
 &"dodge_chance": 0.0,
 &"fire_resist": 0.0,
 &"focus_max": 3.0,
-&"focus_regen": 0.25,
+&"focus_regen": 0.5,
 &"focus_start": 0.0,
 &"hp": 100.0,
 &"matk": 0.0,

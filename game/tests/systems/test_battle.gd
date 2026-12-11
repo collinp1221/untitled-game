@@ -232,14 +232,14 @@ func test_focus_comes_from_stats_not_hits() -> void:
 		if b.preview(1)[0].is_hero:
 			hero_turns += 1
 		b.step()
-	assert_almost_eq(b.focus, 0.5, 0.0001, "0.25 per hero turn; the many hits taken add nothing")
+	assert_almost_eq(b.focus, 1.0, 0.0001, "0.5 per hero turn; the many hits taken add nothing")
 
 
 func test_focus_stats_raise_start_cap_and_regen() -> void:
 	var hero := _hero()
 	_give(hero, &"focus_start", 2.0)
 	_give(hero, &"focus_max", 1.0)
-	_give(hero, &"focus_regen", 0.75)
+	_give(hero, &"focus_regen", 0.5)
 	var b := Battle.new(hero, [_dummy({&"hp": 100000})] as Array[EnemyDef], 1)
 	assert_almost_eq(b.focus, 2.0)
 	assert_eq(b.max_focus(), 4)

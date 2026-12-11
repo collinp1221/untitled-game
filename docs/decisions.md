@@ -400,6 +400,6 @@ User: life regain still too frequent in Swinging Sandbags. Its `tiers_per_life` 
 ### D-069: Strike Calls also gives lives back every 5th tier (2026-12-10)
 User: same change as D-068 for Strike Calls (`tiers_per_life` 3 → 5). TODO(tuning).
 
-### D-070: Focus per turn halved again (2026-12-10)
-User: base Focus gain per hero turn goes from 0.5 to 0.25 (a 1-Focus action every 4th
-turn, Cleave every 8th). Composure's per-level regen is unchanged. TODO(tuning).
+### D-071: Focus per turn back to 0.5 (2026-12-10)
+User reverted D-070: at 0.25, Composure (learned by spending Focus) would level about half
+as fast. Base Focus per turn is 0.5 again.
