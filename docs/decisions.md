@@ -392,3 +392,7 @@ the map was too square, and the bosses should be ~25% harder. Built: Greenhollow
 the lake, a woodcutter camp, hidden chests, a hermit, more signs). Cinderhide and the
 Rootwarden were raised so their 50% win point needs ~25% more power (Rootwarden: Lv 8 /
 Swordplay 250 instead of Lv 6 / 200). Pacing targets ×1.5 (guardian ~90–110 minutes).
+
+### D-068: Swinging Sandbags gives lives back less often (2026-12-10)
+User: life regain still too frequent in Swinging Sandbags. Its `tiers_per_life` goes from
+3 to 5 (a life at tiers 6, 11, 16…). Strike Calls is unchanged. TODO(tuning).

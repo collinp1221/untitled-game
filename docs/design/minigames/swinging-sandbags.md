@@ -92,6 +92,10 @@ A second **trainer** in the starting town: `trainer swinging_sandbags`.
   appeared with the same 0.6 s notice. It now appears earlier by the extra time. Close calls
   (and Strike Calls Perfects) now count double for streak and tier (D-046).
 
+- **Playtest 5 (2026-12-10):** lives still came back too often (close calls count double
+  toward tiers since D-046, so tiers come fast). Swinging Sandbags now gives a life back
+  every **5th** tier (tiers 6, 11, 16…); Strike Calls stays at every 3rd (D-068).
+
 ## Open questions
 
 - Pacing: the bot clears tiers fast late on. Check in the playtest whether tiers should need more dodges.
