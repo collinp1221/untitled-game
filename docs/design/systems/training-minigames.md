@@ -16,7 +16,7 @@ These apply to every training minigame unless its doc says otherwise:
 - **Endless.** No timer: a run lasts until your **first** failure. **One life (D-073):** there are no lives to lose or regain.
 - **Continuous sessions (D-072, like Swords & Souls):** failing doesn't end training. The
   run starts over at tier 1 (streak and multiplier reset) **at once, with no banner or
-  pause**: the usual miss/hit feedback shows, then a 1.2 s lead-in (no calls or bags) lets
+  pause**: the usual miss/hit feedback shows, then a lead-in with no calls or bags (1.2 s in Strike Calls, 2 s in Swinging Sandbags, D-075) lets
   the player get their bearings (D-074). Its XP is banked. The player trains as long as they like and
   presses Esc to finish; the skill then gets the whole session's XP at once and the result
   screen animates it (runs, best tier, total score). Logic: `TrainingSession`

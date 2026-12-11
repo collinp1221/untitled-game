@@ -422,3 +422,7 @@ User: training should feel continuous, so the "Back to tier 1" banner goes. Afte
 the next run starts at once at tier 1; the first call or bag comes after a short lead-in
 (1.2 s, TODO(tuning)) so the player can get their bearings. The games take a `lead_in`
 argument for this.
+
+### D-075: Longer restart lead-in for Swinging Sandbags (2026-12-10)
+User: 1.2 s works for Strike Calls but is too short for Swinging Sandbags. Sandbags now
+uses 2.0 s (the same as its first-run start delay). TODO(tuning).

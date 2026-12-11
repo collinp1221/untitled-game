@@ -18,7 +18,7 @@ enum State { READY, PLAYING, OVER }
 
 ## After a fail the next run starts at once at tier 1 (D-072, D-073), with this much quiet
 ## time before the first input is needed (D-074).
-const RESTART_LEAD_IN := 1.2  # TODO(tuning)
+const RESTART_LEAD_IN := 2.0  # TODO(tuning). Strike Calls uses 1.2 (D-075)
 
 var _state := State.READY
 var _game: SandbagsGame
