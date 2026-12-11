@@ -85,6 +85,9 @@ own grass and forest tables.
 
 ## Enemies
 
+**Resistances stay low in region 1 (D-061):** at most about 25%, so elemental attacks
+still clearly work (Ember Bat 20% fire, Cinderhide 25%). Weaknesses are fine (Slime −50% fire).
+
 Each enemy should ask for a different answer, so different skills pay off. Stats are rough
 targets around the current sample enemies.
 

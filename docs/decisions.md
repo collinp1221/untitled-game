@@ -354,3 +354,8 @@ Focus is fractional and comes from hero stats `focus_regen` (0.5 per hero turn),
 combat-only skill **Composure** is learned by spending Focus and raises regen per level,
 Starting Focus +1 at Lv 50, Max Focus +1 at Lv 100 and 300. Supersedes the Focus gain in
 D-029/D-032. All numbers TODO(tuning). Mana for magic is a later topic.
+
+### D-061: Low resistances in the starter area (2026-12-10)
+User: the Ember Bat took no fire damage (100% fire resist). Starter-area enemies with
+resistances should have low values. Ember Bat fire resist 1.0 → 0.2, Cinderhide 1.0 →
+0.25 (TODO(tuning)). High resistances and immunities are for later regions.

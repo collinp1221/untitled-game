@@ -34,7 +34,7 @@ stats = Dictionary[StringName, float]({
 &"crit_chance": 0.01,
 &"crit_damage": 1.0,
 &"def": 2.0,
-&"fire_resist": 1.0,
+&"fire_resist": 0.2,
 &"hp": 22.0,
 &"spd": 12.0
 })
