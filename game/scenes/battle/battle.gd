@@ -12,7 +12,7 @@ const ENEMY_COLORS := {
 	&"wolf": Color(0.6, 0.6, 0.65), &"stone_warden": Color(0.55, 0.5, 0.45),
 	&"bristleback": Color(0.55, 0.38, 0.25), &"sporeling": Color(0.8, 0.75, 0.55),
 	&"shellback": Color(0.35, 0.5, 0.45), &"cinderhide": Color(0.75, 0.3, 0.15),
-	&"rootwarden": Color(0.3, 0.5, 0.25),
+	&"rootwarden": Color(0.3, 0.5, 0.25), &"alpha_wolf": Color(0.45, 0.45, 0.52),
 }
 const LOG_COLORS := {
 	"learn": Color(1.0, 0.85, 0.3), "level_up": Color(1.0, 0.85, 0.3), "victory": Color(0.5, 1.0, 0.5),

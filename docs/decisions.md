@@ -369,3 +369,8 @@ fights can't be fled (Claude's call, revisit if unwanted). Numbers TODO(tuning).
 
 ### D-063: Guardian fights can't be fled (2026-12-10)
 User confirmed D-062's call: guardian fights stay unfleeable.
+
+### D-064: The plains elite is an Alpha Wolf pack (2026-12-10)
+User: the elite wolf pair was too easy, nearly beatable without training. It's now an
+Alpha Wolf (new enemy, placeholder name: HP 120, ATK 15, SPD 15, 5% crit, a heavy maul)
+leading two wolves: a mid-region target (55% at the ~30-minute build, 0% before).

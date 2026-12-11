@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="EnemyDef" format=3]
+
+[ext_resource type="Script" path="res://systems/combat/attack_def.gd" id="1_k5acj"]
+[ext_resource type="Script" path="res://systems/combat/drop_def.gd" id="2_7lidp"]
+[ext_resource type="Script" path="res://systems/combat/enemy_def.gd" id="3_kwvys"]
+
+[sub_resource type="Resource" id="Resource_r1dq7"]
+script = ExtResource("1_k5acj")
+display_name = "Bite"
+
+[sub_resource type="Resource" id="Resource_eb6ow"]
+script = ExtResource("1_k5acj")
+display_name = "Savage Maul"
+power = 1.4
+
+[sub_resource type="Resource" id="Resource_keto2"]
+script = ExtResource("2_7lidp")
+item_id = &"wolf_pelt"
+chance = 1.0
+count = 2
+
+[resource]
+script = ExtResource("3_kwvys")
+id = &"alpha_wolf"
+display_name = "Alpha Wolf"
+stats = Dictionary[StringName, float]({
+&"atk": 15.0,
+&"crit_chance": 0.05,
+&"crit_damage": 1.0,
+&"def": 8.0,
+&"hp": 120.0,
+&"spd": 15.0
+})
+attacks = Array[ExtResource("1_k5acj")]([SubResource("Resource_r1dq7"), SubResource("Resource_eb6ow")])
+xp = 70.0
+gold_min = 25
+gold_max = 40
+drops = Array[ExtResource("2_7lidp")]([SubResource("Resource_keto2")])

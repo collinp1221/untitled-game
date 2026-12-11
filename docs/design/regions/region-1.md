@@ -99,6 +99,7 @@ targets around the current sample enemies.
 | Bristleback *(new, boar)* | Slow, very heavy single hits | **Parry** (a parried big hit is a big swing) | The first enemy that makes the Parry minigame feel needed |
 | Sporeling *(new)* | Tiny, comes in swarms of 3–5 | **Cleave** (Swordplay 200) | Many weak targets; single-target fights drag |
 | Shellback *(new)* | High DEF, low SPD | High ATK; crits later | Teaches "train ATK up" |
+| Alpha Wolf *(new, D-064)* | Leads the elite pack in the plains nook (with two wolves) | Training: a mid-region target | Placeholder name |
 | Ember bat *(exists)* | Fire breath | Fire Resistance | Caves only |
 | Cinderhide *(new, cave 2 elite)* | Tough, mixes hits and fire | Everything so far | End of cave 2, guards a chest |
 
@@ -180,5 +181,8 @@ Caverns**, its elite **Cinderhide**, the boar **Bristleback**, landmark **the Lo
 | 6 / 180 / 100 / 90 | Rootwarden 0%, losses leave it at 21% |
 | 6 / 200 / 120 / 100 | Rootwarden 54% (Cleave at Swordplay 200 handles its sporelings) |
 | 7 / 200 / 120 / 100 | Rootwarden 93% |
+
+Elite pack (Alpha Wolf + 2 wolves, D-064): 0% at 2/50/30/0, 0% at 3/90/60/20 (losses leave it
+at 45%), 55% at 4/120/80/40.
 
 Gear, potions and Focus make real fights easier than these numbers.
