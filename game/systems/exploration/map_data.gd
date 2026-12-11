@@ -18,7 +18,7 @@ extends RefCounted
 ##   aaaa--bbb...
 ##
 ##   [markers]
-##   T = door start_town @   # <char> = <kind> <args...> [hidden]
+##   T = door start_town @   # <char> = <kind> <args...> [hidden [perception level]]
 ##
 ##   [grid]
 ##   ~~~~~...

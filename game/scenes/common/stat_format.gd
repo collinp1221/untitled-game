@@ -8,6 +8,8 @@ const NAMES := {
 	&"crit_chance": "Crit Chance", &"crit_damage": "Crit Damage", &"dodge_chance": "Dodge Chance", &"parry_chance": "Parry Chance", &"fire_resist": "Fire Resist",
 	&"training_xp": "Training XP", &"focus_max": "Max Focus", &"focus_start": "Starting Focus",
 	&"focus_regen": "Focus per Turn",
+	&"notice_radius": "Notice Range",
+	&"sight_radius": "Sight Range",
 }
 
 

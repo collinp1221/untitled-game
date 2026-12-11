@@ -222,24 +222,22 @@ func test_chest_opens_once() -> void:
 	assert_eq(ex.world.gold, 10)
 
 
-func test_hidden_chest_needs_search() -> void:
+func test_hidden_chest_is_noticed_by_walking_near() -> void:
 	var ex := _explorer()
-	ex.world.pos = Vector2i(2, 1)
-	ex.try_move(Vector2i.DOWN)  # unseen: you just walk onto it
-	assert_eq(ex.world.pos, Vector2i(2, 2))
-	assert_eq(ex.world.gold, 0)
-	ex.search()
-	ex.try_move(Vector2i.UP)
-	ex.try_move(Vector2i.DOWN)  # now it's visible and blocks: open it
+	var chest := ex.map.find_symbol("h")
+	assert_true(ex.visible_marker_at(chest.pos) == null, "unseen at first")
+	ex.world.pos = Vector2i(2, 0)
+	ex.try_move(Vector2i.DOWN)  # (2, 1): next to it
+	assert_true(ex.visible_marker_at(chest.pos) != null)
+	assert_true(_messages.has("You notice a chest tucked out of sight!"))
+	ex.try_move(Vector2i.DOWN)  # visible now, so it blocks: open it
 	assert_eq(ex.world.gold, 99)
 
 
 func test_hidden_shrine_multiplies_one_skill_once() -> void:
 	var ex := _explorer()
-	ex.world.pos = Vector2i(2, 4)
-	ex.try_move(Vector2i.LEFT)  # walks onto the unseen shrine tile
-	ex.try_move(Vector2i.RIGHT)
-	ex.search()
+	ex.world.pos = Vector2i(3, 4)
+	ex.try_move(Vector2i.LEFT)  # next to the shrine: noticed
 	ex.try_move(Vector2i.LEFT)
 	assert_almost_eq(ex.hero.xp_multiplier(&"swordplay"), 2.0)
 	ex.try_move(Vector2i.LEFT)
@@ -247,10 +245,67 @@ func test_hidden_shrine_multiplies_one_skill_once() -> void:
 	assert_almost_eq(ex.hero.xp_multiplier(&"footwork"), 1.0, 0.0001, "other skills unchanged")
 
 
-func test_search_with_nothing_nearby() -> void:
+func test_noticing_gives_perception_xp() -> void:
 	var ex := _explorer()
-	ex.search()
-	assert_true(_messages[-1].contains("nothing"))
+	var lvl_before := ex.hero.get_skill_level(&"perception")
+	ex.world.pos = Vector2i(2, 0)
+	ex.try_move(Vector2i.DOWN)
+	assert_true(ex.hero.get_skill_level(&"perception") > lvl_before, "10 XP from noticing is at least a level at the start")
+
+
+func test_a_secret_above_your_perception_is_only_sensed() -> void:
+	var map := MapData.parse("t", """[map]
+name = T
+ground = .
+fog = true
+
+[markers]
+@ = spawn
+s = chest gold 5 hidden 20
+
+[grid]
+@....
+..s..
+""")
+	var hero := (load("res://data/hero/starting_hero.tres") as HeroDef).create_hero()
+	var world := WorldState.new()
+	world.map_id = "t"
+	var ex := Explorer.new(world, hero, func(_id: String) -> MapData: return map, 1)
+	ex.message.connect(func(t: String) -> void: _messages.append(t))
+	ex.start()
+	var chest := map.find_symbol("s")
+	ex.try_move(Vector2i.RIGHT)  # (1, 0): next to it
+	assert_true(ex.is_sensed(chest))
+	assert_true(ex.visible_marker_at(chest.pos) == null, "still hidden")
+	assert_eq(_messages.count("Something's here, but you can't make it out."), 1)
+	ex.try_move(Vector2i.RIGHT)
+	assert_eq(_messages.count("Something's here, but you can't make it out."), 1, "only the first time")
+	hero.get_skill(&"perception").restore(20, 0.0, true)
+	ex.try_move(Vector2i.RIGHT)
+	assert_true(ex.visible_marker_at(chest.pos) != null, "noticed once Perception reaches its level")
+	assert_false(ex.is_sensed(chest))
+
+
+func test_revealing_fog_trains_perception() -> void:
+	var ex := _explorer()
+	var p := ex.hero.get_skill(&"perception")
+	var progress := p.level * 1000.0 + p.xp
+	ex.try_move(Vector2i.RIGHT)
+	ex.try_move(Vector2i.RIGHT)
+	assert_true(p.level * 1000.0 + p.xp > progress)
+
+
+func test_perception_milestones_widen_notice_range() -> void:
+	var ex := _explorer()
+	assert_eq(ex.notice_radius(), 1)
+	var p := ex.hero.get_skill(&"perception")
+	p.restore(15, 0.0, true)
+	p.apply_to(ex.hero)
+	assert_eq(ex.notice_radius(), 2)
+	p.restore(60, 0.0, true)
+	p.apply_to(ex.hero)
+	assert_eq(ex.notice_radius(), 3)
+	assert_almost_eq(ex.sight_radius(), 5.5)
 
 
 func test_npc_talks() -> void:
@@ -362,3 +417,13 @@ func test_elites_and_guardians_never_respawn() -> void:
 	ex.try_move(Vector2i.RIGHT)
 	assert_eq(ex.visible_marker_at(Vector2i(6, 1)), null, "elite stays beaten")
 	assert_eq(ex.visible_marker_at(Vector2i(1, 3)), null, "guardian stays beaten")
+
+
+func test_hidden_level_parses() -> void:
+	var m := MapMarker.from_definition("s", "shrine parry 2 hidden 10")
+	assert_true(m.hidden)
+	assert_eq(m.hidden_level, 10)
+	assert_eq(m.args, PackedStringArray(["parry", "2"]))
+	var plain := MapMarker.from_definition("h", "chest gold 99 hidden")
+	assert_true(plain.hidden)
+	assert_eq(plain.hidden_level, 0)

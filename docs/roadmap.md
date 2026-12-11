@@ -11,7 +11,7 @@ soft cap (D-047), and result screens animate XP gains (D-048). The status screen
 stat down by source (D-049), which completes M1. **Now: M2, the real first region** ([design/m2-plan.md](design/m2-plan.md), D-055).
 Region 1 ([design/regions/region-1.md](design/regions/region-1.md), D-057, D-058) is built: its
 enemies and maps (Greenhollow, Ashford, two caves) replaced the sample world (D-059). Next: the
-Perception field skill (proposal under review), then significant skill levels. The Parry
+significant skill levels (proposal first). The Parry
 minigame moved to a later wave (D-076).
 
 ## Milestones
@@ -40,7 +40,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 - [x] New enemies, the maps (Greenhollow, Ashford, two caves) and a balance pass: 2026-12-10
 - [-] ~~Parry minigame~~: moved to a later wave (D-076)
 - [ ] Significant skill levels (proposal first)
-- [ ] Perception field skill (proposal drafted: `design/systems/perception.md`)
+- [x] Perception field skill; noticing replaces searching (D-077): 2026-12-10
 - [x] Sample maps removed: 2026-12-10
 - [ ] Playtest and tuning
 
@@ -53,6 +53,7 @@ The real first region, designed and tuned, replacing the sample maps. Plan: `des
 
 - 2026-12-09: Project set up (M0).
 - 2026-12-09: Core loop and pillars agreed (D-008 to D-014).
+- 2026-12-10: Perception field skill: hidden things are noticed by walking near, secrets have levels, no search key (D-077).
 - 2026-12-10: Overworld random encounters by zone and terrain, roads safe (D-054).
 - 2026-12-10: Physical/magic split: MATK and MDEF, magic attacks use them (D-053).
 - 2026-12-10: Crit Damage stat (+100% base, D-052); physical/magic split agreed as direction.

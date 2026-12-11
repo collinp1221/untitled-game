@@ -4,7 +4,6 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 
 ## Design
 
-- **Perception and hidden things (proposal):** questions PC1–PC6 in [design/systems/perception.md](design/systems/perception.md). The user didn't like the search key (2026-12-10).
 
 - **Core loop leftovers:** P6 (escalation layers) in `design/core-loop.md`, for later.
 - **Rare skills that grow fast (idea from the user, for later):** some skills are rare to
@@ -49,6 +48,8 @@ Remove an entry when it's settled, and log the answer in `decisions.md`.
 - **Art style:** pixel art, hand-drawn, other? Who makes the art?
 
 ## Revisit after playtesting
+
+- **Perception (D-077):** is the **?** mark for secrets you can't make out yet too much of a hint? Is a Composure ×2 shrine the right reward for the hills Perception spot?
 
 The user wants to play first, then decide these (D-020):
 

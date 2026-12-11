@@ -1,9 +1,11 @@
 class_name XpTrigger
 extends Resource
-## Learn by doing (D-031): a combat event that may give XP to a combat-only skill.
+## Learn by doing (D-031): a combat event that may give XP to a combat-only skill, or an
+## exploration event for an exploration skill (D-077: revealed_tile, noticed, sensed).
 ## See docs/design/systems/combat.md.
 
-const EVENTS: PackedStringArray = ["took_damage", "dealt_damage", "dodged", "parried", "won_fight", "spent_focus"]
+const EVENTS: PackedStringArray = ["took_damage", "dealt_damage", "dodged", "parried", "won_fight", "spent_focus",
+	"revealed_tile", "noticed", "sensed"]
 
 ## One of EVENTS.
 @export var event: String = "took_damage"

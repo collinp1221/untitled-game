@@ -431,3 +431,15 @@ uses 2.0 s (the same as its first-run start delay). TODO(tuning).
 User, after playtesting region 1: two minigames feel right for the first area, so no third
 one yet. The Parry minigame (Q5 of D-055) moves to a later wave. Parry keeps training by
 fighting (learn by doing) and its hidden shrine in Greyfang Caverns.
+
+### D-077: Perception, and noticing replaces searching (2026-12-10)
+User agreed the proposal (`design/systems/perception.md`) with these answers:
+- No search key: hidden things are noticed passively by walking within notice range.
+- Fixed rules, no rolls: Perception at or above a secret's level finds it.
+- Below that level, the secret is "sensed" once and leaves a **?** on the map (kept for
+  now, judged in the playtest).
+- Perception trains by exploring: revealing fog, noticing and sensing secrets.
+- It has no combat effect. Milestones: notice range +1 at 15 and 40, sight +1 at 60.
+- Region 1 secret levels: overworld 0, Footwork shrine 5, Parry shrine 10, and the hills
+  Perception spot is a Composure ×2 shrine at 20 (kept for now).
+All numbers TODO(tuning).

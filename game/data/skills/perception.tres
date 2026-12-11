@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="SkillDef" format=3]
+
+[ext_resource type="Script" path="res://systems/skills/skill_effect.gd" id="1_tp2th"]
+[ext_resource type="Script" path="res://systems/skills/stat_grant.gd" id="2_7nht3"]
+[ext_resource type="Script" path="res://systems/skills/skill_def.gd" id="3_t66l7"]
+[ext_resource type="Script" path="res://systems/skills/xp_trigger.gd" id="4_ph7np"]
+
+[sub_resource type="Resource" id="Resource_8p07x"]
+script = ExtResource("2_7nht3")
+stat = &"notice_radius"
+per_level = 0.0
+flat = 1.0
+min_level = 15
+
+[sub_resource type="Resource" id="Resource_i75kc"]
+script = ExtResource("2_7nht3")
+stat = &"notice_radius"
+per_level = 0.0
+flat = 1.0
+min_level = 40
+
+[sub_resource type="Resource" id="Resource_1dafd"]
+script = ExtResource("2_7nht3")
+stat = &"sight_radius"
+per_level = 0.0
+flat = 1.0
+min_level = 60
+
+[sub_resource type="Resource" id="Resource_mt388"]
+script = ExtResource("4_ph7np")
+event = "revealed_tile"
+chance = 1.0
+xp = 0.02
+scale_with_significance = false
+
+[sub_resource type="Resource" id="Resource_7jrsu"]
+script = ExtResource("4_ph7np")
+event = "noticed"
+chance = 1.0
+xp = 10.0
+scale_with_significance = false
+
+[sub_resource type="Resource" id="Resource_y7y6c"]
+script = ExtResource("4_ph7np")
+event = "sensed"
+chance = 1.0
+xp = 2.0
+scale_with_significance = false
+
+[resource]
+script = ExtResource("3_t66l7")
+id = &"perception"
+display_name = "Perception"
+effects = Array[ExtResource("1_tp2th")]([SubResource("Resource_8p07x"), SubResource("Resource_i75kc"), SubResource("Resource_1dafd")])
+source = 2
+xp_triggers = Array[ExtResource("4_ph7np")]([SubResource("Resource_mt388"), SubResource("Resource_7jrsu"), SubResource("Resource_y7y6c")])

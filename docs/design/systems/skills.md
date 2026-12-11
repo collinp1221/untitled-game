@@ -75,8 +75,10 @@ grants it, so a trait from both a skill and an item survives losing one of them.
 
 `SkillDef` resources (id, name, effects, XP curve, `xp_multiplier`) in
 `game/data/skills/*.tres`. Combat-only skills (D-030, D-031) set `source = COMBAT`,
-`starts_hidden`, a `discovery_text`, and `xp_triggers` (see `combat.md`). Training
-skills have no triggers. The data test enforces this. `HeroDef` (base stats + starting skills) in `game/data/hero/`.
+`starts_hidden`, a `discovery_text`, and `xp_triggers` (see `combat.md`). Exploration
+skills (D-077) set `source = EXPLORATION` and use triggers for exploration events
+(`revealed_tile`, `noticed`, `sensed`). Training skills have no triggers, and only they get
+the guardians' training XP multiplier. The data test enforces this. `HeroDef` (base stats + starting skills) in `game/data/hero/`.
 `game/tests/data/test_game_data.gd` validates all of it.
 
 ### Starter set (agreed, D-017)
@@ -93,7 +95,7 @@ Base values are in `game/data/hero/starting_hero.tres` (HeroDef).
 Combat-only: Endurance +0.25 HP/level, Fire Resistance +0.1% fire_resist/level (100% at
 level 1000; past that it absorbs, D-038). **Composure (D-060):** learned by spending Focus
 (6 XP per point); +0.001 Focus per turn/level, +1 Starting Focus at 50, +1 Max Focus at 100
-and 300. All numbers are placeholders (D-047: ~20x the
+and 300. **Perception (D-077, field skill):** learned by exploring; notice range +1 at 15 and 40, sight +1 at 60 (see `perception.md`). All numbers are placeholders (D-047: ~20x the
 levels of the first version, each worth 1/20).
 
 ## Interactions

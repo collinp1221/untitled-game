@@ -3,17 +3,19 @@ extends Resource
 ## Static definition of a skill (data). Runtime progress lives in Skill.
 ## Content lives in game/data/skills/*.tres. See docs/design/systems/skills.md.
 
-enum Source { TRAINING, COMBAT }
+enum Source { TRAINING, COMBAT, EXPLORATION }
 
 @export var id: StringName
 @export var display_name: String
 ## What the skill grants: StatGrant, TraitUnlock, AbilityUnlock, ... (D-016).
 @export var effects: Array[SkillEffect] = []
 ## TRAINING skills get XP from minigames. COMBAT skills only from combat events (D-030, D-031).
+## EXPLORATION skills (Perception, D-077) from exploration events. Only TRAINING skills get
+## the guardians' training XP multiplier.
 @export var source: Source = Source.TRAINING
 ## Hidden from the player until it first gains XP (combat-only skills, D-031).
 @export var starts_hidden: bool = false
-## Combat events that may give this skill XP (COMBAT skills only).
+## Events that may give this skill XP (COMBAT and EXPLORATION skills).
 @export var xp_triggers: Array[XpTrigger] = []
 ## Shown when a hidden skill is discovered.
 @export_multiline var discovery_text: String = ""

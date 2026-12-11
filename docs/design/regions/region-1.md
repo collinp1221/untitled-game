@@ -4,7 +4,7 @@
 `game/data/maps/overworld.map` (Greenhollow), `ashford.map`, `dripstone_hollow.map`,
 `greyfang_caverns.map`.
 
-**Built differences from the draft:** the Perception spot waits for the Perception skill.
+**Built differences from the draft:** searching was replaced by noticing (D-077); the Perception spot is a Composure ×2 shrine at Perception 20, in a nook behind the hills ruin.
 The Lone Spire is a sign by a ruined tower; it isn't visible from afar through the fog yet.
 The townsfolk lines (Bran, the innkeeper, rumor NPCs) are placeholder text. The road past
 the Rootwarden ends at a sign: region 2 isn't built. Every
@@ -115,18 +115,18 @@ pass opens.
 
 | Secret | Where | Found by |
 |---|---|---|
-| Hidden chest | Under the bridge | Searching (a rumor points there) |
-| Overworld shrine (Swordplay ×2) | A clearing in the deep wood | Searching |
-| Hidden chest (duelist's ring or similar) | Meadows corner | Searching |
+| Hidden chest | Under the bridge | Noticing (a rumor points there) |
+| Overworld shrine (Swordplay ×2) | A clearing in the deep wood | Noticing |
+| Hidden chest (duelist's ring or similar) | Meadows corner | Noticing |
 | Ruin with a chest (iron sword) | Hills | An elite guards it (Shellback + Bristleback) |
 | Wolf nook (potions) | East plains | The Alpha Wolf pack |
 | Lakeshore point (150 gold) | Mirror Lake's east shore | An elite pair of Bristlebacks |
 | Woodcutter camp (leather armor) | Deep wood | Walking in |
 | High pass chest (gold) | Pass basin | Walking in |
-| Hidden chests | Hills edge, south meadows | Searching |
+| Hidden chests | Hills edge, south meadows | Noticing |
 | Hermit | Hills | Talk: a hint about the Rootwarden |
 | Signs | Crossroads, the Deep Wood edge, Mirror Lake | Reading |
-| **Perception spot** | Somewhere off-path in the hills | Only with Perception ≥ N (the M2 field skill) |
+| **Perception spot** (Composure ×2 shrine) | A nook behind the hills ruin | Noticing with Perception ≥ 20 (D-077) |
 | Landmark | The Lone Spire, a ruined tower visible from town | Pulls the player north |
 
 ## Pacing targets
@@ -158,11 +158,11 @@ duelist's ring from a secret). New items are added only where an enemy or secret
 
 - **R7. Fine to mostly reuse today's items for region 1?** New ones would come with region 2.
 
-## Field skill: Perception (detail comes later)
+## Field skill: Perception (D-077)
 
-The rough idea, for the separate proposal: Perception is learned by doing (searching and
-finding secrets). Some hidden things then appear on their own when you walk near them,
-and the special spot above can't be found at all below its level.
+Built: see [../systems/perception.md](../systems/perception.md). Secret levels here: overworld
+chests and the Swordplay shrine 0, the Footwork shrine in Dripstone Hollow 5, the Parry
+shrine in Greyfang Caverns 10, the Composure shrine in the hills 20.
 
 - **R8. Names:** any wishes for the town, the valley or the guardian, or should I propose some?
 

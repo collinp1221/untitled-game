@@ -41,7 +41,7 @@ window briefly. The user's keystrokes can reach it, so mention it before recordi
 ./tools/godot.ps1 --path game <scene.tscn> --write-movie <dir>/f.png --fixed-fps 10 --quit-after 100 --autostart --autoplay
 ```
 Scenes that support it take debug flags: both minigames (Strike Calls, Swinging Sandbags) have `--autostart`/`--autoplay`.
-Exploration has `--autowalk=<U/D/L/R/F letters>`, a scripted walk where F means search
+Exploration has `--autowalk=<U/D/L/R letters>`, a scripted walk
 (it also skips the title with a new game; `--newgame` does that alone).
 Battle (`res://scenes/battle/battle.tscn`) has `--enemies=wolf+bat`, `--flee` (try to flee on the first turn) and `--autoreturn`
 (leave the result screen after 2 s, so autowalk recordings continue through fights).

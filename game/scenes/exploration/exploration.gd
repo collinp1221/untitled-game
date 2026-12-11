@@ -81,8 +81,6 @@ func _held_direction() -> Vector2i:
 			"D": return Vector2i.DOWN
 			"L": return Vector2i.LEFT
 			"R": return Vector2i.RIGHT
-			"F":
-				_explorer.search()
 		return Vector2i.ZERO
 	for key: Key in KEY_DIRS:
 		if Input.is_key_pressed(key):
@@ -96,8 +94,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if KEY_DIRS.has(key.keycode):
 		_step_timer = 0.0  # respond immediately to a fresh press
-	elif key.keycode == KEY_F:
-		_explorer.search()
 	elif key.keycode == KEY_I:
 		get_tree().change_scene_to_file(Game.INVENTORY_SCENE)
 	elif key.keycode == KEY_TAB or key.keycode == KEY_ESCAPE:
@@ -158,10 +154,21 @@ func _draw() -> void:
 			var marker := _explorer.visible_marker_at(p)
 			if marker:
 				_draw_marker(marker, rect, font)
+			else:
+				_draw_sensed(p, rect, font)
 	# Hero
 	draw_circle(center, TILE * 0.36, Color.WHITE)
 	draw_circle(center, TILE * 0.36, Color.BLACK, false, 2.0)
 	_draw_hud(font, map)
+
+
+## A faint "?" where the hero sensed a secret they can't make out yet (D-077).
+func _draw_sensed(p: Vector2i, rect: Rect2, font: Font) -> void:
+	for m: MapMarker in _explorer.map.markers_at(p):
+		if _explorer.is_sensed(m):
+			draw_string(font, rect.position + Vector2(0, TILE * 0.72), "?", HORIZONTAL_ALIGNMENT_CENTER,
+				TILE, int(TILE * 0.6), Color(1, 1, 1, 0.55))
+			return
 
 
 func _draw_terrain_detail(t: String, rect: Rect2) -> void:
@@ -228,7 +235,7 @@ func _draw_hud(font: Font, map: MapData) -> void:
 	var hero := Game.hero
 	draw_string(font, Vector2(16, 27), "%s    Lv %d    HP %d/%d    Gold %d" % [
 		map.display_name, hero.level, ceili(hero.hp), ceili(hero.max_hp()), Game.world.gold], HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
-	draw_string(font, Vector2(size.x - 540, 27), "Move: WASD / Arrows   F: Search   I: Items   Tab: Status",
+	draw_string(font, Vector2(size.x - 540, 27), "Move: WASD / Arrows   I: Items   Tab: Status",
 		HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 1, 1, 0.7))
 	# Long messages (NPC lines) wrap; the oldest lines drop off past MAX_LOG_LINES.
 	var lines: Array[Dictionary] = []  # {text, alpha}

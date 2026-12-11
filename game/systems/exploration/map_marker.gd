@@ -1,7 +1,7 @@
 class_name MapMarker
 extends RefCounted
 ## Something placed on a map tile: a door, enemy, chest, NPC, ...
-## Defined in a map file's [markers] section as `<char> = <kind> <args...> [hidden]`.
+## Defined in a map file's [markers] section as `<char> = <kind> <args...> [hidden [level]]`.
 ## See docs/design/systems/exploration.md for the kinds.
 
 ## Kinds you bump into instead of stepping onto.
@@ -10,12 +10,14 @@ const BLOCKING_KINDS: PackedStringArray = ["enemy", "elite", "guardian", "npc", 
 var symbol: String
 var kind: String
 var args: PackedStringArray = []
-## Invisible until found by searching.
+## Invisible until noticed: the hero walks within notice range with Perception >= hidden_level (D-077).
 var hidden: bool = false
+## Perception needed to notice it (`hidden 20`). 0 = anyone.
+var hidden_level: int = 0
 var pos: Vector2i
 
 
-## Parses a definition like "door start_town @" or "shrine swordplay 5 hidden".
+## Parses a definition like "door start_town @", "shrine swordplay 5 hidden" or "shrine parry 2 hidden 10".
 static func from_definition(p_symbol: String, definition: String) -> MapMarker:
 	var m := MapMarker.new()
 	m.symbol = p_symbol
@@ -24,7 +26,11 @@ static func from_definition(p_symbol: String, definition: String) -> MapMarker:
 		return m
 	m.kind = words[0]
 	words.remove_at(0)
-	if not words.is_empty() and words[-1] == "hidden":
+	if words.size() >= 2 and words[-2] == "hidden" and words[-1].is_valid_int():
+		m.hidden = true
+		m.hidden_level = words[-1].to_int()
+		words.resize(words.size() - 2)
+	elif not words.is_empty() and words[-1] == "hidden":
 		m.hidden = true
 		words.remove_at(words.size() - 1)
 	m.args = words

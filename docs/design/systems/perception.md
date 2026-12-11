@@ -1,8 +1,8 @@
 # Perception (field skill) and hidden things
 
-**Status:** Idea (proposal for review, 2026-12-10). Nothing here is agreed yet.
-**Code:** none yet (would touch `game/systems/exploration/` and `data/skills/`)
-**Tests:** none yet
+**Status:** Prototype (agreed 2026-12-10, D-077; built the same day)
+**Code:** `game/systems/exploration/explorer.gd` (`_notice`, `_learn`), `map_marker.gd` (`hidden_level`), `game/data/skills/perception.tres`
+**Tests:** `game/tests/systems/test_explorer.gd`
 
 ## Purpose
 
@@ -24,7 +24,7 @@ M2's one field skill (D-055 Q6). It does two jobs:
 ## Proposed rules
 
 ### Noticing replaces the search key
-- The F key and `Explorer.search()` go. (The autowalk debug flag loses its `F` letter.)
+- The F key and `Explorer.search()` are gone. (The autowalk debug flag lost its `F` letter.)
 - Every hidden marker has a **level**: `hidden` is level 0, `hidden 20` is level 20.
 - After every step, every unfound hidden marker within the hero's **notice radius**
   (Chebyshev distance, so diagonals count) is checked:
@@ -81,9 +81,11 @@ Rumors and signs stay the hint layer ("they say the old well isn't dry").
 ## Data
 
 - Map files: `hidden` takes an optional level, `hidden <N>` (default 0). No other format change.
-- `data/skills/perception.tres`: the skill, its milestones and its stat effects.
-- Save: found markers are already saved. "Sensed" markers (the **?** marks) are new, so the
-  save version goes to 5, with a migration that adds Perception 0 to an existing hero.
+- `data/skills/perception.tres`: source `EXPLORATION`, milestone `StatGrant`s, and
+  `xp_triggers` for the events `revealed_tile`, `noticed` (plus the secret's level) and `sensed`.
+- Hero base stats `notice_radius` 1 and `sight_radius` 4.5 (`starting_hero.tres`).
+- Save: no version bump. Found and sensed secrets are world flags (`found:`, `sensed:`),
+  which are already saved, and a hero loaded from an older save gets Perception 0.
 
 ## Interactions
 
@@ -93,15 +95,13 @@ Rumors and signs stay the hint layer ("they say the old well isn't dry").
 - **Significant skill levels:** Perception 15/40/60 are milestones to show off.
 - **Status screen:** Perception appears with the other skills.
 
-## Open questions (for the user)
+## Decisions (D-077)
 
-- **PC1.** Should noticing replace the search key entirely (proposed), or should the key
-  stay as an option?
-- **PC2.** Deterministic noticing (proposed), or a chance per step that grows with Perception?
-- **PC3.** Is the **?** mark for "you can't make it out yet" too much of a hint, or just right?
-- **PC4.** Should the hills spot at Perception 20 be a Composure ×2 shrine, or something else
-  (gear, gold, a shortcut)?
-- **PC5.** Are the training sources right? Revealing fog rewards walking everywhere, and
-  some games also give XP for reading signs or talking to people.
-- **PC6.** Should Perception do anything in combat? Proposed: no, it stays a field skill
-  (crits come from the precision minigame later, D-055 Q4).
+The user's answers to the proposal: noticing replaces the search key (a passive ability);
+fixed rules, no rolls; keep the **?** mark for now and judge it in the playtest; the hills
+spot is a Composure ×2 shrine for now; the training sources are right; no combat effect.
+
+## Open questions
+
+- **Revisit after playtesting:** is the **?** mark too much of a hint? Is the Composure
+  shrine the right reward for the Perception spot?

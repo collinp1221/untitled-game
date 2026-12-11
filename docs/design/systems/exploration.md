@@ -45,8 +45,9 @@ fights. See [../core-loop.md](../core-loop.md).
   an edge to push.
 - **Something every few screens.** A rough density target: one notable thing
   (chest, secret, shrine, trainer, landmark, guardian) per ~10×10 tiles of overworld.
-- **Hidden tiles:** some secrets are invisible until searched or noticed. A
-  Perception-type field skill could reveal them automatically.
+- **Hidden tiles (D-077):** some secrets are invisible until **noticed**. There is no
+  search key: walking within notice range finds a secret if Perception reaches its level,
+  and otherwise "senses" it once and leaves a **?** on the map. See [perception.md](perception.md).
 - **Landmarks** visible from a distance (a tower, a glowing tree) that pull you toward them.
 - **Rumors** from townsfolk hint at secrets ("they say the old well isn't dry").
 
@@ -131,7 +132,7 @@ S = shrine swordplay 5 hidden
   then `*`+terrain, then `*`+`*`. No matching line means no encounters (e.g. roads). A hit
   picks one group from the line at random (repeat a group to make it more likely). A road
   (`=`) can't be named in a line because `=` separates the groups; leave roads safe or use `*`.
-- Add `hidden` at the end of any marker to make it invisible until the hero searches (F) next to it.
+- Add `hidden` (or `hidden <level>`) at the end of any marker to make it invisible until the hero notices it: within notice range, with Perception at least that level (D-077).
 - Comments outside `[grid]` start with `;`. `tests/data/test_game_data.gd` checks
   that every map parses, every door target exists, and every shrine or trainer
   references something real.

@@ -15,4 +15,4 @@ For how the systems fit together, see [../core-loop.md](../core-loop.md).
 | Hero level (grinding) | Combat | Prototype | [combat.md](combat.md) | Combat XP → uncapped hero level → stat modifiers |
 | XP gain screen | All | Prototype | [xp-gain-screen.md](xp-gain-screen.md) | Training and combat result screens fill every XP bar that moved, one fill per level (D-048) |
 | Save / load | n/a | Prototype | [save-load.md](save-load.md) | 3 slots, world map only, JSON, progress-only (D-033) |
-| Perception (field skill) | Exploration | Idea | [perception.md](perception.md) | Proposal: noticing replaces the search key; trains by exploring; gates optional secrets |
+| Perception (field skill) | Exploration | Prototype | [perception.md](perception.md) | Noticing replaces the search key; trains by exploring; secrets have levels (D-077) |

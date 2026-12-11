@@ -1,8 +1,8 @@
 class_name Explorer
 extends RefCounted
 ## Exploration rules (D-022 to D-025): tile movement, doors between maps, fog of war,
-## bumping into markers, searching for hidden things, random encounters.
-## Node-free: the scene calls try_move()/search() and reacts to the signals.
+## bumping into markers, noticing hidden things (Perception, D-077), random encounters.
+## Node-free: the scene calls try_move() and reacts to the signals.
 ## See docs/design/systems/exploration.md.
 
 signal map_changed(map: MapData)
@@ -16,7 +16,11 @@ signal minigame_requested(minigame_id: String)
 signal service_requested(kind: String, arg: String)
 
 const MAPS_DIR := "res://data/maps"
-const REVEAL_RADIUS := 4.5  # TODO(tuning)
+## Fog reveal radius and notice radius come from the hero's sight_radius / notice_radius
+## stats (Perception raises them, D-077). These are the fallbacks for a hero without them.
+const DEFAULT_SIGHT := 4.5  # TODO(tuning)
+const DEFAULT_NOTICE := 1.0
+const PERCEPTION := &"perception"
 ## Steps with no random encounter after a fight or entering a map, so fights never chain (D-054).
 const ENCOUNTER_GRACE_STEPS := 6  # TODO(tuning)
 ## Share of carried gold lost on defeat.
@@ -73,7 +77,8 @@ func try_move(dir: Vector2i) -> void:
 	if not map.is_walkable(target):
 		return
 	world.pos = target
-	_reveal()
+	_learn("revealed_tile", _reveal())
+	_notice()
 	moved.emit(target)
 	if marker and marker.kind == "door":
 		_use_door(marker)
@@ -81,14 +86,18 @@ func try_move(dir: Vector2i) -> void:
 	_roll_encounter()
 
 
-## Looks for hidden markers on and next to the hero's tile.
-func search() -> void:
-	var found := 0
-	for m: MapMarker in map.markers:
-		if m.hidden and not _is_found(m) and _chebyshev(m.pos, world.pos) <= 1:
-			world.set_flag("found:" + _key(m))
-			found += 1
-	message.emit("You found something hidden!" if found > 0 else "You search the area but find nothing.")
+## A hidden marker the hero sensed but couldn't make out yet (Perception too low, D-077).
+## The scene marks it with a "?".
+func is_sensed(m: MapMarker) -> bool:
+	return m.hidden and not _is_found(m) and world.has_flag("sensed:" + _key(m))
+
+
+func notice_radius() -> int:
+	return floori(_stat(&"notice_radius", DEFAULT_NOTICE))
+
+
+func sight_radius() -> float:
+	return _stat(&"sight_radius", DEFAULT_SIGHT)
 
 
 ## Restores a fight that started before a scene change (the battle scene).
@@ -259,7 +268,8 @@ func _enter_map(id: String, pos: Vector2i, arrive_symbol: String) -> void:
 		var bytes := PackedByteArray()
 		bytes.resize(map.width * map.height)
 		world.explored[id] = bytes
-	_reveal()
+	_learn("revealed_tile", _reveal())
+	_notice()
 	map_changed.emit(map)
 	moved.emit(pos)
 
@@ -284,17 +294,75 @@ func _roll_encounter() -> void:
 		_start_fight(group, "random", "")
 
 
-func _reveal() -> void:
+## Clears fog around the hero. Returns how many tiles were seen for the first time.
+func _reveal() -> int:
 	if not map.fog:
-		return
+		return 0
 	var bytes := world.explored[map.id]
-	var r := ceili(REVEAL_RADIUS)
+	var radius := sight_radius()
+	var r := ceili(radius)
+	var fresh := 0
 	for dy in range(-r, r + 1):
 		for dx in range(-r, r + 1):
 			var p := world.pos + Vector2i(dx, dy)
-			if map.in_bounds(p) and Vector2(dx, dy).length() <= REVEAL_RADIUS:
-				bytes[p.y * map.width + p.x] = 1
+			if map.in_bounds(p) and Vector2(dx, dy).length() <= radius:
+				var i := p.y * map.width + p.x
+				if bytes[i] == 0:
+					bytes[i] = 1
+					fresh += 1
 	world.explored[map.id] = bytes
+	return fresh
+
+
+## Noticing (D-077) replaces searching: every unfound hidden marker within notice range is
+## found if Perception reaches its level. If not, it is "sensed" once: a message, a "?" on
+## the map and a little XP. Deterministic, no rolls.
+func _notice() -> void:
+	var radius := notice_radius()
+	var perception := hero.get_skill_level(PERCEPTION) if hero.has_skill(PERCEPTION) else 0
+	for m: MapMarker in map.markers:
+		if not m.hidden or _is_found(m) or _chebyshev(m.pos, world.pos) > radius:
+			continue
+		if perception >= m.hidden_level:
+			world.set_flag("found:" + _key(m))
+			message.emit("You notice %s!" % _clue(m))
+			_learn("noticed", 1, m.hidden_level)
+		elif not world.has_flag("sensed:" + _key(m)):
+			world.set_flag("sensed:" + _key(m))
+			message.emit("Something's here, but you can't make it out.")
+			_learn("sensed")
+
+
+static func _clue(m: MapMarker) -> String:
+	match m.kind:
+		"chest":
+			return "a chest tucked out of sight"
+		"shrine":
+			return "an old shrine, half-buried"
+		"door":
+			return "a hidden way through"
+	return "something hidden"
+
+
+## Exploration learn-by-doing (D-077): skills with source EXPLORATION get XP from their
+## triggers for `event`, times `count`, plus `bonus` (a secret's level when noticed).
+func _learn(event: String, count: int = 1, bonus: float = 0.0) -> void:
+	if count <= 0:
+		return
+	for id: StringName in hero.skill_ids():
+		var skill := hero.get_skill(id)
+		if skill.def.source != SkillDef.Source.EXPLORATION:
+			continue
+		for t: XpTrigger in skill.def.xp_triggers:
+			if t.matches(event, &""):
+				var before := skill.level
+				hero.train(id, t.xp * count + bonus)
+				if skill.level > before:
+					message.emit("%s rises to %d." % [skill.def.display_name, skill.level])
+
+
+func _stat(id: StringName, fallback: float) -> float:
+	return hero.stats.get_value(id) if hero.stats.has_stat(id) else fallback
 
 
 func _is_found(m: MapMarker) -> bool:

@@ -163,8 +163,8 @@ func test_abilities_exist_for_every_unlock() -> void:
 
 func test_combat_skills_have_valid_triggers() -> void:
 	for def: SkillDef in _all_skill_defs():
-		if def.source == SkillDef.Source.COMBAT:
-			assert_true(def.xp_triggers.size() > 0, "%s: combat skill with no XP triggers" % def.id)
+		if def.source != SkillDef.Source.TRAINING:
+			assert_true(def.xp_triggers.size() > 0, "%s: learn-by-doing skill with no XP triggers" % def.id)
 		else:
 			assert_eq(def.xp_triggers.size(), 0, "%s: training skills get no combat XP (D-030)" % def.id)
 		for t: XpTrigger in def.xp_triggers:

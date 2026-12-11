@@ -46,5 +46,5 @@ ends at the guardian's pass, and the land beyond stays sealed until region 2 is 
 3. New enemies (data), then the maps (overworld part, town, caves), then balance-script passes.
 4. ~~**Parry minigame**~~: moved to a later wave (D-076). Parry trains by fighting and its shrine.
 5. **Significant skill levels:** proposal first (which levels, what they unlock, spectacle).
-6. **Perception (field skill):** proposal first (how it trains, what it reveals). Draft: [systems/perception.md](systems/perception.md).
+6. **Perception (field skill):** built (D-077), noticing replaces searching: [systems/perception.md](systems/perception.md).
 7. A playtest by the user, tuning, then the sample maps are removed.

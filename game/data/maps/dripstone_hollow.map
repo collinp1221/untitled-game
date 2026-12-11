@@ -8,7 +8,7 @@ fog = true
 E = door overworld D
 $ = chest gold 40
 p = chest item potion 2
-S = shrine footwork 2 hidden
+S = shrine footwork 2 hidden 5
 
 [encounters]
 ; Random encounters everywhere (D-054).
