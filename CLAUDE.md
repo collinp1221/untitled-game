@@ -27,7 +27,12 @@ the winget install folder) and forwards all arguments.
 ./tools/godot.ps1 --headless --path game --quit-after 30   # smoke-test the main scene for script errors
 ./tools/godot.ps1 --path game res://scenes/minigames/strike_calls/strike_calls.tscn   # run one scene directly
 ./tools/godot.ps1 --headless --path game --script res://tools/balance_sim.gd   # balance report (args in the script)
+./tools/build.ps1                                # shareable Windows build: builds/UntitledGame-windows.zip
 ```
+
+`build.ps1` needs no export templates: it exports a `.pck` (preset in `game/export_presets.cfg`)
+and ships the stock Godot exe beside it under the same name. Non-resource data files
+(like `*.map`) must be listed in the preset's `include_filter`.
 
 **Seeing what a scene looks like (for Claude):** record frames with Movie Maker and
 read the PNGs. Write them to the scratchpad, never the repo. This opens a game
